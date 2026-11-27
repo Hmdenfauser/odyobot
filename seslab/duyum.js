@@ -1,4 +1,4 @@
-/* Ses laboratuvarı: Hasta nasıl duyar? (#seslab/duyum, 2026-11-28). Kütüphanesiz, Web Audio ile çalar.
+/* Ses laboratuvarı: Hasta nasıl duyar? (#seslab/duyum, 2026-11-27). Kütüphanesiz, Web Audio ile çalar.
    Dört benzetim (hepsi yaklaşık, öğretim içindir):
    - Otitis media: düz iletim tipi kayıp (bütün frekanslar aynı miktarda kısılır). Ders notu: Ayırıcı Tanı (EOM);
      kayıp aralığı: Otitis media with effusion in children, PLoS ONE 2019 (PMC6705822): 500–2000 Hz ortalaması 18–35 dB HL, yaklaşık düz.
