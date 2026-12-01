@@ -9,6 +9,9 @@
    - Yazar kendi gönderisini/cevabını düzenler ve siler; gönderi sahibi altındaki cevapları da silebilir.
      Şikâyet et → yöneticinin şikâyet listesine düşer. Engelle → o üyenin yazıları bu üyeye görünmez (uyeler/{uid}.engelli).
      Yönetici: gizle/göster, sil, şikâyet listesi.
+   - Moderasyon (2026-12-01): küfür süzgeci (moderasyon.js, liste ayar/moderasyon), en çok 1 bağlantı ve yeni üyeye ilk 24 saat
+     bağlantı yok, iki yazı arasında 30 sn (hiz/{uid}), şikâyet sayacı (sikayetSayisi; eşik aşılınca yazı incelemeye alınır ve
+     diğer üyelere gizlenir), askıya alınan üye yazamaz (yasaklar/{uid}). Şikâyetler ve ayarlar Yönetim panelinde (yonetim.js).
    - Yazılar index.html #forum-metinler (yönetici düzenler; kategori adları dahil). */
 (function () {
   'use strict';
@@ -18,7 +21,9 @@
   function btn(cls, text, fn) { var b = h('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
   var KAT = ['vaka', 'cihaz', 'ders', 'kariyer'];
   function katAd(id) { return KAT.indexOf(id) >= 0 ? M('kat_' + id) : M('katDiger'); }
-  function rozet(m) { return m === 'ogrenci' ? M('rozetOgrenci') : m === 'odyolog' ? M('rozetOdyolog') : ''; }
+  // Rozetler (2026-12-01): meslek ve çalışma alanı yazıları uye.js'te (#uye-metinler); yoksa eski iki rozet
+  function rozet(m) { var u = window.OdyoUye; if (u && u.meslekRozet) return u.meslekRozet(m); return m === 'ogrenci' ? M('rozetOgrenci') : m === 'odyolog' ? M('rozetOdyolog') : ''; }
+  function alanRozet(a) { var u = window.OdyoUye; return u && u.alanAd ? u.alanAd(a) : ''; }
   function tarih(ms) {
     if (!ms) return '';
     try { return new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
@@ -29,12 +34,59 @@
   var gonderi = null, cevaplar = [], detayId = null, detayDin = [], sikayetler = [], sikayetDin = null;
   var kok = null;
 
+  /* ---------- moderasyon (2026-12-01; moderasyon.js, firestore.rules) ----------
+     ayar/moderasyon { kufurler, sikayetEsik } yönetici panelinden. hiz/{uid}.son: son yazma (sunucu zamanı; 30 sn kuralı).
+     uyeOzet/{uid}.olusturma: kayıt zamanı (ilk 24 saat bağlantı yok). Kontroller burada kullanıcıya açıklama içindir;
+     asıl koruma sunucu kurallarında (küfür süzgeci hariç: o yalnızca uygulamada). */
+  var MOD = window.OdyoModerasyon || { VARSAYILAN_KUFUR: [], kufurBul: function () { return null; }, baglantiSay: function () { return 0; }, HIZ_SN: 30, YENI_UYE_SAAT: 24, ESIK_VARSAYILAN: 3 };
+  var ayarMod = { kufurler: MOD.VARSAYILAN_KUFUR, esik: MOD.ESIK_VARSAYILAN }, modDin = null;
+  var sonYazma = 0, kayitZamani = 0, kendimDin = [], kendimUid = null;
+  function esik() { var e = +ayarMod.esik; return e >= 2 && e <= 20 ? Math.round(e) : MOD.ESIK_VARSAYILAN; }
+  function incelemede(x) { return !!x && (x.sikayetSayisi || 0) >= esik(); }
+  function zamanMs(v) { return v && typeof v.toMillis === 'function' ? v.toMillis() : (typeof v === 'number' ? v : 0); }
+  function modDinle() {
+    if (!db || modDin) return;
+    modDin = db.collection('ayar').doc('moderasyon').onSnapshot(function (s) {
+      var v = s.exists ? (s.data() || {}) : {};
+      ayarMod = { kufurler: Array.isArray(v.kufurler) ? v.kufurler.map(String) : MOD.VARSAYILAN_KUFUR, esik: typeof v.sikayetEsik === 'number' ? v.sikayetEsik : MOD.ESIK_VARSAYILAN };
+      ciz();
+    }, function () {});
+  }
+  // Kendi son yazma zamanım ve kayıt zamanım (yalnızca bana ve yöneticiye açık belgeler)
+  function kendimDinle() {
+    var u = uye(), uid = u ? u.uid : null;
+    if (uid === kendimUid) return;
+    kendimDin.forEach(function (f) { try { f(); } catch (e) {} }); kendimDin = []; kendimUid = uid; sonYazma = 0; kayitZamani = 0;
+    if (!db || !uid) return;
+    kendimDin.push(db.collection('hiz').doc(uid).onSnapshot(function (s) { sonYazma = s.exists ? zamanMs((s.data() || {}).son) : 0; }, function () {}));
+    kendimDin.push(db.collection('uyeOzet').doc(uid).onSnapshot(function (s) { kayitZamani = s.exists ? zamanMs((s.data() || {}).olusturma) : 0; }, function () {}));
+  }
+  // Göndermeden önce: hata yazısı ya da null. metin: kontrol edilecek bütün yazı (başlık + metin).
+  function denetle(metin) {
+    var k = MOD.kufurBul(metin, ayarMod.kufurler);
+    if (k) return M('kufurUyari').replace('{s}', k);
+    if (yonetici) return null;
+    var b = MOD.baglantiSay(metin);
+    if (b > 1) return M('baglantiFazla');
+    if (b === 1 && (!kayitZamani || Date.now() - kayitZamani < MOD.YENI_UYE_SAAT * 3600000)) return M('baglantiYeni');
+    return null;
+  }
+  function hizDenetle() {
+    if (yonetici || !sonYazma) return null;
+    var kalan = Math.ceil((sonYazma + MOD.HIZ_SN * 1000 - Date.now()) / 1000) + 1;
+    return kalan > 0 && kalan <= MOD.HIZ_SN + 1 ? M('bekle').replace('{sn}', kalan) : null;
+  }
+  // Toplu yazmaya hız kaydı (yönetici muaf)
+  function hizEkle(b) { if (!yonetici && window.firebase) b.set(db.collection('hiz').doc(uye().uid), { son: firebase.firestore.FieldValue.serverTimestamp() }); }
+
   function U() { return window.OdyoUye || null; }
   function uye() { var u = U(); return u ? u.kim() : null; }
+  function askida() { var u = U(); return !!(u && u.askida && u.askida()); }
   function engelli() { var u = U(), p = u && u.profil(); return (p && p.engelli) || {}; }
-  function gorunur(x) { return x && (!x.gizli || yonetici) && !engelli()[x.yazarId]; }
+  // Görünür mü: gizlenmemiş (yönetici hepsini görür), engellenmemiş, şikâyet eşiğini aşmamış (yazarı ve yönetici yine görür)
+  function gorunur(x) { return x && (!x.gizli || yonetici) && !engelli()[x.yazarId] && (!incelemede(x) || yonetici || benim(x)); }
   function benim(x) { var u = uye(); return !!(u && x && x.yazarId === u.uid); }
-  function yazabilir() { var u = U(); return !!(u && u.kim() && u.dogrulandi() && u.hazir() && (acik || yonetici)); }
+  function yazabilir() { var u = U(); return !!(u && u.kim() && u.dogrulandi() && u.hazir() && (acik || yonetici) && !askida()); }
   // Hata yazısı: izin reddi (çoğu zaman eski giriş kimliği) ile bağlantı sorununu ayırır
   function hataYaz(e) {
     var c = (e && e.code) || '';
@@ -98,18 +150,21 @@
     return PROFIL[uid];
   }
   function yazarAdi(x) { var p = profilAl(x.yazarId); if (p && p.silinmis) return M('silinmisUye'); return (p && p.ad) || x.yazarAd || M('adsiz'); }
-  window.addEventListener('odyo:profil-adi', function (e) { var v = e.detail; if (v && v.uid) { PROFIL[v.uid] = { ad: v.ad, meslek: v.meslek }; ciz(); } });
+  window.addEventListener('odyo:profil-adi', function (e) { var v = e.detail; if (v && v.uid) { PROFIL[v.uid] = { ad: v.ad, meslek: v.meslek, alan: v.alan }; ciz(); } });
   function yazarSatir(x) {
     var s = h('div', 'fr-yazar');
     s.appendChild(h('span', 'fr-ad', yazarAdi(x)));
     var pr = PROFIL[x.yazarId], r = pr && pr.silinmis ? '' : rozet(pr ? pr.meslek : x.yazarMeslek); if (r) s.appendChild(h('span', 'fr-rozet', r));
+    var ar = pr && !pr.silinmis ? alanRozet(pr.alan) : ''; if (ar) s.appendChild(h('span', 'fr-rozet fr-alan', ar));
     s.appendChild(h('span', 'fr-tarih', tarih(x.olusturma) + (x.guncelleme && x.guncelleme > x.olusturma + 60000 ? ' · ' + M('duzenlendi') : '')));
     if (x.gizli) s.appendChild(h('span', 'fr-gizli-et', M('gizliEtiket')));
+    if (incelemede(x)) { var ie = h('span', 'fr-gizli-et', M('incelemede') + (yonetici ? ' · ' + (x.sikayetSayisi || 0) : '')); ie.title = M('incelemedeNot'); s.appendChild(ie); }
     return s;
   }
   function yazmaUyari() {
     var u = U(), k = h('div', 'fr-uyari');
     if (!u || !u.kim()) { k.appendChild(h('span', null, M('girisGerekli') + ' ')); var a = h('a', 'linkbtn', M('girisYap')); a.href = '#giris'; k.appendChild(a); }
+    else if (askida()) k.textContent = M('askida');
     else if (!u.dogrulandi()) k.textContent = M('dogrulaGerekli');
     else if (!u.hazir()) k.textContent = M('yukleniyor');
     return k;
@@ -128,8 +183,8 @@
       b.setAttribute('aria-pressed', suzgec === k ? 'true' : 'false'); cip.appendChild(b);
     });
     kap.appendChild(cip);
-    // Yönetici: şikâyetler
-    if (yonetici && sikayetler.length) kap.appendChild(cizSikayetler());
+    // Yönetici: şikâyetler Yönetim panelinde (2026-12-01); burada yalnızca kısa bağlantı
+    if (yonetici && sikayetler.length) { var sp = h('a', 'fr-uyari fr-panel-bag', M('sikayetPanel').replace('{n}', sikayetler.length)); sp.href = '#yonetim/topluluk'; kap.appendChild(sp); }
     var gor = liste.filter(function (x) { return gorunur(x) && (!suzgec || x.kategori === suzgec); });
     var engelSay = liste.filter(function (x) { return engelli()[x.yazarId] && (!suzgec || x.kategori === suzgec); }).length;
     if (!listeYuklendi) kap.appendChild(h('p', 'note', M('yukleniyor')));
@@ -145,21 +200,6 @@
     if (engelSay) kap.appendChild(h('p', 'note', engelSay + ' ' + M('engelliGizlendi')));
     kap.appendChild(h('p', 'note fr-kural', M('kurallar')));
     return kap;
-  }
-  function cizSikayetler() {
-    var d = h('details', 'compose fr-sikayetler'); d.open = true;
-    d.appendChild(h('summary', null, M('sikayetlerBaslik') + ' (' + sikayetler.length + ')'));
-    var ic = h('div', 'stack'); ic.style.gap = '6px';
-    sikayetler.forEach(function (s) {
-      var satir = h('div', 'fr-sikayet');
-      var p = String(s.hedef || '').split('/'), gid = p[1];
-      var a = h('a', 'linkbtn', M('sikayetGit')); a.href = '#topluluk/g/' + encodeURIComponent(gid || '');
-      satir.appendChild(h('span', null, (p[2] === 'cevaplar' ? M('cevapOge') : M('gonderiOge')) + ': ' + (s.neden || '—') + ' · ' + tarih(s.olusturma)));
-      satir.appendChild(a);
-      satir.appendChild(btn('linkbtn', M('sikayetKapat'), function () { db.collection('sikayetler').doc(s.id).delete().catch(function (e) { bildirim(hataYaz(e), true); }); }));
-      ic.appendChild(satir);
-    });
-    d.appendChild(ic); return d;
   }
   function islemler(x, tur) {
     // tur: 'gonderi' | 'cevap'
@@ -189,6 +229,7 @@
     kart.appendChild(h('h3', 'fr-gonderi-baslik', g.baslik || ''));
     kart.appendChild(yazarSatir(g));
     kart.appendChild(h('div', 'fr-metin', g.metin || ''));
+    if (incelemede(g)) kart.appendChild(h('p', 'note', M('incelemedeNot')));
     kart.appendChild(islemler(g, 'gonderi'));
     kap.appendChild(kart);
     var gc = cevaplar.filter(gorunur), eng = cevaplar.filter(function (c) { return engelli()[c.yazarId]; }).length;
@@ -242,12 +283,19 @@
       e.preventDefault();
       var b = bas.value.trim(), m = ta.value.trim(), k = sec.value;
       if (!k || b.length < 3 || !m) { msg.textContent = M('eksik'); msg.className = 'msg err'; return; }
+      var sorun = denetle(b + '\n' + m) || (eski ? null : hizDenetle());
+      if (sorun) { msg.textContent = sorun; msg.className = 'msg err'; return; }
+      msg.textContent = ''; msg.className = 'msg';
       gb.disabled = true;
       var simdi = Date.now(), is = hazirla();
       if (eski) is = is.then(function () { return db.collection('forum').doc(eski.id).update({ kategori: k, baslik: b, metin: m, guncelleme: simdi }); }).then(function () { return eski.id; });
       else {
         var ref = db.collection('forum').doc();
-        is = is.then(function () { return ref.set(Object.assign({ kategori: k, baslik: b, metin: m, olusturma: simdi, guncelleme: simdi, cevapSayisi: 0, sonCevap: 0, gizli: false }, yazar())); }).then(function () { return ref.id; });
+        is = is.then(function () {
+          var tb = db.batch();
+          tb.set(ref, Object.assign({ kategori: k, baslik: b, metin: m, olusturma: simdi, guncelleme: simdi, cevapSayisi: 0, sonCevap: 0, gizli: false }, yazar()));
+          hizEkle(tb); return tb.commit();
+        }).then(function () { return ref.id; });
       }
       is.then(function (yid) { bildirim(eski ? M('kaydedildi') : M('gonderildi')); location.hash = '#topluluk/g/' + encodeURIComponent(yid); },
         function (e) { gb.disabled = false; msg.textContent = hataYaz(e); msg.className = 'msg err'; });
@@ -283,16 +331,20 @@
   /* ---------- işlemler ---------- */
   function cevapGonder(g, metin, gb) {
     metin = (metin || '').trim(); if (!metin) return;
+    var sorun = denetle(metin) || hizDenetle();
+    if (sorun) { bildirim(sorun, true); return; }
     gb.disabled = true;
     var ref = db.collection('forum').doc(g.id), cref = ref.collection('cevaplar').doc(), simdi = Date.now(), b = db.batch();
     b.set(cref, Object.assign({ metin: metin, olusturma: simdi, guncelleme: simdi, gizli: false }, yazar()));
     b.update(ref, { cevapSayisi: (g.cevapSayisi || 0) + 1, sonCevap: simdi, sonCevapYazar: uye().uid });   // zil: gönderi sahibine yeni cevap
+    hizEkle(b);
     hazirla().then(function () { return b.commit(); }).then(function () { var ta = $('fr-cevap-metin'); if (ta) ta.value = ''; bildirim(M('gonderildi')); }, function (e) { bildirim(hataYaz(e), true); })
       .then(function () { gb.disabled = false; });
   }
   function cevapDuzenle(c) {
     var yeni = window.prompt(M('cevapDuzenle'), c.metin || '');
     if (yeni == null) return; yeni = yeni.trim(); if (!yeni || yeni === c.metin) return;
+    var sorun = denetle(yeni); if (sorun) { bildirim(sorun, true); return; }
     db.collection('forum').doc(gonderi.id).collection('cevaplar').doc(c.id).update({ metin: yeni.slice(0, 2000), guncelleme: Date.now() })
       .then(function () { bildirim(M('kaydedildi')); }, function (e) { bildirim(hataYaz(e), true); });
   }
@@ -315,16 +367,37 @@
     var ref = tur === 'gonderi' ? db.collection('forum').doc(x.id) : db.collection('forum').doc(gonderi.id).collection('cevaplar').doc(x.id);
     ref.update({ gizli: gizli }).then(function () { bildirim(gizli ? M('gizlendi') : M('gosterildi')); }, function (e) { bildirim(hataYaz(e), true); });
   }
+  // Şikâyet (2026-12-01): belge adı "<gönderi>_<üye>" ya da "<gönderi>_<cevap>_<üye>" (aynı yazıya bir kez);
+  // aynı toplu yazmada yazının sikayetSayisi 1 artar. Eşik aşılınca yazı yönetici bakana kadar diğer üyelere gizlenir.
+  var SIKAYET_YEREL = 'odybot:sikayetlerim';
+  function sikayetlerim() { try { var a = JSON.parse(localStorage.getItem(SIKAYET_YEREL) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function sikayetEt(x, tur) {
+    if (askida()) { bildirim(M('askida'), true); return; }
+    var uid = uye().uid, gid = tur === 'gonderi' ? x.id : gonderi.id;
+    var sid = tur === 'gonderi' ? gid + '_' + uid : gid + '_' + x.id + '_' + uid;
+    if (sikayetlerim().indexOf(sid) >= 0) { bildirim(M('zatenSikayet')); return; }
     var neden = window.prompt(M('sikayetNeden'), '');
     if (neden == null) return;
-    var hedef = tur === 'gonderi' ? 'forum/' + x.id : 'forum/' + gonderi.id + '/cevaplar/' + x.id;
-    hazirla().then(function () { return db.collection('sikayetler').doc().set({ hedef: hedef, neden: neden.trim().slice(0, 300), sikayetEden: uye().uid, olusturma: Date.now() }); })
-      .then(function () { bildirim(M('sikayetAlindi')); }, function (e) { bildirim(hataYaz(e), true); });
+    var hedefRef = tur === 'gonderi' ? db.collection('forum').doc(gid) : db.collection('forum').doc(gid).collection('cevaplar').doc(x.id);
+    var ozet = ((tur === 'gonderi' ? (x.baslik || '') + ' — ' : '') + (x.metin || '')).replace(/\s+/g, ' ').slice(0, 200);
+    hazirla().then(function () {
+      var b = db.batch();
+      b.set(db.collection('sikayetler').doc(sid), { hedef: hedefRef.path, neden: neden.trim().slice(0, 300), sikayetEden: uid, olusturma: Date.now(), ozet: ozet, hedefYazar: String(x.yazarId || '').slice(0, 128) });
+      b.update(hedefRef, { sikayetSayisi: firebase.firestore.FieldValue.increment(1) });
+      return b.commit();
+    }).then(function () {
+      var l = sikayetlerim(); l.push(sid); try { localStorage.setItem(SIKAYET_YEREL, JSON.stringify(l.slice(-500))); } catch (e) {}
+      bildirim(M('sikayetAlindi'));
+    }, function (e) {
+      // Aynı yazıya ikinci şikâyet sunucuda reddedilir (izin hatası)
+      if (/permission-denied/.test((e && e.code) || '')) { bildirim(M('zatenSikayet')); var l = sikayetlerim(); l.push(sid); try { localStorage.setItem(SIKAYET_YEREL, JSON.stringify(l.slice(-500))); } catch (x2) {} }
+      else bildirim(hataYaz(e), true);
+    });
   }
 
   /* ---------- olaylar ---------- */
-  function dbBaglan(d) { if (db || !d) return; db = d; listeDinle(); sikayetDinle(); ciz(); }
+  function dbBaglan(d) { if (db || !d) return; db = d; listeDinle(); sikayetDinle(); modDinle(); kendimDinle(); ciz(); }
+  window.addEventListener('odyo:askida', function () { ciz(); });
   window.addEventListener('odyo:db', function (e) { dbBaglan(e.detail); });
   window.addEventListener('odyo:yetki', function (e) {
     yonetici = !!e.detail;
@@ -333,7 +406,7 @@
   });
   window.addEventListener('odyo:uyelik', function (e) { acik = !!e.detail; ciz(); });
   window.addEventListener('odyo:profil', function () { ciz(); });
-  window.addEventListener('odyo:uye', function () { setTimeout(ciz, 0); });
+  window.addEventListener('odyo:uye', function () { setTimeout(function () { kendimDinle(); ciz(); }, 0); });
   window.addEventListener('odyo:metinler', ciz);
   window.addEventListener('hashchange', function () { if (gorunum().tur !== 'yok') { kok && kok.querySelector('#fr-metin') && kok.replaceChildren(); ciz(); } else if (detayId) detayKapat(); });
   var O = window.OdyoUI || {};

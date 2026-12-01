@@ -5,10 +5,22 @@ rules_version = '2';
 //
 // - Herkes paylaşımları (duyurular: etkinlik, iş ilanı, haber) ve fotoğraflarını (gorseller), ders notları (notlar), cihaz açıklamaları (cihazlar), metin düzenlemeleri (icerik) ve tema ayarını (ayar) okuyabilir.
 // - Yalnızca admin hesabı (aşağıdaki UID) yazabilir, değiştirebilir, silebilir.
+// - Topluluk moderasyonu (2026-12-01): hız sınırı, bağlantı sınırı, şikâyet sayacı, askıya alma, üye özeti (aşağıda).
 // - Burada adı geçmeyen her şey kapalıdır. Vaka geçmişi zaten Firebase'e hiç gönderilmez.
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Meslek ve çalışma alanı listeleri (2026-12-01; uye.js MESLEK / ALAN ile aynı olmalı)
+    function meslekler() {
+      return ['', 'ogrenci', 'odyolog', 'akademisyen', 'kbb', 'hekim', 'tipogrenci', 'dkt', 'saglik', 'diger'];
+    }
+    function alanlar() {
+      return ['', 'klinik', 'pediatrik', 'cihaz', 'implant', 'rehab', 'vestibuler', 'tinnitus', 'elektro', 'tarama', 'arastirma'];
+    }
+    function alanGecerli() {
+      return !('alan' in request.resource.data) || request.resource.data.alan in alanlar();
+    }
 
     function isAdmin() {
       return request.auth != null && request.auth.uid == "gkXwWVHUirZTWZd7gYwRUqXUCUv2";
@@ -123,9 +135,17 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // ---- Topluluk (forum), 4. adım, 2026-11-21 ----
+    // ---- Topluluk (forum), 4. adım, 2026-11-21; moderasyon 2026-12-01 ----
     // Herkes okur. Yazmak için giriş yapmış ve e-postası doğrulanmış üye; üyelik anahtarı (ayar/uyelik.kayitAcik) açık olmalı
     // (yönetici her zaman). Yazar yalnızca kendi adına yazar ve yalnızca kendi yazısını düzenler. Fotoğraf yok.
+    // Moderasyon (2026-12-01):
+    // - Askıya alınan üye (yasaklar/{uid}) gönderi, cevap ve şikâyet yazamaz, yazısını düzenleyemez.
+    // - Hız sınırı: her gönderi/cevap aynı toplu yazmada hiz/{uid}.son = sunucu zamanı yazar; hiz kuralı iki yazı arasında
+    //   en az 30 saniye ister. Yönetici muaf.
+    // - Bağlantı: bir yazıda en çok 1 bağlantı (http://, https://, www.); üyeliğin ilk 24 saatinde hiç (uyeOzet/{uid}.olusturma).
+    // - Şikâyet sayacı: üye bir yazıyı şikâyet edince aynı toplu yazmada yazının sikayetSayisi 1 artar; şikâyet belgesinin adı
+    //   "<gönderi>_<üye>" ya da "<gönderi>_<cevap>_<üye>" olduğundan aynı üye aynı yazıyı bir kez sayar. Eşik (ayar/moderasyon)
+    //   aşılınca yazı uygulamada yönetici bakana kadar gizlenir. Küfür süzgeci uygulamada (moderasyon.js).
     function dogrulanmis() {
       return request.auth != null && request.auth.token.email_verified == true;
     }
@@ -133,11 +153,30 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/ayar/uyelik).data.kayitAcik == true;
     }
     function meslekGecerli(field) {
-      return request.resource.data[field] in ['', 'ogrenci', 'odyolog', 'diger'];
+      return request.resource.data[field] in meslekler();
+    }
+    function askida() {
+      return exists(/databases/$(database)/documents/yasaklar/$(request.auth.uid));
+    }
+    function hizTamam() {
+      return isAdmin() || getAfter(/databases/$(database)/documents/hiz/$(request.auth.uid)).data.son == request.time;
+    }
+    function baglantiVar(s) {
+      return s.matches('^[\\s\\S]*([hH][tT][tT][pP][sS]?://|[wW][wW][wW][.])[\\s\\S]*$');
+    }
+    function ikiBaglanti(s) {
+      return s.matches('^[\\s\\S]*([hH][tT][tT][pP][sS]?://|[wW][wW][wW][.])[\\s\\S]*([hH][tT][tT][pP][sS]?://|[wW][wW][wW][.])[\\s\\S]*$');
+    }
+    function eskiUye() {
+      return isAdmin() || (exists(/databases/$(database)/documents/uyeOzet/$(request.auth.uid))
+        && get(/databases/$(database)/documents/uyeOzet/$(request.auth.uid)).data.olusturma + duration.value(24, 'h') < request.time);
+    }
+    function baglantiUygun(s) {
+      return !baglantiVar(s) || (!ikiBaglanti(s) && eskiUye());
     }
     match /forum/{id} {
       allow read: if true;
-      allow create: if dogrulanmis() && (uyelikAcik() || isAdmin())
+      allow create: if dogrulanmis() && (uyelikAcik() || isAdmin()) && !askida() && hizTamam()
         && request.resource.data.keys().hasOnly(['kategori', 'baslik', 'metin', 'yazarId', 'yazarAd', 'yazarMeslek',
              'olusturma', 'guncelleme', 'cevapSayisi', 'sonCevap', 'sonCevapYazar', 'gizli'])
         && request.resource.data.yazarId == request.auth.uid
@@ -146,16 +185,18 @@ service cloud.firestore {
         && request.resource.data.kategori is string && request.resource.data.kategori.size() <= 30
         && request.resource.data.baslik is string && request.resource.data.baslik.size() >= 3 && request.resource.data.baslik.size() <= 120
         && request.resource.data.metin is string && request.resource.data.metin.size() >= 1 && request.resource.data.metin.size() <= 3000
+        && baglantiUygun(request.resource.data.baslik + ' ' + request.resource.data.metin)
         && request.resource.data.yazarAd is string && request.resource.data.yazarAd.size() <= 40
         && meslekGecerli('yazarMeslek')
         && request.resource.data.olusturma is number;
       allow update: if (
           // yazar: içeriği düzenler
-          request.auth != null && resource.data.yazarId == request.auth.uid
+          request.auth != null && resource.data.yazarId == request.auth.uid && !askida()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kategori', 'baslik', 'metin', 'guncelleme'])
           && request.resource.data.baslik is string && request.resource.data.baslik.size() >= 3 && request.resource.data.baslik.size() <= 120
           && request.resource.data.metin is string && request.resource.data.metin.size() >= 1 && request.resource.data.metin.size() <= 3000
           && request.resource.data.kategori is string && request.resource.data.kategori.size() <= 30
+          && baglantiUygun(request.resource.data.baslik + ' ' + request.resource.data.metin)
         ) || (
           // cevap eklenince/silinince sayaç yalnızca bir artar ya da azalır
           dogrulanmis()
@@ -163,26 +204,41 @@ service cloud.firestore {
           && (request.resource.data.cevapSayisi == resource.data.cevapSayisi + 1 || request.resource.data.cevapSayisi == resource.data.cevapSayisi - 1)
           && (!('sonCevapYazar' in request.resource.data) || request.resource.data.sonCevapYazar == resource.data.get('sonCevapYazar', null) || request.resource.data.sonCevapYazar == request.auth.uid)
         ) || (
-          isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli', 'cevapSayisi', 'sonCevap', 'sonCevapYazar'])
+          // şikâyet: sayaç bir artar; aynı toplu yazmada bu üyenin bu yazı için ilk şikâyet belgesi oluşur
+          dogrulanmis() && !askida() && resource.data.yazarId != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sikayetSayisi'])
+          && request.resource.data.sikayetSayisi == resource.data.get('sikayetSayisi', 0) + 1
+          && !exists(/databases/$(database)/documents/sikayetler/$(id + '_' + request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/sikayetler/$(id + '_' + request.auth.uid))
+        ) || (
+          isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli', 'cevapSayisi', 'sonCevap', 'sonCevapYazar', 'sikayetSayisi'])
         );
       allow delete: if isAdmin() || (request.auth != null && resource.data.yazarId == request.auth.uid);
 
       match /cevaplar/{cid} {
         allow read: if true;
-        allow create: if dogrulanmis() && (uyelikAcik() || isAdmin())
+        allow create: if dogrulanmis() && (uyelikAcik() || isAdmin()) && !askida() && hizTamam()
           && request.resource.data.keys().hasOnly(['metin', 'yazarId', 'yazarAd', 'yazarMeslek', 'olusturma', 'guncelleme', 'gizli'])
           && request.resource.data.yazarId == request.auth.uid
           && request.resource.data.gizli == false
           && request.resource.data.metin is string && request.resource.data.metin.size() >= 1 && request.resource.data.metin.size() <= 2000
+          && baglantiUygun(request.resource.data.metin)
           && request.resource.data.yazarAd is string && request.resource.data.yazarAd.size() <= 40
           && meslekGecerli('yazarMeslek')
           && request.resource.data.olusturma is number;
         allow update: if (
-            request.auth != null && resource.data.yazarId == request.auth.uid
+            request.auth != null && resource.data.yazarId == request.auth.uid && !askida()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['metin', 'guncelleme'])
             && request.resource.data.metin is string && request.resource.data.metin.size() >= 1 && request.resource.data.metin.size() <= 2000
+            && baglantiUygun(request.resource.data.metin)
           ) || (
-            isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli'])
+            dogrulanmis() && !askida() && resource.data.yazarId != request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sikayetSayisi'])
+            && request.resource.data.sikayetSayisi == resource.data.get('sikayetSayisi', 0) + 1
+            && !exists(/databases/$(database)/documents/sikayetler/$(id + '_' + cid + '_' + request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/sikayetler/$(id + '_' + cid + '_' + request.auth.uid))
+          ) || (
+            isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli', 'sikayetSayisi'])
           );
         // cevabın yazarı, gönderinin sahibi ya da yönetici siler
         allow delete: if isAdmin()
@@ -190,38 +246,93 @@ service cloud.firestore {
           || (request.auth != null && get(/databases/$(database)/documents/forum/$(id)).data.yazarId == request.auth.uid);
       }
     }
-    // Şikâyetler: doğrulanmış üye oluşturur; yalnızca yönetici okur ve kapatır (siler).
+    // Şikâyetler: doğrulanmış, askıda olmayan üye oluşturur; yalnızca yönetici okur ve kapatır (siler).
+    // Belge adı "<gönderi>_<üye>" ya da "<gönderi>_<cevap>_<üye>" (aynı yazıya ikinci şikâyet güncelleme sayılır ve reddedilir).
+    // ozet: şikâyet edilen yazının ilk 200 harfi (zaten herkese açık); hedefYazar: yazının yazarı (yönetici askıya alabilsin).
     match /sikayetler/{sid} {
       allow read, delete: if isAdmin();
-      allow create: if dogrulanmis()
-        && request.resource.data.keys().hasOnly(['hedef', 'neden', 'sikayetEden', 'olusturma'])
+      allow create: if dogrulanmis() && !askida()
+        && sid.matches('^[A-Za-z0-9]+(_[A-Za-z0-9]+)?_' + request.auth.uid + '$')
+        && request.resource.data.keys().hasOnly(['hedef', 'neden', 'sikayetEden', 'olusturma', 'ozet', 'hedefYazar'])
         && request.resource.data.sikayetEden == request.auth.uid
         && request.resource.data.hedef is string && request.resource.data.hedef.size() <= 200
         && request.resource.data.neden is string && request.resource.data.neden.size() <= 300
+        && shortString('ozet', 200)
+        && shortString('hedefYazar', 128)
+        && request.resource.data.get('hedefYazar', '') != request.auth.uid
+        && request.resource.data.olusturma is number;
+    }
+
+    // Hız sınırı (2026-12-01): son yazma zamanı. Üye yalnızca kendi belgesini sunucu zamanıyla yazar;
+    // iki yazma arasında en az 30 saniye olmalı. Sahibi ve yönetici okur (Yönetim paneli: son yazma).
+    match /hiz/{uid} {
+      allow read, delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['son'])
+        && request.resource.data.son == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['son'])
+        && request.resource.data.son == request.time
+        && request.time > resource.data.son + duration.value(30, 's');
+    }
+
+    // Üye özeti (2026-12-01, proje sahibinin onayıyla): yalnızca yönetici (Yönetim paneli → Üyeler) ve sahibi okur.
+    // Üye girişte kendi özetini yazar; e-posta ve doğrulama durumu giriş kimliğiyle aynı olmak zorunda (uydurulamaz),
+    // kayıt zamanı ilk yazmada sunucu zamanıdır ve sonradan değişmez (yeni üye bağlantı kuralı buna bakar).
+    // Hesabı silen üye özetini de siler; yönetici de silebilir (yazamaz).
+    function ozetGecerli() {
+      return request.resource.data.keys().hasOnly(['ad', 'meslek', 'alan', 'eposta', 'dogrulandi', 'saglayici', 'olusturma', 'sonGiris'])
+        && shortString('ad', 40)
+        && request.resource.data.meslek in meslekler()
+        && alanGecerli()
+        && request.resource.data.eposta == request.auth.token.email
+        && request.resource.data.dogrulandi == (request.auth.token.email_verified == true)
+        && request.resource.data.saglayici in ['password', 'google', 'diger']
+        && request.resource.data.sonGiris == request.time;
+    }
+    match /uyeOzet/{uid} {
+      allow read, delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == uid && ozetGecerli()
+        && request.resource.data.olusturma == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid && ozetGecerli()
+        && request.resource.data.olusturma == resource.data.olusturma;
+    }
+
+    // Askıya alınan üyeler (2026-12-01): yalnızca yönetici yazar/siler; yönetici ve üyenin kendisi okur
+    // (uygulama üyeye "hesabın askıya alındı" der). Üye okuyabilir ama yazamaz (yukarıdaki askida()).
+    match /yasaklar/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['neden', 'ad', 'olusturma'])
+        && shortString('neden', 200)
+        && shortString('ad', 40)
         && request.resource.data.olusturma is number;
     }
 
     // Herkese açık küçük profil (forumda yazar adı ve meslek rozeti; ad değişince eski yazılarda da yeni ad görünür).
-    // Yalnızca görünen ad ve meslek; e-posta ve diğer bilgiler burada YOK. Herkes okur; yalnızca sahibi yazar/siler.
+    // Yalnızca görünen ad, meslek ve çalışma alanı (rozet, 2026-12-01); e-posta ve diğer bilgiler burada YOK. Herkes okur; yalnızca sahibi yazar/siler.
     match /profiller/{uid} {
       allow read: if true;
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['ad', 'meslek'])
+        && request.resource.data.keys().hasOnly(['ad', 'meslek', 'alan'])
+        && alanGecerli()
         && shortString('ad', 40)
-        && (!('meslek' in request.resource.data) || request.resource.data.meslek in ['', 'ogrenci', 'odyolog', 'diger']);
+        && (!('meslek' in request.resource.data) || request.resource.data.meslek in meslekler());
     }
 
     // Üye hesapları (4. adım, 2026-11-21). Belge adı üyenin kimliği (uid).
     // Her üye YALNIZCA kendi belgesini okur, yazar, siler; başka hiç kimse (yönetici dahil) okuyamaz.
-    // Alanlar: ad (görünen ad ≤40), meslek, favoriler (not anahtarları ≤200), sozluk (terim → öğrenme durumu ≤2000),
+    // Alanlar: ad (görünen ad ≤40), meslek, alan (çalışma alanı), favoriler (not anahtarları ≤200), sozluk (terim → öğrenme durumu ≤2000),
     // olusturma, guncelleme. E-posta burada tutulmaz (yalnızca Firebase Authentication'da). Vaka kayıtları hiç gönderilmez.
     match /uyeler/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['ad', 'meslek', 'favoriler', 'sozluk', 'engelli', 'onay', 'olusturma', 'guncelleme'])
+        && alanGecerli()
+        && request.resource.data.keys().hasOnly(['ad', 'meslek', 'alan', 'favoriler', 'sozluk', 'engelli', 'onay', 'olusturma', 'guncelleme'])
         && shortString('ad', 40)
-        && (!('meslek' in request.resource.data) || request.resource.data.meslek in ['', 'ogrenci', 'odyolog', 'diger'])
+        && (!('meslek' in request.resource.data) || request.resource.data.meslek in meslekler())
         && (!('favoriler' in request.resource.data) || (request.resource.data.favoriler is list && request.resource.data.favoriler.size() <= 200))
         && (!('sozluk' in request.resource.data) || (request.resource.data.sozluk is map && request.resource.data.sozluk.size() <= 2000))
         && (!('engelli' in request.resource.data) || (request.resource.data.engelli is map && request.resource.data.engelli.size() <= 200))
