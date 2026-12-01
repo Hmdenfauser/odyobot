@@ -34,3 +34,20 @@ Lisans gereği OpenEar atfı sayfanın altında kalmalı.
 - Baş pozisyonları: Dix-Hallpike baş 45° sağa + sırtüstü + 20° sarkık; Epley 2 baş 45° sola; Epley 3 sol yan, baş 135°; Epley 4 oturur, baş solda, 20° öne eğik. Geçişler kısaltıldı.
 - Silik baş: şematik elipsoid baş (labirente göre küçültülmüş); yalnızca pozisyonu göstermek içindir.
 - Otolit zarı: baş döndükten sonra sönümlü yay gibi yeni konumuna geçer (gerçekte kayma anlıktır; görülebilsin diye ertelendi).
+
+## Hasta nasıl duyar? (2026-11-27, `duyum.js`)
+- Ders notları (proje sahibinin Drive'ı): Ayırıcı Tanı 3 sl. 25–32 (efüzyonlu otitis media); İşitme Cihazları giriş sl. 12–16 (işitme kaybının etkileri) ve sinyal işleme (WDRC: kırılma noktası, oran ≤4:1, amaç dinamik aralığa yerleştirme); Elektrofizyoloji ABR sl. 41 (işitsel nöropati spektrum bozukluğu); Koklear/Retrokoklear sl. 12; İmplantlar giriş sl. 18.
+- Shannon R. V., Zeng F.-G., Kamath V., Wygonski J., Ekelid M. (1995). Speech recognition with primarily temporal cues. Science 270:303–304. (Bant süzgeci → yarım dalga doğrultma + alçak geçiren zarf (16/50/160/500 Hz) → aynı banttaki beyaz gürültüyü biçimlendirme; 50–500 Hz arası fark yok; 3–4 bantla yüksek tanıma.)
+- Friesen L. M., Shannon R. V., Başkent D., Wang X. (2001). Speech recognition in noise as a function of the number of spectral channels. J Acoust Soc Am 110(2):1150–1163. (KI kullanıcılarında ≈7–8 etkin kanal.)
+- Zeng F.-G. ve ark. (1999). Temporal and speech processing deficits in auditory neuropathy. NeuroReport. (Nöropati benzetimi yaklaşımı; parametreleri okunamadı.)
+- Pichora-Fuller M. K., Schneider B. A., MacDonald E., Pass H. E., Brown S. (2007). Temporal jitter disrupts speech intelligibility: A simulation of auditory aging. Hear Res 223(1–2):114–121. doi:10.1016/j.heares.2006.10.009 (1,2 kHz altında titreşim; tam metin okunamadı, sayısal titreşim değerleri buradan alınmadı.)
+- Otitis media with effusion in children: Cross-frequency correlation in pure tone audiometry. PLoS ONE 2019 (PMC6705822): 500–2000 Hz ortalaması 18–35 dB HL, yaklaşık düz.
+- Greenwood (1990): kanal sınırları (yukarıda).
+- Konuşma kaydı yok: açık lisanslı Türkçe kayıt bulunamadı; Common Voice platform koşulları yeniden yayımlamayı kısıtlıyor (2026-11-27 incelendi). Ses: yalnızca kodla üretilen özgün melodi (mikrofon kaydı 2026-12-01 kaldırıldı).
+
+### Yaklaşık olanlar (duyum)
+- Düzey ölçeği: giriş sesinin RMS'i 65 dB kabul edilir; UCL 100 dB; dB HL ile bant düzeyi doğrudan karşılaştırılır (şematik).
+- Sensörinöral kayıp: yalnızca duyulabilirlik + rekrütman (16 bantta genişleme). Frekans/zaman çözümlemesi benzetilmedi → cihaz açıkken ses gerçekte olduğundan iyi duyulur (ekranda yazıyor).
+- Cihaz: [20, 100] dB giriş → [eşik, 100] dB, en çok 50 dB kazanç. Reçete formülü (NAL/DSL) değildir.
+- Nöropati dereceleri (titreşim 0,15/0,3/0,6 ms RMS, 100 Hz bant; zarf 32/16/8 Hz) şematiktir.
+- Süzgeçler sıfır fazlı (ileri + geri); bantlar toplanınca giriş birebir geri gelir (kayıp 0 iken ses değişmez, testte).

@@ -1207,12 +1207,12 @@
     // 2026-11-20: #seslab = İşitme/Denge seçim ekranı; #seslab/isitme ve #seslab/denge = laboratuvar (seçim ekranı gizli).
     if (t.split('/')[0] === 'seslab') {
       if (oncekiHash.split('/')[0] !== 'seslab') slGeldigi = ilkRota ? null : oncekiHash;
-      var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'corti' || slK === 'ampulla' ? slK : null;
+      var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'duyum' || slK === 'corti' || slK === 'ampulla' ? slK : null;
       if (slK && oncekiHash.split('/')[0] !== 'seslab') slSecimdenGeldi = false; else if (slK && oncekiHash === 'seslab') slSecimdenGeldi = true;
       if (!slK && t !== 'seslab') { ham = 'seslab'; adresDegistir('#seslab'); }
       t = 'seslab'; setTimeout(function () { slKipGoster(slK); }, 0);
     }
-    else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
+    else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slD) slD.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
     // Derin bağlantılar: işini yapıp adresi sade hâline çevirir (geri tuşu bir önceki sayfaya döner).
     var p = t.split('/');
     if (p[0] === 'depo' && p.length > 1) { t = 'depo'; ham = 'depo'; adresDegistir('#depo'); sonra = function () { depoGit(p.slice(1)); }; }
@@ -1316,6 +1316,7 @@
     });
     l.push({ tur: AM('araTurBolum'), ad: $('seslab').querySelector('h2').textContent, metin: 'animasyon kulak zarı kemikçik koklea yürüyen dalga frekans', git: '#seslab' });
     if (SL && SL.dagilma) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-dagilma-ad').textContent, metin: SL.dagilma.duvar.baslik + ' ' + SL.dagilma.bas.baslik + ' dalga boyu kırınım saçılma gölge duvar engel shadow ' + SL.dagilma.duvar.aciklama, git: '#seslab/dagilma' });
+    if (SL && SL.duyum) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-duyum-ad').textContent, metin: 'hasta nasıl duyar benzetim simülasyon ' + ['om', 'ic', 'ki', 'an'].map(function (k) { return SL.duyum[k].baslik; }).join(' ') + ' vokoder kanal ses', git: '#seslab/duyum' });
     l.push({ tur: AM('araTurBolum'), ad: $('sozluk').querySelector('h2').textContent, metin: 'terim sözlük anlam türkçe kart', git: '#sozluk' });
     // Sözlük terimleri (sozluk.js; internetsizken son indirilenler)
     if (window.Sozluk) window.Sozluk.terimler().forEach(function (x) { l.push({ tur: AM('araTurTerim'), ad: x.tr + (x.en ? ' (' + x.en + ')' : ''), metin: x.kisaltma + ' ' + x.aciklama, git: '#sozluk/terim/' + encodeURIComponent(x.id) }); });
@@ -1760,7 +1761,7 @@
      seslab/seslab.js, gorsel3d.js'in kopyasından türetildi; 3D modelini (gorsel3d/periferik.*) yalnızca okur.
      Yönetici düzenlemesi: icerik/sl.sahne.<id> (ad, aciklama), sl.metin (uyari, frekansNot, sesNot, not).
      Yapıya dokununca çıkan ad/açıklama 3D sayfasıyla ortak (g3d.yapi.<id>). */
-  var SL = window.SESLAB_VERI, sl = null, slG = null, slC = null, slA = null;   // slA: ampulla animasyonu (korti/ampulla3d.js)
+  var SL = window.SESLAB_VERI, sl = null, slG = null, slD = null, slC = null, slA = null;   // slD: hasta nasıl duyar (seslab/duyum.js)   // slA: ampulla animasyonu (korti/ampulla3d.js)
     // slC: Corti organı animasyonu (korti/korti.js)   // slG: dağılma (seslab/dagilma.js)
   var SL_METIN_ALAN = [{ f: 'uyari', ad: 'Uyarı (modelin altında)', cok: true }, { f: 'frekansNot', ad: 'Frekans notu ({f} frekans, {y} yüzde, {bolge} bölge)', cok: true },
     { f: 'sesNot', ad: 'Ses düğmesinin altındaki not', cok: true },
@@ -1783,6 +1784,14 @@
     { f: 'olcer1', ad: '1. çubuk' }, { f: 'olcer2', ad: '2. çubuk' }, { f: 'kaynak', ad: 'Çizimde: kaynak' }, { f: 'duvar', ad: 'Çizimde: duvar' }, { f: 'bina', ad: 'Çizimde: bina' },
     { f: 'basEtiket', ad: 'Çizimde: baş' }, { f: 'golgeEtiket', ad: 'Çizimde: gölge' }, { f: 'sacilmaEtiket', ad: 'Çizimde: kırınım' }, { f: 'kismiGolgeEtiket', ad: 'Çizimde: kısmi akustik gölge (yalnızca duvar)' },
     { f: 'canvasEtiketi', ad: 'Ekran okuyucu açıklaması', cok: true }];
+  // Hasta nasıl duyar? (#seslab/duyum, seslab/duyum.js): ortak yazılar icerik/sl.duyum, durumlar sl.duyum.<om|ic|ki|an>
+  var SL_DUY_ORTAK = [{ f: 'durumOM', ad: 'Düğme: otitis media' }, { f: 'durumIC', ad: 'Düğme: işitme cihazı' }, { f: 'durumKI', ad: 'Düğme: koklear implant' }, { f: 'durumAN', ad: 'Düğme: işitsel nöropati' },
+    { f: 'hafif', ad: 'Derece: hafif' }, { f: 'orta', ad: 'Derece: orta' }, { f: 'ileri', ad: 'Derece: ileri' }, { f: 'agir', ad: 'Derece: ağır' },
+    { f: 'cihazKapali', ad: 'Cihaz kapalı düğmesi' }, { f: 'cihazAcik', ad: 'Cihaz açık düğmesi' }, { f: 'tasiyiciGurultu', ad: 'Gürültü taşıyıcı düğmesi' }, { f: 'tasiyiciTon', ad: 'Ton taşıyıcı düğmesi' },
+    { f: 'calNormal', ad: 'Normal işitme düğmesi' }, { f: 'calBenzetim', ad: 'Benzetimi çal düğmesi' }, { f: 'durdur', ad: 'Durdur yazısı' }, { f: 'hazirlaniyor', ad: 'Hazırlanıyor yazısı' }, { f: 'sesYok', ad: 'Ses çalınamıyor' },
+    { f: 'spektroNormal', ad: 'Spektrogram: normal' }, { f: 'spektroBenzetim', ad: 'Spektrogram: benzetim' }, { f: 'spektroBekle', ad: 'Spektrogram: hazırlanıyor' }, { f: 'spektroAciklama', ad: 'Spektrogram açıklaması', cok: true },
+    { f: 'neDuyarsin', ad: '"Ne duyarsın?" başlığı' }, { f: 'uyari', ad: 'Uyarı', cok: true }, { f: 'kaynakNot', ad: 'Kaynak', cok: true }];
+  var SL_DUY_DURUM = [{ f: 'baslik', ad: 'Başlık' }, { f: 'ayarAdi', ad: 'Kaydırıcının adı' }, { f: 'aciklama', ad: 'Açıklama', cok: true }, { f: 'duyulan', ad: 'Benzetimde ne duyulur', cok: true }, { f: 'not', ad: 'Not ve kaynak ({odyogram}: örnek odyogram)', cok: true }];
   function slDagAlan(o) { return SL_DAG_SAHNE.filter(function (a) { return a.f in o; }); }
   if (SL) {
     SL.sahneler.forEach(function (b) { b.key = 'sl.sahne.' + b.id; editable(b, ['ad', 'aciklama']); });
@@ -1796,6 +1805,10 @@
     if (SL.dagilma) {
       SL.dagilma.key = 'sl.dagilma'; editable(SL.dagilma, SL_DAG_ORTAK.map(function (a) { return a.f; }));
       ['duvar', 'bas'].forEach(function (id) { var o = SL.dagilma[id]; o.key = 'sl.dagilma.' + id; editable(o, slDagAlan(o).map(function (a) { return a.f; })); });
+    }
+    if (SL.duyum) {
+      SL.duyum.key = 'sl.duyum'; editable(SL.duyum, SL_DUY_ORTAK.map(function (a) { return a.f; }));
+      ['om', 'ic', 'ki', 'an'].forEach(function (id) { var o = SL.duyum[id]; o.key = 'sl.duyum.' + id; editable(o, SL_DUY_DURUM.map(function (a) { return a.f; })); });
     }
   }
   function slKartEki(tur, kimlik, yuva) {
@@ -1813,6 +1826,11 @@
       if (a2) yuva.appendChild(a2);
       a = adminPart(SL.dagilma.key, SL.dagilma, SL_DAG_ORTAK, 'Ortak yazıları düzenle (iki sahne)');
     }
+    else if (tur === 'duyum' && SL.duyum && SL.duyum[kimlik]) {
+      var dd = SL.duyum[kimlik], a3 = adminPart(dd.key, dd, SL_DUY_DURUM, 'Bu benzetimin yazılarını düzenle');
+      if (a3) yuva.appendChild(a3);
+      a = adminPart(SL.duyum.key, SL.duyum, SL_DUY_ORTAK, 'Ortak yazıları düzenle (dört benzetim)');
+    }
     if (a) yuva.appendChild(a);
   }
   function kurSeslab() {
@@ -1825,14 +1843,15 @@
   // Seçim ekranı (kip yok) ya da laboratuvar (isitme/denge). Laboratuvar ilk seçimde kurulur; model o zaman iner.
   // Dağılma (dagilma) 3D modeli kullanmaz: ayrı kapta (#sl-dagilma) 2D animasyon; model indirilmez.
   function slKipGoster(kip) {
-    var dag = kip === 'dagilma', cor = kip === 'corti', amp = kip === 'ampulla';
-    $('sl-secim').hidden = !!kip; $('sl-kok').hidden = !kip || dag || cor || amp; $('sl-dagilma').hidden = !dag; $('sl-corti').hidden = !cor; $('sl-ampulla').hidden = !amp;
+    var dag = kip === 'dagilma', duy = kip === 'duyum', cor = kip === 'corti', amp = kip === 'ampulla';
+    $('sl-secim').hidden = !!kip; $('sl-kok').hidden = !kip || dag || duy || cor || amp; $('sl-dagilma').hidden = !dag; $('sl-duyum').hidden = !duy; $('sl-corti').hidden = !cor; $('sl-ampulla').hidden = !amp;
     var ad = $('sl-kip-ad'), M = SL ? SL.metinler : {};
-    ad.hidden = !kip; ad.textContent = dag ? $('sl-dagilma-ad').textContent : cor ? $('sl-corti-ad').textContent : amp ? $('sl-ampulla-ad').textContent : kip === 'denge' ? (M.modDenge || 'Denge') : kip ? (M.modIsitme || 'İşitme') : '';
+    ad.hidden = !kip; ad.textContent = dag ? $('sl-dagilma-ad').textContent : duy ? $('sl-duyum-ad').textContent : cor ? $('sl-corti-ad').textContent : amp ? $('sl-ampulla-ad').textContent : kip === 'denge' ? (M.modDenge || 'Denge') : kip ? (M.modIsitme || 'İşitme') : '';
     if (!dag && slG) slG.durdur();
+    if (!duy && slD) slD.durdur();
     if (!cor && slC) slC.durdur();
     if (!amp && slA) slA.durdur();
-    if (!kip || dag || cor || amp) { if (sl) sl.durdur(); }
+    if (!kip || dag || duy || cor || amp) { if (sl) sl.durdur(); }
     if (!kip) return;
     if (amp) {   // Ampulla (korti/ampulla3d.js -> Ampulla3D.kurAnim); yapılar 3D modelle ortak (icerik/ampulla3d.yapi.<id>)
       if (!slA && AMV && AMV.anim && window.Ampulla3D) slA = window.Ampulla3D.kurAnim($('sl-ampulla'), { veri: { genel: AMV.anim.genel, gruplar: AMV.gruplar, yapilar: AMV.yapilar, metinler: AMV.anim.metinler }, kartEki: amAnimKartEki });
@@ -1840,6 +1859,11 @@
     }
     if (cor) {   // Corti organı (korti/korti.js → Korti.kurAnim); yapılar 3D modelle ortak (icerik/korti.yapi.<id>)
       if (!slC && KT && KT.anim && window.Korti) slC = window.Korti.kurAnim($('sl-corti'), { veri: { genel: KT.anim.genel, gruplar: KT.gruplar, yapilar: KT.yapilar, metinler: KT.anim.metinler }, kartEki: ktAnimKartEki });
+      return;
+    }
+    if (duy) {   // Hasta nasıl duyar? (seslab/duyum.js): 3D modeli kullanmaz; ses ilk çalışta hazırlanır
+      if (!slD && SL && SL.duyum && window.SesLabDuyum) slD = window.SesLabDuyum.kur($('sl-duyum'), { veri: SL, kartEki: slKartEki });
+      if (slD) slD.goster();
       return;
     }
     if (dag) {
@@ -1856,14 +1880,16 @@
     if (SL.denge) SL.denge.sahneler.forEach(function (s) { applyOv(s.key, s); s.adimlar.forEach(function (a) { applyOv(a.key, a); }); });
     applyOv(SL.metinler.key, SL.metinler);
     if (SL.dagilma) { applyOv(SL.dagilma.key, SL.dagilma); applyOv(SL.dagilma.duvar.key, SL.dagilma.duvar); applyOv(SL.dagilma.bas.key, SL.dagilma.bas); }
+    if (SL.duyum) { applyOv(SL.duyum.key, SL.duyum); ['om', 'ic', 'ki', 'an'].forEach(function (id) { applyOv(SL.duyum[id].key, SL.duyum[id]); }); }
     if (sl) sl.yenile();
     if (slG) slG.yenile();
+    if (slD) slD.yenile();
     if (slC) slC.yenile();
     if (slA) slA.yenile();
   }
 
   // Açık/koyu görünüm değişince yapı renkleri (CSS değişkenleri) yeniden okunur.
-  function g3dRenk() { if (g3d) g3d.yenile(); if (sl) sl.yenile(); if (slG) slG.yenile(); if (kt) kt.yenile(); if (dn) dn.yenile(); if (slC) slC.yenile(); if (am) am.yenile(); if (slA) slA.yenile(); }
+  function g3dRenk() { if (g3d) g3d.yenile(); if (sl) sl.yenile(); if (slG) slG.yenile(); if (slD) slD.yenile(); if (kt) kt.yenile(); if (dn) dn.yenile(); if (slC) slC.yenile(); if (am) am.yenile(); if (slA) slA.yenile(); }
   new MutationObserver(g3dRenk).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (window.matchMedia) { var g3dMq = window.matchMedia('(prefers-color-scheme: dark)'); if (g3dMq.addEventListener) g3dMq.addEventListener('change', g3dRenk); }
 

@@ -353,6 +353,7 @@
         <a class="sl-secim-kart" href="#seslab/corti"><span class="sl-secim-yazi"><strong id="sl-corti-ad" data-k="sl.secim.corti" data-etiket="Ses laboratuvarı: Corti organı seçeneğinin adını düzenle">Corti organı</strong><span data-k="sl.secim.cortiAlt" data-etiket="Ses laboratuvarı: Corti organı seçeneğinin açıklamasını düzenle">Ses burada elektriksel sinyale dönüşür: tüylü hücreler</span></span></a>
         <a class="sl-secim-kart" href="#seslab/ampulla"><span class="sl-secim-yazi"><strong id="sl-ampulla-ad" data-k="sl.secim.ampulla" data-etiket="Ses laboratuvarı: Ampulla seçeneğinin adını düzenle">Ampulla ve kupula</strong><span data-k="sl.secim.ampullaAlt" data-etiket="Ses laboratuvarı: Ampulla seçeneğinin açıklamasını düzenle">Baş dönünce endolenf kupulayı büker: uyarılma ve baskılanma</span></span></a>
         <a class="sl-secim-kart" href="#seslab/dagilma"><span class="sl-secim-yazi"><strong id="sl-dagilma-ad" data-k="sl.secim.dagilma" data-etiket="Ses laboratuvarı: Dağılma seçeneğinin adını düzenle">Dağılma (difraksiyon)</strong><span data-k="sl.secim.dagilmaAlt" data-etiket="Ses laboratuvarı: Dağılma seçeneğinin açıklamasını düzenle">Ses engeli aşar mı? Duvar ve baş gölgesi</span></span></a>
+        <a class="sl-secim-kart" href="#seslab/duyum"><span class="sl-secim-yazi"><strong id="sl-duyum-ad" data-k="sl.secim.duyum" data-etiket="Ses laboratuvarı: Hasta nasıl duyar? seçeneğinin adını düzenle">Hasta nasıl duyar?</strong><span data-k="sl.secim.duyumAlt" data-etiket="Ses laboratuvarı: Hasta nasıl duyar? seçeneğinin açıklamasını düzenle">Otitis media, işitme cihazı, koklear implant ve işitsel nöropati benzetimleri</span></span></a>
       </div>
       <div id="sl-kok" hidden></div>
       <!-- Corti organı (#seslab/corti, 2026-11-21): korti/korti.js → Korti.kurAnim; sesin elektriksel enerjiye dönüşümü (hareketli). -->
@@ -361,6 +362,8 @@
       <div id="sl-ampulla" hidden></div>
       <!-- Dağılma (#seslab/dagilma): iki sahneli 2D animasyon (duvar, baş gölgesi), seslab/dagilma.js. 3D modeli kullanmaz. -->
       <div id="sl-dagilma" hidden></div>
+      <!-- Hasta nasıl duyar? (#seslab/duyum, 2026-11-28): ses benzetimleri (kodla üretilen melodi), seslab/duyum.js. -->
+      <div id="sl-duyum" hidden></div>
     </div>
   </section>
 
@@ -1490,6 +1493,7 @@
 <script src="korti/ampulla3d.js"></script>
 <script src="seslab/denge.js"></script>
 <script src="seslab/dagilma.js"></script>
+<script src="seslab/duyum.js"></script>
 <script src="seslab/seslab.js"></script>
 <script src="manevra/manevra-veri.js"></script>
 <script src="manevra/manevra-hesap.js"></script>
