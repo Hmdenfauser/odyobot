@@ -52,7 +52,7 @@ Uygulama **https://hmdenfauser.github.io/odyobot/** adresinde yayında. Proje sa
 - Odyogram çıktısı (`cikti.js`), Vakalarım → OdyoBOT gönderme, düğmeli sohbet (`odybot.js`). sw v12. Ayrıntı: `PROGRESS.md`.
 
 ### KALDIĞIMIZ YER (2026-12-01 gece) — oturum başında bunu özetle
-**Durum:** Yayında **sw v51** (Hasta nasıl duyar?). Yeni iş dalda, **YAYINDA DEĞİL:** `yonetim-paneli` (main'den). Onaydan sonra main + sw v52.
+**Durum:** Yayında **sw v52** (2026-12-01; dal `yonetim-paneli` birleşti, yedek etiketi `yedek-yayin-v51`). **Proje sahibi `firestore.rules` dosyasını Firebase konsoluna yapıştırmalı** (yapıştırılmadıysa: üye profili/eşitleme kaydı reddedilir, panelde üye listesi ve şikâyetler okunamaz; panel sarı uyarı gösterir).
 **Yönetim paneli + topluluk moderasyonu (dal `yonetim-paneli`):**
 - **Sorun (proje sahibi):** yönetici girince her yazının altına "Düzenle" çubuğu ve sayfa altlarına "… yazıları (yönetici)" kutuları ekleniyor, sayfa kayıyordu (552 düzenlenebilir yazı).
 - **Düzenleme modu** (`app.js`): yönetici girince site normal kullanıcı gibi görünür. Mod açılınca (panel → Ayarlar ya da İçerik; yalnızca o cihazda, `odybot:duzenModu`) yazılar kesik çerçeveyle (outline, yer kaplamaz) işaretlenir, dokununca **düzenleme penceresi** (alttan açılan sayfa; varsayılan metin, anahtar, Varsayılana dön) açılır; şema/not/cihaz/3D kartlarında küçük "Düzenle" düğmesi. Üstte sabit şerit (Tüm yazılar, Kapat). `.b-metinler` kutuları artık hiç görünmez. `adminPart` yalnızca mod açıkken düğme verir; `editBox` pencerede.
