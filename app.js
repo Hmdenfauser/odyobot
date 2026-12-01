@@ -72,7 +72,7 @@
   }
   function asText(v) { return Array.isArray(v) ? v.join('\n') : (v || ''); }
   // Düzenleme kutusu. fields: [{ f: alan, ad: etiket, cok: çok satırlı mı }]
-  function editBox(key, obj, fields, extra) {
+  function editBox(key, obj, fields, extra, bitti) {
     var box = h('div', { 'class': 'editbox' }), inputs = {};
     fields.forEach(function (x) {
       var id = 'ed-' + key.replace(/[^a-z0-9]/gi, '-') + '-' + x.f;
@@ -80,14 +80,17 @@
       if (!x.cok) el.setAttribute('type', 'text');
       el.value = asText(obj[x.f]);
       inputs[x.f] = el;
-      box.appendChild(h('div', { 'class': 'fld' }, [h('label', { 'for': id, text: x.ad }), el]));
+      var varsayilan = obj._def ? asText(obj._def[x.f]).trim() : '';
+      // Değiştirilmiş alanın altında koddaki varsayılan metin (karşılaştırmak için)
+      var vy = varsayilan && varsayilan !== el.value.trim() ? h('p', { 'class': 'note duz-varsayilan', text: 'Varsayılan: ' + varsayilan }) : null;
+      box.appendChild(h('div', { 'class': 'fld' }, [h('label', { 'for': id, text: x.ad }), el, vy]));
     });
     if (extra) box.appendChild(extra.node);
     var save = h('button', { 'class': 'btn primary', type: 'button', text: 'Kaydet' });
     var reset = h('button', { 'class': 'btn', type: 'button', text: 'Varsayılana dön' });
     var cancel = h('button', { 'class': 'btn', type: 'button', text: 'Vazgeç' });
     var msg = h('div', { 'class': 'msg', role: 'status' });
-    function done() { editingKey = null; refreshContent(); }
+    function done() { if (bitti) { bitti(); return; } editingKey = null; refreshContent(); }
     function fail() { msg.textContent = 'Kaydedilemedi. Düzenleme yetkin olmayabilir ya da bağlantı yok.'; msg.className = 'msg err'; save.disabled = reset.disabled = false; }
     cancel.addEventListener('click', done);
     reset.addEventListener('click', function () {
@@ -113,16 +116,65 @@
     return box;
   }
   function fill(el, kids) { el.replaceChildren.apply(el, kids.filter(Boolean)); }
-  // Yönetici için: düzenleniyorsa kutu, değilse "Düzenle" düğmesi; normal kullanıcıya hiçbir şey.
-  function adminPart(key, obj, fields, label, extra) {
-    if (!canEdit) return null;
-    return editingKey === key ? editBox(key, obj, fields, extra) : h('div', { 'class': 'admin-bar' }, [editBtn(key, label)]);
+  /* Düzenleme modu (2026-12-01, proje sahibinin isteği: "Düzenle" çubukları sayfayı kaydırıyordu).
+     Yönetici girince site normal kullanıcının gördüğü gibi görünür. Düzenleme modu Yönetim panelinden (ya da üstteki şeritten)
+     açılır; yalnızca o cihazda saklanır (odybot:duzenModu). Mod açıkken: sayfa yazıları kesik çerçeveyle işaretlenir, dokununca
+     düzenleme penceresi açılır; şema/not/cihaz kartlarında küçük "Düzenle" düğmesi görünür. Düzenleme sayfanın içinde değil,
+     ekranın üstünde açılan pencerede yapılır (sayfa kaymaz). Bütün sayfa yazılarının aranabilir listesi: Yönetim paneli → İçerik. */
+  var duzenModu = false;
+  try { duzenModu = localStorage.getItem('odybot:duzenModu') === '1'; } catch (e) {}
+  function duzenAcik() { return canEdit && duzenModu; }
+  function duzenModuAyarla(on) {
+    duzenModu = !!on;
+    try { if (duzenModu) localStorage.setItem('odybot:duzenModu', '1'); else localStorage.removeItem('odybot:duzenModu'); } catch (e) {}
+    document.documentElement.classList.toggle('duzen-modu', duzenAcik());
+    $('duz-serit').hidden = !duzenAcik();
+    refreshContent();
+    bildir('odyo:duzen-modu', duzenAcik());
   }
-  function editBtn(key, label) {
-    var b = h('button', { 'class': 'linkbtn', type: 'button', text: label || 'Düzenle' });
-    b.addEventListener('click', function () { editingKey = key; refreshContent(); });
+  // Yönetici + düzenleme modu: küçük "Düzenle" düğmesi (pencere açar); aksi hâlde hiçbir şey.
+  function adminPart(key, obj, fields, label, extra) {
+    if (!duzenAcik()) return null;
+    return h('div', { 'class': 'admin-bar duz-bar' }, [editBtn(key, obj, fields, label, extra)]);
+  }
+  var KALEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  function editBtn(key, obj, fields, label, extra) {
+    var b = h('button', { 'class': 'duz-btn', type: 'button' });
+    b.innerHTML = KALEM; b.appendChild(h('span', { text: label || 'Düzenle' }));
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); duzenleAc(key, obj, fields, label, extra); });
     return b;
   }
+  // Düzenleme penceresi: ekranın altından açılan sayfa (telefonda), geniş ekranda ortada. Esc, ✕ ve Vazgeç kapatır.
+  // Açıkken editingKey dolu: arka plandaki veri güncellemeleri sayfayı yeniden çizmez (yazılan metin kaybolmaz).
+  var duzPencere = null;
+  function duzenleAc(key, obj, fields, label, extra) {
+    duzKapat(true);
+    editingKey = key;
+    var baslik = h('h3', { 'class': 'duz-baslik', id: 'duz-baslik', text: label && !/^(Düzenle|Bu yazıyı düzenle)$/.test(label) ? label : 'Metni düzenle' });
+    var kapat = h('button', { 'class': 'iconbtn duz-kapat', type: 'button', 'aria-label': 'Kapat' });
+    kapat.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    var kutu = editBox(key, obj, fields, extra, function () { duzKapat(); });
+    var degisti = !!overrides[key];
+    var panel = h('div', { 'class': 'duz-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'duz-baslik' }, [
+      h('div', { 'class': 'duz-ust' }, [baslik, kapat]),
+      h('p', { 'class': 'duz-bilgi' }, [h('span', { 'class': 'duz-etiket' + (degisti ? ' degisti' : ''), text: degisti ? 'Değiştirildi' : 'Varsayılan metin' }), h('code', { text: key })]),
+      kutu,
+      h('p', { 'class': 'note', text: 'Kaydedince uygulamayı açan herkeste değişir. "Varsayılana dön" koddaki ilk metne döndürür.' })
+    ]);
+    var ort = h('div', { 'class': 'duz-ortu' }, [panel]);
+    kapat.addEventListener('click', function () { duzKapat(); });
+    document.body.appendChild(ort);
+    document.documentElement.classList.add('duz-kilit');
+    duzPencere = { ort: ort, odak: document.activeElement };
+  }
+  function duzKapat(sessiz) {
+    if (!duzPencere) return;
+    var p = duzPencere; duzPencere = null;
+    p.ort.remove(); document.documentElement.classList.remove('duz-kilit');
+    editingKey = null;
+    if (!sessiz) { refreshContent(); try { if (p.odak && p.odak.isConnected) p.odak.focus(); } catch (e) {} }
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && duzPencere) { e.preventDefault(); duzKapat(); } });
 
   /* ---------- tarih (ana sayfa üst satırı; saat 2026-11-17'de kaldırıldı) ---------- */
   function tick() {
@@ -1181,9 +1233,9 @@
   /* ---------- tabs ---------- */
   // 'uc-boyut' = 3D sayfası; adresi #3d. Alt çubukta sekmesi yok, o sırada Ana sayfa seçili görünür.
   // Alt sayfalar (2026-11-17): 'duyurular' (tam liste), 'not-sayfa' (#not/<anahtar>). Alt çubukta sekmeleri yok; bağlı oldukları sekme seçili görünür.
-  var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar'];
+  var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar', 'yonetim'];
   // 4. adım (2026-11-21): Görsel depo, Ders notları ve Terimler sözlüğü alt çubukta Kütüphane'nin altında
-  var UST_SEKME = { 'uc-boyut': 'anasayfa', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'anasayfa', sozluk: 'kutuphane', manevralar: 'kutuphane' };
+  var UST_SEKME = { 'uc-boyut': 'anasayfa', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'anasayfa', sozluk: 'kutuphane', manevralar: 'kutuphane', yonetim: 'anasayfa' };
   var UC_ESKI = ['uc-boyut', '3d-model', 'gorsel3d', 'depo/3d', 'model'];   // olası eski/başka adresler -> #3d/periferik (eskiden #3d doğrudan kulak modeliydi)
   var oncekiHash = '', ucGeldigi = null, ucListedenGeldi = false, slGeldigi = null, slSecimdenGeldi = false, ilkRota = true, gorunen = 'anasayfa';
   function adresDegistir(yeni) { try { history.replaceState(null, '', yeni); } catch (e) {} }
@@ -1221,6 +1273,7 @@
       sonra = function () { bildir('odyo:vaka-ac', p[1] === 'yeni' ? { yeni: true } : { id: p[2] || '' }); };
     } else if (p[0] === 'duyurular' && p[1] === 'yeni') { t = 'duyurular'; ham = 'duyurular'; adresDegistir('#duyurular'); sonra = function () { bildir('odyo:paylasim-yeni'); }; }
     else if (p[0] === 'topluluk' && p.length > 1) { t = 'topluluk'; }
+    else if (p[0] === 'yonetim') { t = 'yonetim'; }   // Yönetim paneli (yonetim.js): #yonetim/<sekme>
     else if (p[0] === 'yasal') { t = 'yasal'; }   // yasal metinler: yasal.js hangi sayfanın görüneceğini seçer   // forum alt sayfaları forum.js'te (#topluluk/g/<id>, /yeni, /duzenle/<id>)
     else if (p[0] === 'sozluk' && p[1] === 'terim') { t = 'sozluk'; ham = 'sozluk'; adresDegistir('#sozluk'); sonra = function () { bildir('odyo:sozluk-terim', decodeURIComponent(p[2] || '')); }; }
     else if (p[0] === 'manevra' && p[1]) {   // Vestibüler Manevralar: tek manevra, not sayfası görünümüyle
@@ -1900,16 +1953,56 @@
     editable(o, ['metin']);
     STATIC.push(o);
   });
+  // 2026-12-01: sayfaya "Düzenle" çubuğu eklenmez (sayfa kayıyordu). Düzenleme modunda görünen yazılar kesik çerçeveyle
+  // işaretlenir (outline: yer kaplamaz) ve dokununca pencere açılır. Gizli yazı kutuları (.b-metinler: bot mesajları, forum
+  // uyarıları vb.) sayfalarda hiç görünmez; hepsi Yönetim paneli → İçerik listesinde.
+  var STATIC_ANAHTAR = {};
+  STATIC.forEach(function (o) { STATIC_ANAHTAR[o.key] = o; });
   function refreshStatic() {
-    document.querySelectorAll('.k-admin').forEach(function (x) { x.remove(); });
+    var acik = duzenAcik();
     STATIC.forEach(function (o) {
       applyOv(o.key, o);
       o.el.textContent = o.metin;
-      var a = adminPart(o.key, o, [{ f: 'metin', ad: 'Metin', cok: true }], o.el.getAttribute('data-etiket') || 'Bu yazıyı düzenle');   // data-etiket: yazı ekranda görünmüyorsa ya da yeri belirsizse
-      // Bağlantı/düğme içindeki yazının (ör. 3D düğmesi) düzenleme çubuğu dışarıya konur; yoksa dokununca sayfa değişir. Üst satırdakiler satırın altına.
-      if (a) ((o.el.closest('.ust-dugmeler') && o.el.closest('.hero')) || o.el.closest('a, button') || o.el).after(h('div', { 'class': 'k-admin' }, [a]));
+      var isaret = acik && !o.el.closest('.b-metinler');
+      o.el.classList.toggle('k-duz', isaret);
+      o.el.classList.toggle('k-degisti', isaret && !!overrides[o.key]);
     });
   }
+  // Pencerede başlık: data-etiket (yazının yeri belirsizse) ya da yazının başı
+  function metinEtiket(o) {
+    var e = o.el.getAttribute('data-etiket'); if (e) return e;
+    var t = (o.metin || '').replace(/\s+/g, ' ');
+    return t.length > 48 ? t.slice(0, 46) + '…' : t;
+  }
+  function metinDuzenle(key) {
+    var o = STATIC_ANAHTAR[key]; if (!o || !canEdit) return;
+    duzenleAc(o.key, o, [{ f: 'metin', ad: 'Metin', cok: true }], metinEtiket(o));
+  }
+  // Düzenleme modunda çerçeveli yazıya dokunma: bağlantı/düğme çalışmaz, pencere açılır
+  document.addEventListener('click', function (e) {
+    if (!duzenAcik() || !e.target || !e.target.closest) return;
+    var el = e.target.closest('.k-duz'); if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    metinDuzenle('metin.' + el.getAttribute('data-k'));
+  }, true);
+  // Yönetim paneli (yonetim.js) için: bütün sayfa yazıları, bölüm adlarıyla
+  var BOLUM_AD = { anasayfa: 'Ana sayfa', sozluk: 'Terimler sözlüğü', duyurular: 'Duyurular', seslab: 'Ses laboratuvarı', 'uc-boyut': '3D modeller',
+    kutuphane: 'Kütüphane', topluluk: 'Topluluk', depo: 'Şemalar ve cihazlar', odybot: 'OdyoBOT', ayarlar: 'Ayarlar', giris: 'Giriş ve kayıt',
+    yasal: 'Yasal metinler', hesap: 'Hesabım', notlar: 'Ders notları', manevralar: 'Vestibüler manevralar', 'not-sayfa': 'Not sayfası', vakalarim: 'Vakalarım' };
+  function metinGrup(el) {
+    var b = el.closest('.b-metinler');
+    if (b) { var s = b.querySelector('summary'); return s ? s.textContent.replace(/\s*\(yönetici\)\s*$/, '').trim() : 'Gizli yazılar'; }
+    var sec = el.closest('section[data-tab]');
+    return sec ? (BOLUM_AD[sec.id] || sec.id) : 'Genel';
+  }
+  window.OdyoUI.metinler = function () {
+    return STATIC.map(function (o) {
+      return { key: o.key, metin: o.metin, varsayilan: o._def.metin, degisti: !!overrides[o.key], grup: metinGrup(o.el), etiket: o.el.getAttribute('data-etiket') || '', gizli: !!o.el.closest('.b-metinler') };
+    });
+  };
+  window.OdyoUI.metinDuzenle = metinDuzenle;
+  window.OdyoUI.degisiklikSayisi = function () { return Object.keys(overrides).length; };
+  window.OdyoUI.duzenModu = function (on) { if (on === undefined) return duzenModu; duzenModuAyarla(on); };
   // Tüm düzenlenebilir içeriği yeniden çizer (yönetici değişikliği geldiğinde, giriş/çıkışta).
   function refreshContent() { refreshPathway(); refreshReflex(); refreshTarama(); refreshNotes(); refreshDevices(); refresh3d(); refreshKorti(); refreshSeslab(); refreshStatic(); if (gorunen === 'uc-boyut') ucGoster((oncekiHash.split('/')[1]) || ''); bildir('odyo:metinler'); }
 
@@ -1944,10 +2037,14 @@
     $('compose').hidden = !canEdit;
     // Yalnızca yöneticiye görünen bölümler (ör. OdyoBOT mesaj metinleri) CSS'te .yonetici ile açılır.
     document.documentElement.classList.toggle('yonetici', canEdit);
-    if (!canEdit) editingKey = null;
+    document.documentElement.classList.toggle('duzen-modu', duzenAcik());
+    $('duz-serit').hidden = !duzenAcik();
+    if (!canEdit) { duzKapat(true); editingKey = null; }
     window.OdyoUI.yonetici = canEdit; bildir('odyo:yetki', canEdit);
     renderNoteAdmin(); refreshContent();
   }
+  // Üstteki "Düzenleme modu açık" şeridi: Kapat düğmesi
+  $('duz-serit-kapat').addEventListener('click', function () { duzenModuAyarla(false); });
   function authErrorText(err) {
     var c = (err && err.code) || '';
     if (/invalid-credential|wrong-password|user-not-found|invalid-login-credentials/.test(c)) return 'E-posta veya şifre yanlış.';

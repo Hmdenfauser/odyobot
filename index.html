@@ -29,6 +29,12 @@
 
 </head>
 <body>
+<!-- Düzenleme modu şeridi (2026-12-01, app.js): yalnızca yönetici düzenleme modunu açınca görünür; sayfanın üstünde sabit durur -->
+<div class="duz-serit" id="duz-serit" role="status" hidden>
+  <span class="duz-serit-yazi"><b>Düzenleme modu</b> · çerçeveli yazılara dokun</span>
+  <a class="duz-serit-bag" href="#yonetim/icerik">Tüm yazılar</a>
+  <button type="button" class="duz-serit-kapat" id="duz-serit-kapat">Kapat</button>
+</div>
 <div class="wrap">
 
   <!-- ANA SAYFA -->
@@ -515,6 +521,16 @@
           <p data-k="forum.m.yeniBaslik" data-m="yeniBaslik">Yeni gönderi</p>
           <p data-k="forum.m.duzenleBaslik" data-m="duzenleBaslik">Gönderiyi düzenle</p>
           <p data-k="forum.m.kurallar" data-m="kurallar">Topluluk kuralları: saygılı ol, hasta bilgisi paylaşma, reklam yapma. Kurallara uymayan yazılar yönetici tarafından gizlenebilir ya da silinebilir. Burada yazılanlar tıbbi tavsiye değildir.</p>
+          <!-- Moderasyon (2026-12-01): küfür süzgeci, bağlantı ve hız sınırı, şikâyet eşiği, askıya alma -->
+          <p data-k="forum.m.askida" data-m="askida">Hesabın kurallara aykırılık nedeniyle askıya alındı. Yazıları okuyabilirsin ama yazamazsın. Bir yanlışlık olduğunu düşünüyorsan yöneticiye ulaş.</p>
+          <p data-k="forum.m.kufurUyari" data-m="kufurUyari">Yazında uygun olmayan bir sözcük var: "{s}". Lütfen düzeltip yeniden gönder.</p>
+          <p data-k="forum.m.baglantiFazla" data-m="baglantiFazla">Bir yazıda en çok 1 bağlantı paylaşabilirsin.</p>
+          <p data-k="forum.m.baglantiYeni" data-m="baglantiYeni">Yeni üyeler ilk 24 saat bağlantı paylaşamaz. Bağlantıyı çıkarıp gönderebilirsin.</p>
+          <p data-k="forum.m.bekle" data-m="bekle">Çok hızlı yazıyorsun. {sn} saniye sonra yeniden dene.</p>
+          <p data-k="forum.m.zatenSikayet" data-m="zatenSikayet">Bu yazıyı daha önce şikâyet ettin.</p>
+          <p data-k="forum.m.incelemede" data-m="incelemede">İncelemede</p>
+          <p data-k="forum.m.incelemedeNot" data-m="incelemedeNot">Bu yazı birden fazla şikâyet aldığı için yönetici bakana kadar diğer üyelere gizlendi.</p>
+          <p data-k="forum.m.sikayetPanel" data-m="sikayetPanel">Açık şikâyet: {n}. Yönetim panelinde incele.</p>
         </div>
       </details>
     </div>
@@ -809,19 +825,68 @@
         <p class="note" id="hs-kim"></p>
         <div class="admin-bar"><a class="btn" href="#hesap" id="hs-git">Hesap ayarları</a><button class="btn" type="button" id="hs-cikis">Çıkış yap</button></div>
       </div>
-      <div class="stack" id="ayar-body" hidden>
-        <div class="stack" style="gap:10px">
-          <h3>Renk teması</h3>
-          <p class="note">Seçtiğin tema uygulamayı açan herkeste değişir.</p>
-          <div class="palgrid" id="palettes"></div>
-          <div class="msg" id="pal-msg" role="status"></div>
-        </div>
-        <p class="note">Ders notu ekleme, düzenleme ve konu başlıkları Ders notları sayfasındaki "Notları ve başlıkları yönet" panelinde.</p>
-        <div class="stack" style="gap:10px">
-          <h3>Üyelik</h3>
-          <p class="note">Açınca herkes Ayarlar'dan hesap oluşturabilir (e-posta ya da Google). Gizlilik politikası ve KVKK aydınlatma metni hazır olmadan açma.</p>
-          <label class="uye-anahtar"><input type="checkbox" id="uye-kayit-acik"> Yeni üye kaydı açık</label>
-          <div class="msg" id="uye-kayit-msg" role="status"></div>
+      <!-- Yönetici (2026-12-01): bütün yönetim işleri Yönetim panelinde (#yonetim, yonetim.js) -->
+      <div class="stack ayar-grup" id="ayar-body" hidden>
+        <h3>Yönetim</h3>
+        <a class="yp-giris-kart" href="#yonetim">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+          <span><b>Yönetim paneli</b><small>Üyeler, şikâyetler, küfür süzgeci, bütün yazılar, tema ve üyelik</small></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- YÖNETİM PANELİ (2026-12-01, yonetim.js). Yalnızca yönetici; adresler #yonetim/ozet|uyeler|topluluk|icerik|ayarlar.
+       Panelin kendi yazıları yönetim aracı olduğu için düzenlenebilir değildir (kullanıcıya görünmez). -->
+  <section id="yonetim" data-tab hidden>
+    <div class="stack">
+      <div class="alt-bas">
+        <a class="geri-ok" href="#ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ayarlar</span></a>
+        <h2>Yönetim paneli</h2>
+      </div>
+      <div class="yp-yetkisiz" id="yp-yetkisiz">
+        <p class="note">Bu sayfa yalnızca yöneticiye açıktır.</p>
+        <a class="btn" href="#giris">Giriş yap</a>
+      </div>
+      <div class="stack" id="yp" hidden>
+        <nav class="yp-sekmeler" aria-label="Yönetim bölümleri">
+          <a href="#yonetim/ozet" data-yp="ozet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg><span>Özet</span></a>
+          <a href="#yonetim/uyeler" data-yp="uyeler"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.8 2.5 3 5.2"/></svg><span>Üyeler</span></a>
+          <a href="#yonetim/topluluk" data-yp="topluluk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg><span>Topluluk</span><b class="yp-rozet" id="yp-rozet-top" hidden></b></a>
+          <a href="#yonetim/icerik" data-yp="icerik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>İçerik</span></a>
+          <a href="#yonetim/ayarlar" data-yp="ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ayarlar</span></a>
+        </nav>
+        <div class="yp-bolum stack" data-yp-bolum="ozet" id="yp-ozet"></div>
+        <div class="yp-bolum stack" data-yp-bolum="uyeler" id="yp-uyeler" hidden></div>
+        <div class="yp-bolum stack" data-yp-bolum="topluluk" id="yp-topluluk" hidden></div>
+        <div class="yp-bolum stack" data-yp-bolum="icerik" id="yp-icerik" hidden></div>
+        <div class="yp-bolum stack" data-yp-bolum="ayarlar" hidden>
+          <div class="yp-kart stack">
+            <h3>Düzenleme modu</h3>
+            <p class="note">Açıkken sayfalardaki yazılar kesik çerçeveyle işaretlenir; dokununca düzenleme penceresi açılır. Kapalıyken site, normal kullanıcının gördüğü gibi görünür. Seçim yalnızca bu cihazda saklanır.</p>
+            <label class="yp-anahtar"><input type="checkbox" role="switch" id="yp-duzen"><span>Düzenleme modu</span></label>
+          </div>
+          <div class="yp-kart stack">
+            <h3>Üyelik</h3>
+            <p class="note">Açınca herkes Ayarlar'dan hesap oluşturabilir (e-posta ya da Google). Gizlilik politikası ve KVKK aydınlatma metni hazır olmadan açma.</p>
+            <label class="yp-anahtar"><input type="checkbox" role="switch" id="uye-kayit-acik"><span>Yeni üye kaydı açık</span></label>
+            <div class="msg" id="uye-kayit-msg" role="status"></div>
+          </div>
+          <div class="yp-kart stack">
+            <h3>Renk teması</h3>
+            <p class="note">Seçtiğin tema uygulamayı açan herkeste değişir.</p>
+            <div class="palgrid" id="palettes"></div>
+            <div class="msg" id="pal-msg" role="status"></div>
+          </div>
+          <div class="yp-kart stack">
+            <h3>Diğer yönetim yerleri</h3>
+            <div class="yp-baglantilar">
+              <a class="btn" href="#duyurular/yeni">Yeni duyuru ekle</a>
+              <a class="btn" href="#notlar">Ders notlarını yönet</a>
+              <a class="btn" href="#sozluk">Terimler sözlüğü</a>
+            </div>
+            <p class="note">Ders notu ve konu başlıkları Ders notları sayfasının altındaki panelde; sözlük terimleri Terimler sözlüğü sayfasının altında.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -915,6 +980,7 @@
           <li data-k="yasal.kvkk.5">Kimlik ve iletişim: e-posta adresi (giriş için; Google ile girersen Google hesabındaki e-posta ve ad), görünen ad (takma ad olabilir).</li>
           <li data-k="yasal.kvkk.6">Mesleki bilgi (isteğe bağlı): meslek durumu (öğrenci, odyolog, diğer).</li>
           <li data-k="yasal.kvkk.7">Kullanım bilgileri: favori notlar, sözlük öğrenme durumu, engellediğin üyeler, Topluluk gönderi ve cevapların, şikâyetlerin ve bunların tarihleri.</li>
+          <li data-k="yasal.kvkk.7b">Moderasyon bilgileri: kayıt ve son giriş zamanı, e-posta doğrulama durumu, giriş yolu, son yazma zamanı (art arda yazmayı sınırlamak için), aldığın şikâyet sayısı ve hesabın askıya alındıysa bunun kaydı. Bu bilgileri ve e-posta adresini yalnızca uygulama yöneticisi görür.</li>
           <li data-k="yasal.kvkk.8">İşlem güvenliği: hesap kimliği, giriş kayıtları ve hizmet sağlayıcıların tuttuğu teknik kayıtlar (ör. IP adresi).</li>
         </ul>
         <p data-k="yasal.kvkk.9">Vakalarım bölümüne girilen vaka kayıtları ve fotoğraflar yalnızca cihazında saklanır, sunucuya hiçbir zaman gönderilmez. Uygulama sağlık verisi toplamaz; Topluluk bölümünde hasta bilgisi paylaşılması yasaktır. Uygulamada reklam ya da kullanım ölçümü (analitik) çerezi yoktur.</p>
@@ -933,7 +999,7 @@
         <h3 data-k="yasal.kvkk.20">7. Hakların (KVKK m. 11)</h3>
         <p data-k="yasal.kvkk.21">Veri sorumlusuna başvurarak kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde ya da yurt dışında aktarıldığı üçüncü kişileri bilme, eksik ya da yanlış işlenmişse düzeltilmesini, KVKK m. 7 şartlarıyla silinmesini ya da yok edilmesini ve bu işlemlerin aktarıldığı kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğrarsan zararın giderilmesini talep etme haklarına sahipsin.</p>
         <p data-k="yasal.kvkk.22">Başvurularını [iletişim e-posta adresi] adresine iletebilirsin. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır. Yanıtı yeterli bulmazsan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
-        <p class="note yasal-tarih" data-k="yasal.kvkk.tarih">Son güncelleme: 21 Kasım 2026 (taslak)</p>
+        <p class="note yasal-tarih" data-k="yasal.kvkk.tarih">Son güncelleme: 1 Aralık 2026 (taslak)</p>
       </article>
       <article class="yasal-sayfa" data-yasal="gizlilik" hidden>
         <h2 data-k="yasal.gizlilik.baslik" class="yasal-baslik">Gizlilik politikası</h2>
@@ -945,6 +1011,7 @@
           <li data-k="yasal.gizlilik.5">Giriş için e-posta adresin Google Firebase'de saklanır. Görünen adın, meslek durumun (isteğe bağlı), favori notların, sözlük ilerlemen ve engellediğin üyeler hesabında tutulur.</li>
           <li data-k="yasal.gizlilik.6">Görünen adın ve meslek durumun, Topluluk'ta yazdığın yazılarla birlikte herkese görünür. E-posta adresin hiçbir kullanıcıya gösterilmez.</li>
           <li data-k="yasal.gizlilik.7">Hesap bilgilerine yalnızca sen erişebilirsin; uygulama yöneticisi de dahil kimse başka bir üyenin hesap bilgilerini (favoriler, sözlük ilerlemesi, engellenenler) göremez.</li>
+          <li data-k="yasal.gizlilik.7b">Topluluk düzenini sağlamak için uygulama yöneticisi üye listesinde yalnızca şunları görür: görünen adın, meslek durumun, e-posta adresin, kayıt ve son giriş zamanın, e-postanın doğrulanıp doğrulanmadığı, giriş yolun (e-posta ya da Google) ve son yazma zamanın. Bu bilgiler başka hiçbir kullanıcıya gösterilmez.</li>
         </ul>
         <h3 data-k="yasal.gizlilik.8">Hiçbir zaman yapılmayanlar</h3>
         <ul class="yasal-liste">
@@ -952,10 +1019,12 @@
           <li data-k="yasal.gizlilik.10">Bilgilerin satılmaz, reklam amacıyla kullanılmaz; uygulamada reklam ve kullanım ölçümü (analitik) çerezi yoktur.</li>
         </ul>
         <h3 data-k="yasal.gizlilik.11">Güvenlik</h3>
-        <p data-k="yasal.gizlilik.12">Bağlantılar şifrelidir (HTTPS). Veritabanı erişimi, her üyenin yalnızca kendi bilgisine erişebileceği kurallarla korunur. Hiçbir sistem tam güvenli değildir; şifreni kimseyle paylaşma.</p>
+        <p data-k="yasal.gizlilik.12">Bağlantılar şifrelidir (HTTPS). Veritabanı erişimi kurallarla korunur: her üye yalnızca kendi hesap bilgisine erişir; yönetici yalnızca yukarıda sayılan üye listesi bilgilerini görür. Hiçbir sistem tam güvenli değildir; şifreni kimseyle paylaşma.</p>
+        <h3 data-k="yasal.gizlilik.15">Topluluk güvenliği</h3>
+        <p data-k="yasal.gizlilik.16">Topluluk'ta art arda çok hızlı yazılamaz, bir yazıda en çok bir bağlantı paylaşılabilir (yeni üyeler ilk 24 saat hiç paylaşamaz) ve uygun olmayan sözcükler içeren yazılar gönderilemez. Birden fazla üyenin şikâyet ettiği yazılar yönetici bakana kadar gizlenir. Kurallara uymayan üyelerin hesabı yönetici tarafından askıya alınabilir; askıdaki üye okuyabilir ama yazamaz.</p>
         <h3 data-k="yasal.gizlilik.13">Hesabı silme ve değişiklikler</h3>
         <p data-k="yasal.gizlilik.14">Hesabını Ayarlar → Hesabım → Hesabı sil ile istediğin zaman silebilirsin. Bu politika güncellenirse uygulama içinde duyurulur. Sorular için: [iletişim e-posta adresi].</p>
-        <p class="note yasal-tarih" data-k="yasal.gizlilik.tarih">Son güncelleme: 21 Kasım 2026 (taslak)</p>
+        <p class="note yasal-tarih" data-k="yasal.gizlilik.tarih">Son güncelleme: 1 Aralık 2026 (taslak)</p>
       </article>
     </div>
   </section>
@@ -1504,8 +1573,10 @@
 <script src="sozluk-veri.js"></script>
 <script src="sozluk.js"></script>
 <script src="uye.js"></script>
+<script src="moderasyon.js"></script>
 <script src="forum.js"></script>
 <script src="zil.js"></script>
+<script src="yonetim.js"></script>
 <script src="yasal.js"></script>
 <script src="odyo-hesap.js"></script>
 <script src="vaka-testler.js"></script>

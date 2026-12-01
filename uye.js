@@ -8,6 +8,7 @@
      Firebase Authentication'da. Vaka kayıtları hiçbir zaman gönderilmez.
    - Eşitleme: girişte yerel ve hesaptaki favoriler birleşir (birleşim), sözlükte her terim için daha çok görülmüş kayıt
      kalır (sozluk.js durumBirlestir). Sonra her değişiklik 1,5 sn sonra hesaba yazılır.
+   - 2026-12-01: üye özeti uyeOzet/{uid} (yönetici paneli için; e-posta dahil, proje sahibinin onayı) ve askıya alma (yasaklar/{uid}).
    - Yazılar index.html #uye-metinler (yönetici düzenler). app.js olayları: odyo:db, odyo:uye, odyo:yetki, odyo:metinler,
      odyo:favori; sozluk.js: odyo:sozluk-durum. */
 (function () {
@@ -66,6 +67,7 @@
       profilHazir = true;
       profilHaber();
       kaydet(true);
+      ozetYaz();
       ciz();
     }, function () { mesaj($('hs-msg'), M('eslemeHata'), true); });
   }
@@ -87,7 +89,40 @@
     if (!db || !uye || !profil) return;
     var v = { ad: (profil.ad || '').slice(0, 40), meslek: profil.meslek || '' }, s = JSON.stringify(v);
     if (s === sonProfil) return;
-    return db.collection('profiller').doc(uye.uid).set(v).then(function () { sonProfil = s; try { window.dispatchEvent(new CustomEvent('odyo:profil-adi', { detail: { uid: uye.uid, ad: v.ad, meslek: v.meslek } })); } catch (e) {} });
+    return db.collection('profiller').doc(uye.uid).set(v).then(function () { sonProfil = s; ozetYaz(); try { window.dispatchEvent(new CustomEvent('odyo:profil-adi', { detail: { uid: uye.uid, ad: v.ad, meslek: v.meslek } })); } catch (e) {} });
+  }
+  // Üye özeti (2026-12-01, proje sahibinin onayıyla): uyeOzet/{uid} { ad, meslek, eposta, dogrulandi, saglayici, olusturma, sonGiris }.
+  // Yalnızca yönetici (Yönetim paneli → Üyeler) ve üyenin kendisi okur. E-posta ve doğrulama durumu giriş kimliğinden alınır
+  // (kurallar ikisinin kimlikle aynı olmasını ister); kayıt zamanı ilk yazmada sunucu zamanıdır, sonra değişmez.
+  var ozetZ = null;
+  function ozetYaz() {
+    clearTimeout(ozetZ);
+    ozetZ = setTimeout(function () {
+      var u = uye; if (!db || !u || !profilHazir || !window.firebase) return;
+      var ref = db.collection('uyeOzet').doc(u.uid), FV = firebase.firestore.FieldValue;
+      var sag = (u.providerData || []).some(function (p) { return p && p.providerId === 'google.com'; }) ? 'google'
+        : (u.providerData || []).some(function (p) { return p && p.providerId === 'password'; }) ? 'password' : 'diger';
+      u.getIdTokenResult().then(function (r) {
+        var c = (r && r.claims) || {};
+        var v = { ad: (profil.ad || '').slice(0, 40), meslek: profil.meslek || '', eposta: c.email || u.email || '', dogrulandi: c.email_verified === true,
+          saglayici: sag, sonGiris: FV.serverTimestamp() };
+        return ref.get().then(function (s) {
+          if (!uye || uye.uid !== u.uid) return;
+          if (!s.exists) v.olusturma = FV.serverTimestamp();
+          return ref.set(v, { merge: true });
+        });
+      }).catch(function () { /* kurallar henüz yüklenmediyse sessizce geç */ });
+    }, 400);
+  }
+  // Askıya alma (yasaklar/{uid}): askıdaki üye okuyabilir ama yazamaz; forum.js yazma alanı yerine uyarı gösterir.
+  var askida = false, askiDin = null;
+  function askiDinle() {
+    if (askiDin) { try { askiDin(); } catch (e) {} askiDin = null; }
+    var onceki = askida; askida = false;
+    if (db && uye) askiDin = db.collection('yasaklar').doc(uye.uid).onSnapshot(function (s) {
+      askida = !!s.exists; try { window.dispatchEvent(new CustomEvent('odyo:askida', { detail: askida })); } catch (e) {}
+    }, function () { askida = false; });
+    if (onceki) try { window.dispatchEvent(new CustomEvent('odyo:askida', { detail: false })); } catch (e) {}
   }
   window.addEventListener('odyo:favori', function () { kaydet(false); });
   window.addEventListener('odyo:sozluk-durum', function () { kaydet(false); });
@@ -100,7 +135,7 @@
     var u = uye; if (!u || typeof u.reload !== 'function') return Promise.resolve();
     return u.reload().then(function () { return u.getIdTokenResult(); }).then(function (r) {
       if (u.emailVerified && !(r && r.claims && r.claims.email_verified)) return u.getIdToken(true);
-    }).then(function () { ciz(); }, function () {});
+    }).then(function () { ciz(); ozetYaz(); }, function () {});
   }
   function dogrulandi() { return !!uye && (!!uye.emailVerified || (uye.providerData || []).some(function (p) { return p && p.providerId === 'google.com'; })); }
   function engelliCiz() {
@@ -120,7 +155,7 @@
   window.OdyoUye = {
     kim: function () { return uye; }, hazir: function () { return profilHazir; }, dogrulandi: dogrulandi, kayitAcik: function () { return kayitAcik; },
     profil: function () { return profil ? { ad: profil.ad, meslek: profil.meslek, engelli: Object.assign({}, profil.engelli) } : null; },
-    engelle: engelle, engelKaldir: engelKaldir, kimlikTazele: kimlikTazele
+    engelle: engelle, engelKaldir: engelKaldir, kimlikTazele: kimlikTazele, askida: function () { return askida; }
   };
 
   /* ---------- ekran ---------- */
@@ -255,7 +290,9 @@
     var msg = $('hs-sil-msg'), u = uye, b = belge();
     clearTimeout(yazZ); profilHazir = false;
     // Önce sunucudaki bilgiler (hesap silinince artık silinemez), sonra hesap
-    (b ? b.delete() : Promise.resolve()).then(function () { return db.collection('profiller').doc(u.uid).delete().catch(function () {}); }).then(function () { return u.delete(); }).then(function () {
+    (b ? b.delete() : Promise.resolve()).then(function () {
+      return Promise.all(['profiller', 'uyeOzet', 'hiz'].map(function (k) { return db.collection(k).doc(u.uid).delete().catch(function () {}); }));
+    }).then(function () { return u.delete(); }).then(function () {
       mesaj(msg, M('silindi')); location.hash = '#ayarlar';
       if (window.OdyoUI && window.OdyoUI.bildirim) window.OdyoUI.bildirim(M('silindi'));
     }, function (err) { profilHazir = !!profil; mesaj(msg, hataYazi(err), true); });
@@ -273,13 +310,15 @@
     db = d;
     try { auth = window.firebase.auth(); } catch (x) { auth = null; }
     db.collection('ayar').doc('uyelik').onSnapshot(function (s) { kayitAcik = !!(s.exists && s.data() && s.data().kayitAcik === true); ciz(); try { window.dispatchEvent(new CustomEvent('odyo:uyelik', { detail: kayitAcik })); } catch (e) {} }, function () {});
+    if (uye) askiDinle();
     ciz();
   }
   window.addEventListener('odyo:db', function (e) { dbBaglan(e.detail); });
   function uyeDegisti(u) {
     if (uye && u && uye.uid === u.uid) { uye = u; ciz(); return; }
-    uye = u; profil = null; profilHazir = false; clearTimeout(yazZ); sonProfil = null; profilHaber();
+    uye = u; profil = null; profilHazir = false; clearTimeout(yazZ); clearTimeout(ozetZ); sonProfil = null; profilHaber();
     if (uye) { profilYukle(); kimlikTazele(); } else bekleyenKayit = null;
+    askiDinle();
     ciz();
   }
   window.addEventListener('odyo:uye', function (e) { uyeDegisti(e.detail || null); });
