@@ -21,7 +21,9 @@
   function btn(cls, text, fn) { var b = h('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
   var KAT = ['vaka', 'cihaz', 'ders', 'kariyer'];
   function katAd(id) { return KAT.indexOf(id) >= 0 ? M('kat_' + id) : M('katDiger'); }
-  function rozet(m) { return m === 'ogrenci' ? M('rozetOgrenci') : m === 'odyolog' ? M('rozetOdyolog') : ''; }
+  // Rozetler (2026-12-01): meslek ve çalışma alanı yazıları uye.js'te (#uye-metinler); yoksa eski iki rozet
+  function rozet(m) { var u = window.OdyoUye; if (u && u.meslekRozet) return u.meslekRozet(m); return m === 'ogrenci' ? M('rozetOgrenci') : m === 'odyolog' ? M('rozetOdyolog') : ''; }
+  function alanRozet(a) { var u = window.OdyoUye; return u && u.alanAd ? u.alanAd(a) : ''; }
   function tarih(ms) {
     if (!ms) return '';
     try { return new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
@@ -148,11 +150,12 @@
     return PROFIL[uid];
   }
   function yazarAdi(x) { var p = profilAl(x.yazarId); if (p && p.silinmis) return M('silinmisUye'); return (p && p.ad) || x.yazarAd || M('adsiz'); }
-  window.addEventListener('odyo:profil-adi', function (e) { var v = e.detail; if (v && v.uid) { PROFIL[v.uid] = { ad: v.ad, meslek: v.meslek }; ciz(); } });
+  window.addEventListener('odyo:profil-adi', function (e) { var v = e.detail; if (v && v.uid) { PROFIL[v.uid] = { ad: v.ad, meslek: v.meslek, alan: v.alan }; ciz(); } });
   function yazarSatir(x) {
     var s = h('div', 'fr-yazar');
     s.appendChild(h('span', 'fr-ad', yazarAdi(x)));
     var pr = PROFIL[x.yazarId], r = pr && pr.silinmis ? '' : rozet(pr ? pr.meslek : x.yazarMeslek); if (r) s.appendChild(h('span', 'fr-rozet', r));
+    var ar = pr && !pr.silinmis ? alanRozet(pr.alan) : ''; if (ar) s.appendChild(h('span', 'fr-rozet fr-alan', ar));
     s.appendChild(h('span', 'fr-tarih', tarih(x.olusturma) + (x.guncelleme && x.guncelleme > x.olusturma + 60000 ? ' · ' + M('duzenlendi') : '')));
     if (x.gizli) s.appendChild(h('span', 'fr-gizli-et', M('gizliEtiket')));
     if (incelemede(x)) { var ie = h('span', 'fr-gizli-et', M('incelemede') + (yonetici ? ' · ' + (x.sikayetSayisi || 0) : '')); ie.title = M('incelemedeNot'); s.appendChild(ie); }

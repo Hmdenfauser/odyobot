@@ -3,7 +3,7 @@
      yine yalnızca ODYOBOT_ADMIN_UID hesabında (app.js setEditMode; asıl koruma firestore.rules).
    - Üyelik anahtarı: Firestore ayar/uyelik { kayitAcik }. Kapalıyken ekran eskisi gibidir (yalnızca "Yönetici girişi");
      yönetici Ayarlar'dan açar. Gizlilik politikası ve KVKK metni hazır olmadan açılmaz (proje sahibinin kararı).
-   - Sunucuda saklanan (proje sahibinin onayı, 2026-11-21): ad (görünen ad, ≤40), meslek ('', ogrenci, odyolog, diger),
+   - Sunucuda saklanan (proje sahibinin onayı, 2026-11-21): ad (görünen ad, ≤40), meslek (liste: MESLEK, 2026-12-01 genişledi), alan (çalışma alanı rozeti, ALAN; proje sahibinin isteği 2026-12-01),
      favoriler (not anahtarları), sozluk (terim kimliği → { k, s, g }), olusturma, guncelleme. E-posta yalnızca
      Firebase Authentication'da. Vaka kayıtları hiçbir zaman gönderilmez.
    - Eşitleme: girişte yerel ve hesaptaki favoriler birleşir (birleşim), sözlükte her terim için daha çok görülmüş kayıt
@@ -15,7 +15,14 @@
   'use strict';
   function $(id) { return document.getElementById(id); }
   function M(ad) { var el = document.querySelector('#uye-metinler [data-m="' + ad + '"]'); return el ? el.textContent.trim() : ad; }
-  var MESLEK = [['', 'meslekSecilmedi'], ['ogrenci', 'meslekOgrenci'], ['odyolog', 'meslekOdyolog'], ['diger', 'meslekDiger']];
+  // Meslek ve çalışma alanı (2026-12-01 genişledi). Kimlikler firestore.rules'taki meslekler() / alanlar() ile aynı olmalı.
+  // Yazılar #uye-metinler: seçim listesi meslek<Ad>, rozet (kısa) rozet_<kimlik>, alan alan_<kimlik>.
+  var MESLEK = [['', 'meslekSecilmedi'], ['ogrenci', 'meslekOgrenci'], ['odyolog', 'meslekOdyolog'], ['akademisyen', 'meslekAkademisyen'],
+    ['kbb', 'meslekKbb'], ['hekim', 'meslekHekim'], ['tipogrenci', 'meslekTipogrenci'], ['dkt', 'meslekDkt'], ['saglik', 'meslekSaglik'], ['diger', 'meslekDiger']];
+  var ALAN = ['', 'klinik', 'pediatrik', 'cihaz', 'implant', 'rehab', 'vestibuler', 'tinnitus', 'elektro', 'tarama', 'arastirma'];
+  function meslekRozet(id) { return id && id !== 'diger' && MESLEK.some(function (m) { return m[0] === id; }) ? M('rozet_' + id) : ''; }
+  function alanAd(id) { return id && ALAN.indexOf(id) > 0 ? M('alan_' + id) : ''; }
+  function meslekAd(id) { var m = MESLEK.filter(function (x) { return x[0] === id; })[0]; return m && id ? M(m[1]) : ''; }
   var FAV = 'odybot:favoriNotlar';
 
   var db = null, auth = null, uye = null, yonetici = false, kayitAcik = false, kip = 'giris';
@@ -58,11 +65,12 @@
       profil = {
         ad: (v && typeof v.ad === 'string') ? v.ad : (uye.displayName || '').slice(0, 40),
         meslek: (v && typeof v.meslek === 'string') ? v.meslek : '',
+        alan: (v && typeof v.alan === 'string') ? v.alan : '',
         olusturma: (v && v.olusturma) || zaman(),
         engelli: (v && v.engelli && typeof v.engelli === 'object') ? v.engelli : {},   // forum: engellenen üyeler { uid: ad }
         onay: (v && typeof v.onay === 'number') ? v.onay : (bekleyenOnay || 0)   // kullanım koşullarını kabul zamanı (kayıtta ya da ilk Google girişinde)
       };
-      if (bekleyenKayit) { profil.ad = bekleyenKayit.ad; profil.meslek = bekleyenKayit.meslek; bekleyenKayit = null; }
+      if (bekleyenKayit) { profil.ad = bekleyenKayit.ad; profil.meslek = bekleyenKayit.meslek; profil.alan = bekleyenKayit.alan; bekleyenKayit = null; }
       bekleyenOnay = 0;
       profilHazir = true;
       profilHaber();
@@ -75,7 +83,7 @@
     var fav = yerelFav().slice(0, 200), sz = sozlukDurum(), szK = Object.keys(sz).slice(0, 2000), szT = {};
     szK.forEach(function (k) { var d = sz[k] || {}; szT[k] = { k: +d.k || 0, s: +d.s || 0, g: +d.g || 0 }; });
     var en = {}; Object.keys(profil.engelli || {}).slice(0, 200).forEach(function (k) { en[k] = String(profil.engelli[k] || '').slice(0, 40); });
-    return { ad: (profil.ad || '').slice(0, 40), meslek: profil.meslek || '', favoriler: fav, sozluk: szT, engelli: en, onay: profil.onay || 0, olusturma: profil.olusturma, guncelleme: zaman() };
+    return { ad: (profil.ad || '').slice(0, 40), meslek: profil.meslek || '', alan: profil.alan || '', favoriler: fav, sozluk: szT, engelli: en, onay: profil.onay || 0, olusturma: profil.olusturma, guncelleme: zaman() };
   }
   function kaydet(hemen) {
     if (!profilHazir || !belge()) return Promise.resolve();
@@ -87,9 +95,9 @@
   var sonProfil = null;
   function profilYaz() {
     if (!db || !uye || !profil) return;
-    var v = { ad: (profil.ad || '').slice(0, 40), meslek: profil.meslek || '' }, s = JSON.stringify(v);
+    var v = { ad: (profil.ad || '').slice(0, 40), meslek: profil.meslek || '', alan: profil.alan || '' }, s = JSON.stringify(v);
     if (s === sonProfil) return;
-    return db.collection('profiller').doc(uye.uid).set(v).then(function () { sonProfil = s; ozetYaz(); try { window.dispatchEvent(new CustomEvent('odyo:profil-adi', { detail: { uid: uye.uid, ad: v.ad, meslek: v.meslek } })); } catch (e) {} });
+    return db.collection('profiller').doc(uye.uid).set(v).then(function () { sonProfil = s; ozetYaz(); try { window.dispatchEvent(new CustomEvent('odyo:profil-adi', { detail: { uid: uye.uid, ad: v.ad, meslek: v.meslek, alan: v.alan } })); } catch (e) {} });
   }
   // Üye özeti (2026-12-01, proje sahibinin onayıyla): uyeOzet/{uid} { ad, meslek, eposta, dogrulandi, saglayici, olusturma, sonGiris }.
   // Yalnızca yönetici (Yönetim paneli → Üyeler) ve üyenin kendisi okur. E-posta ve doğrulama durumu giriş kimliğinden alınır
@@ -104,7 +112,7 @@
         : (u.providerData || []).some(function (p) { return p && p.providerId === 'password'; }) ? 'password' : 'diger';
       u.getIdTokenResult().then(function (r) {
         var c = (r && r.claims) || {};
-        var v = { ad: (profil.ad || '').slice(0, 40), meslek: profil.meslek || '', eposta: c.email || u.email || '', dogrulandi: c.email_verified === true,
+        var v = { ad: (profil.ad || '').slice(0, 40), meslek: profil.meslek || '', alan: profil.alan || '', eposta: c.email || u.email || '', dogrulandi: c.email_verified === true,
           saglayici: sag, sonGiris: FV.serverTimestamp() };
         return ref.get().then(function (s) {
           if (!uye || uye.uid !== u.uid) return;
@@ -154,7 +162,8 @@
   function engelKaldir(uid) { if (!profilHazir) return Promise.resolve(); delete profil.engelli[uid]; profilHaber(); ciz(); return kaydet(true); }
   window.OdyoUye = {
     kim: function () { return uye; }, hazir: function () { return profilHazir; }, dogrulandi: dogrulandi, kayitAcik: function () { return kayitAcik; },
-    profil: function () { return profil ? { ad: profil.ad, meslek: profil.meslek, engelli: Object.assign({}, profil.engelli) } : null; },
+    profil: function () { return profil ? { ad: profil.ad, meslek: profil.meslek, alan: profil.alan, engelli: Object.assign({}, profil.engelli) } : null; },
+    meslekRozet: meslekRozet, meslekAd: meslekAd, alanAd: alanAd,
     engelle: engelle, engelKaldir: engelKaldir, kimlikTazele: kimlikTazele, askida: function () { return askida; }
   };
 
@@ -163,6 +172,11 @@
     sec.replaceChildren();
     MESLEK.forEach(function (m) { var o = document.createElement('option'); o.value = m[0]; o.textContent = M(m[1]); sec.appendChild(o); });
     sec.value = deger || '';
+  }
+  function alanDoldur(sec, deger) {
+    sec.replaceChildren();
+    ALAN.forEach(function (a) { var o = document.createElement('option'); o.value = a; o.textContent = a ? M('alan_' + a) : M('alanSecilmedi'); sec.appendChild(o); });
+    sec.value = ALAN.indexOf(deger) >= 0 ? deger : '';
   }
   function ciz() {
     var acik = kayitAcik || yonetici;   // yönetici kapalıyken de deneyebilsin
@@ -196,6 +210,7 @@
     $('l-send').textContent = kip === 'kayit' ? M('kayitDugme') : M('girisDugme');
     $('g-unuttum').hidden = kip !== 'giris'; $('g-unuttum').textContent = M('unuttum');
     if (!$('g-meslek').options.length) meslekDoldur($('g-meslek'), '');
+    if (!$('g-alan').options.length) alanDoldur($('g-alan'), '');
     // Hesabım
     if (uye) {
       $('hs-eposta').textContent = uye.email || '';
@@ -206,6 +221,7 @@
       $('hs-kaydet').textContent = M('kaydet'); $('hs-sil').textContent = M('silDugme');
       if (document.activeElement !== $('hs-ad')) $('hs-ad').value = profil ? profil.ad : '';
       if (document.activeElement !== $('hs-meslek')) meslekDoldur($('hs-meslek'), profil ? profil.meslek : '');
+      if (document.activeElement !== $('hs-alan')) alanDoldur($('hs-alan'), profil ? profil.alan : '');
       $('hs-form').hidden = !profilHazir;
       engelliCiz();
     }
@@ -231,7 +247,7 @@
       if (sf.length < 8) { mesaj(msg, M('kisaSifre'), true); $('l-send').disabled = false; return; }
       if (!$('g-onay').checked) { mesaj(msg, M('onayGerekli'), true); $('l-send').disabled = false; return; }
       bekleyenOnay = zaman();
-      bekleyenKayit = { ad: $('g-ad').value.trim().slice(0, 40), meslek: $('g-meslek').value };
+      bekleyenKayit = { ad: $('g-ad').value.trim().slice(0, 40), meslek: $('g-meslek').value, alan: $('g-alan').value };
       is = auth.createUserWithEmailAndPassword(ep, sf).then(function (r) {
         try { auth.languageCode = 'tr'; } catch (x) {}
         if (r && r.user) r.user.sendEmailVerification().catch(function () {});
@@ -271,7 +287,7 @@
   $('hs-form').addEventListener('submit', function (e) {
     e.preventDefault();
     if (!profilHazir) return;
-    profil.ad = $('hs-ad').value.trim().slice(0, 40); profil.meslek = $('hs-meslek').value;
+    profil.ad = $('hs-ad').value.trim().slice(0, 40); profil.meslek = $('hs-meslek').value; profil.alan = $('hs-alan').value;
     $('hs-kaydet').disabled = true;
     kaydet(true).then(function () { mesaj($('hs-msg'), M('kaydedildi')); ciz(); }, function () {}).then(function () { $('hs-kaydet').disabled = false; });
   });

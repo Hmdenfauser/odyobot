@@ -1171,3 +1171,5 @@ button.btn.yp-tehlike { color: var(--danger); border-color: color-mix(in srgb, v
 .yp-metin-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .yp-metin-alt small, .yp-metin-grup { color: var(--muted); font-size: 12px; }
 .fr-panel-bag { text-decoration: none; color: var(--yp-kotu); font-weight: 600; }
+.fr-rozet.fr-alan { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }   /* çalışma alanı rozeti (2026-12-01) */
+.yp-meslek-sec { max-width: none; width: 100%; }

@@ -42,7 +42,10 @@
     return tarih(t);
   }
   function kucuk(s) { try { return String(s || '').toLocaleLowerCase('tr-TR'); } catch (e) { return String(s || '').toLowerCase(); } }
-  var MESLEK = { ogrenci: 'Öğrenci', odyolog: 'Odyolog', diger: 'Diğer' };
+  // Meslek ve çalışma alanı adları uye.js'ten (#uye-metinler; yönetici düzenler)
+  function meslekAd(id) { var u = window.OdyoUye; return id && u && u.meslekAd ? u.meslekAd(id) : ''; }
+  function alanAd(id) { var u = window.OdyoUye; return id && u && u.alanAd ? u.alanAd(id) : ''; }
+  var MESLEK_IDLER = ['ogrenci', 'odyolog', 'akademisyen', 'kbb', 'hekim', 'tipogrenci', 'dkt', 'saglik', 'diger'];
   var SAG = { password: 'E-posta', google: 'Google', diger: 'Diğer' };
   var MOD = window.OdyoModerasyon || { VARSAYILAN_KUFUR: [], kufurBul: function () { return null; }, listeAyir: function (s) { return String(s || '').split('\n'); }, HIZ_SN: 30, YENI_UYE_SAAT: 24, ESIK_VARSAYILAN: 3 };
 
@@ -50,7 +53,7 @@
   var uyeler = {}, uyelerHazir = false, yasaklar = {}, hiz = {}, forum = [], forumHazir = false, sikayetler = [], sikayetHazir = false;
   var ayarMod = { kufurler: null, esik: MOD.ESIK_VARSAYILAN }, kuralEksik = {}, dinleyiciler = [];
   var hedefDurum = {};   // şikâyet edilen yazının güncel hâli: { var, gizli, sikayetSayisi, yazarId }
-  var ui = { ara: '', suzgec: 'tumu', sira: 'kayit', goster: 50, acik: {}, icAra: '', icSuzgec: 'tumu', icAcik: {} };
+  var ui = { ara: '', suzgec: 'tumu', meslek: '', sira: 'kayit', goster: 50, acik: {}, icAra: '', icSuzgec: 'tumu', icAcik: {} };
 
   function esik() { var e = +ayarMod.esik; return e >= 2 && e <= 20 ? Math.round(e) : MOD.ESIK_VARSAYILAN; }
   function kufurListe() { return ayarMod.kufurler || MOD.VARSAYILAN_KUFUR; }
@@ -242,6 +245,7 @@
       if (ui.suzgec === 'dogrulanmamis' && u.dogrulandi) return false;
       if (ui.suzgec === 'askida' && !yasaklar[u.uid]) return false;
       if (ui.suzgec === 'yeni' && !(ms(u.olusturma) > hafta)) return false;
+      if (ui.meslek && (u.meslek || '') !== (ui.meslek === '-' ? '' : ui.meslek)) return false;
       return !q || kucuk(u.ad).indexOf(q) >= 0 || kucuk(u.eposta).indexOf(q) >= 0;
     });
     var gonderiSay = {}; forum.forEach(function (x) { gonderiSay[x.yazarId] = (gonderiSay[x.yazarId] || 0) + 1; });
@@ -260,6 +264,14 @@
       })()
     ]);
     parca.push(ust);
+    // Meslek süzgeci
+    var ms2 = h('select', { 'class': 'yp-sira yp-meslek-sec', 'aria-label': 'Meslek süzgeci' });
+    [['', 'Bütün meslekler'], ['-', 'Meslek belirtmeyen']].concat(MESLEK_IDLER.map(function (id) { return [id, meslekAd(id) || id]; })).forEach(function (o) {
+      var n = o[0] === '' ? tum.length : tum.filter(function (u) { return (u.meslek || '') === (o[0] === '-' ? '' : o[0]); }).length;
+      ms2.appendChild(h('option', { value: o[0], text: o[1] + ' (' + n + ')' }));
+    });
+    ms2.value = ui.meslek; ms2.addEventListener('change', function () { ui.meslek = ms2.value; ui.goster = 50; ciz(); });
+    parca.push(ms2);
     parca.push(cipler([{ id: 'tumu', ad: 'Tümü', n: say.tumu }, { id: 'yeni', ad: 'Bu hafta', n: say.yeni }, { id: 'dogrulanmamis', ad: 'Doğrulanmamış', n: say.dogrulanmamis }, { id: 'askida', ad: 'Askıda', n: say.askida }],
       ui.suzgec, function (id) { ui.suzgec = id; ui.goster = 50; ciz(); }, 'Üye süzgeci'));
     parca.push(h('p', { 'class': 'note yp-adet', text: l.length + ' üye' + (l.length !== tum.length ? ' (toplam ' + tum.length + ')' : '') }));
@@ -274,7 +286,8 @@
     var harf = (u.ad || '?').trim().charAt(0); try { harf = harf.toLocaleUpperCase('tr-TR'); } catch (e) {}
     var etiketler = h('div', { 'class': 'yp-etler' }, [
       admin ? rozet('Yönetici', 'bilgi') : null,
-      u.meslek && MESLEK[u.meslek] ? rozet(MESLEK[u.meslek]) : null,
+      meslekAd(u.meslek) ? rozet(meslekAd(u.meslek)) : null,
+      alanAd(u.alan) ? rozet(alanAd(u.alan), 'bilgi') : null,
       ask ? rozet('Askıda', 'kotu') : null,
       !u.eksik && !u.dogrulandi ? rozet('Doğrulanmamış', 'uyari') : null,
       u.saglayici ? rozet(SAG[u.saglayici] || u.saglayici, 'notr') : null

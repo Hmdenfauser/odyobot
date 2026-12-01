@@ -2,7 +2,7 @@
 // firebase-tools, @firebase/rules-unit-testing, firebase (ayrı bir geçici klasöre kurulur; CLAUDE.md §4 "Kural testi").
 // Çalıştırma: o klasörde firebase.json + firestore.rules kopyası ile
 //   npx firebase emulators:exec --only firestore --project demo-odyobot "node kural-test.js firestore.rules"
-// 2026-12-01: 53/53 geçti.
+// 2026-12-01: 60/60 geçti (meslek/alan dahil).
 const fs = require('fs');
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
 const { doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, writeBatch, collection, serverTimestamp, increment, Timestamp } = require('firebase/firestore');
@@ -18,7 +18,7 @@ async function dene(ad, beklenen, fn) {
   await env.withSecurityRulesDisabled(async (c) => {
     const d = c.firestore();
     await setDoc(doc(d, 'ayar/uyelik'), { kayitAcik: true });
-    for (const [uid, yas] of [['eski1', 2], ['eski2', 3], ['eski3', 5], ['yeni1', 0.01], ['askili', 10]]) {
+    for (const [uid, yas] of [['eski1', 2], ['eski2', 3], ['eski3', 5], ['eski5', 7], ['yeni1', 0.01], ['askili', 10]]) {
       await setDoc(doc(d, 'uyeOzet/' + uid), { ad: uid, meslek: '', eposta: uid + '@x.com', dogrulandi: true, saglayici: 'password', olusturma: Timestamp.fromMillis(simdi - yas * gun), sonGiris: Timestamp.fromMillis(simdi) });
     }
     await setDoc(doc(d, 'yasaklar/askili'), { neden: 'test', ad: 'askili', olusturma: simdi });
@@ -109,6 +109,14 @@ async function dene(ad, beklenen, fn) {
   await dene('ayar/moderasyon: herkes okur', true, () => getDoc(doc(env.unauthenticatedContext().firestore(), 'ayar/moderasyon')));
   await dene('ayar/moderasyon: üye yazamaz', false, () => setDoc(doc(e1, 'ayar/moderasyon'), { kufurler: [] }));
   await dene('ayar/moderasyon: yönetici yazar', true, () => setDoc(doc(ad, 'ayar/moderasyon'), { kufurler: ['amk'], sikayetEsik: 3 }));
+  // Meslek ve çalışma alanı (2026-12-01)
+  await dene("profil: yeni meslek + alan", true, () => setDoc(doc(e1, "profiller/eski1"), { ad: "E1", meslek: "kbb", alan: "implant" }));
+  await dene("profil: geçersiz alan", false, () => setDoc(doc(e1, "profiller/eski1"), { ad: "E1", meslek: "kbb", alan: "uzay" }));
+  await dene("profil: geçersiz meslek", false, () => setDoc(doc(e1, "profiller/eski1"), { ad: "E1", meslek: "astronot" }));
+  await dene("hesap: alan", true, () => setDoc(doc(e1, "uyeler/eski1"), { ad: "E1", meslek: "akademisyen", alan: "rehab", favoriler: [], olusturma: 1, guncelleme: 2 }));
+  await dene("özet: alan", true, () => setDoc(doc(taze, "uyeOzet/" + yeniUid), ozet({ meslek: "dkt", alan: "pediatrik" }), { merge: true }));
+  await dene("özet: geçersiz alan", false, () => setDoc(doc(taze, "uyeOzet/" + yeniUid), ozet({ alan: "x" }), { merge: true }));
+  await dene("gönderi: yeni meslek rozeti", true, () => yaz(kim("eski5"), "eski5", "m1", Object.assign(gonderi("eski5", "Meslek", "Metin"), { yazarMeslek: "tipogrenci" })));
   // Eski özellikler bozulmadı
   await dene('profil yazma', true, () => setDoc(doc(e1, 'profiller/eski1'), { ad: 'E1', meslek: 'odyolog' }));
   await dene('duyuru okuma herkese', true, () => getDocs(collection(env.unauthenticatedContext().firestore(), 'duyurular')));

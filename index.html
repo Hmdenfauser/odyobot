@@ -915,6 +915,7 @@
         <div class="stack" id="g-kayit-alan" style="gap:12px" hidden>
           <div class="fld"><label for="g-ad" id="g-ad-et" data-k="uye.etiket.adKayit">Görünen ad (isteğe bağlı)</label><input id="g-ad" type="text" maxlength="40" autocomplete="nickname"></div>
           <div class="fld"><label for="g-meslek" id="g-meslek-et" data-k="uye.etiket.meslekKayit">Meslek durumu (isteğe bağlı)</label><select id="g-meslek"></select></div>
+          <div class="fld"><label for="g-alan" id="g-alan-et" data-k="uye.etiket.alanKayit">Çalışma alanı (isteğe bağlı, Topluluk'ta rozet olarak görünür)</label><select id="g-alan"></select></div>
           <p class="note" id="g-kayit-not" data-k="uye.kayit.not">Gerçek adını yazmak zorunda değilsin. Hasta bilgisi hiçbir yere yazılmaz.</p>
         </div>
         <label class="g-onay" id="g-onay-kutu" hidden><input type="checkbox" id="g-onay"> <span><a href="#yasal/kosullar" id="g-onay-kosul">Kullanım koşullarını</a> okudum ve kabul ediyorum. <a href="#yasal/kvkk" id="g-onay-kvkk">KVKK aydınlatma metnini</a> ve <a href="#yasal/gizlilik" id="g-onay-gizlilik">gizlilik politikasını</a> okudum.</span></label>
@@ -978,7 +979,7 @@
         <h3 data-k="yasal.kvkk.4">2. İşlenen kişisel veriler</h3>
         <ul class="yasal-liste">
           <li data-k="yasal.kvkk.5">Kimlik ve iletişim: e-posta adresi (giriş için; Google ile girersen Google hesabındaki e-posta ve ad), görünen ad (takma ad olabilir).</li>
-          <li data-k="yasal.kvkk.6">Mesleki bilgi (isteğe bağlı): meslek durumu (öğrenci, odyolog, diğer).</li>
+          <li data-k="yasal.kvkk.6">Mesleki bilgi (isteğe bağlı): meslek durumu (ör. öğrenci, odyolog, akademisyen, hekim) ve çalışma alanı (ör. klinik, işitme cihazları, işitsel implantlar, rehabilitasyon).</li>
           <li data-k="yasal.kvkk.7">Kullanım bilgileri: favori notlar, sözlük öğrenme durumu, engellediğin üyeler, Topluluk gönderi ve cevapların, şikâyetlerin ve bunların tarihleri.</li>
           <li data-k="yasal.kvkk.7b">Moderasyon bilgileri: kayıt ve son giriş zamanı, e-posta doğrulama durumu, giriş yolu, son yazma zamanı (art arda yazmayı sınırlamak için), aldığın şikâyet sayısı ve hesabın askıya alındıysa bunun kaydı. Bu bilgileri ve e-posta adresini yalnızca uygulama yöneticisi görür.</li>
           <li data-k="yasal.kvkk.8">İşlem güvenliği: hesap kimliği, giriş kayıtları ve hizmet sağlayıcıların tuttuğu teknik kayıtlar (ör. IP adresi).</li>
@@ -1008,10 +1009,10 @@
         <p data-k="yasal.gizlilik.3">Uygulamanın tüm bölümleri üyeliksiz kullanılabilir. Bu durumda sunucuya senin hakkında bilgi gönderilmez; ayarların, favorilerin, sözlük ilerlemen ve vaka kayıtların yalnızca cihazında (tarayıcı depolamasında) kalır.</p>
         <h3 data-k="yasal.gizlilik.4">Üye olursan</h3>
         <ul class="yasal-liste">
-          <li data-k="yasal.gizlilik.5">Giriş için e-posta adresin Google Firebase'de saklanır. Görünen adın, meslek durumun (isteğe bağlı), favori notların, sözlük ilerlemen ve engellediğin üyeler hesabında tutulur.</li>
-          <li data-k="yasal.gizlilik.6">Görünen adın ve meslek durumun, Topluluk'ta yazdığın yazılarla birlikte herkese görünür. E-posta adresin hiçbir kullanıcıya gösterilmez.</li>
+          <li data-k="yasal.gizlilik.5">Giriş için e-posta adresin Google Firebase'de saklanır. Görünen adın, meslek durumun ve çalışma alanın (isteğe bağlı), favori notların, sözlük ilerlemen ve engellediğin üyeler hesabında tutulur.</li>
+          <li data-k="yasal.gizlilik.6">Görünen adın, meslek durumun ve çalışma alanın, Topluluk'ta yazdığın yazılarla birlikte herkese görünür. E-posta adresin hiçbir kullanıcıya gösterilmez.</li>
           <li data-k="yasal.gizlilik.7">Hesap bilgilerine yalnızca sen erişebilirsin; uygulama yöneticisi de dahil kimse başka bir üyenin hesap bilgilerini (favoriler, sözlük ilerlemesi, engellenenler) göremez.</li>
-          <li data-k="yasal.gizlilik.7b">Topluluk düzenini sağlamak için uygulama yöneticisi üye listesinde yalnızca şunları görür: görünen adın, meslek durumun, e-posta adresin, kayıt ve son giriş zamanın, e-postanın doğrulanıp doğrulanmadığı, giriş yolun (e-posta ya da Google) ve son yazma zamanın. Bu bilgiler başka hiçbir kullanıcıya gösterilmez.</li>
+          <li data-k="yasal.gizlilik.7b">Topluluk düzenini sağlamak için uygulama yöneticisi üye listesinde yalnızca şunları görür: görünen adın, meslek durumun, çalışma alanın, e-posta adresin, kayıt ve son giriş zamanın, e-postanın doğrulanıp doğrulanmadığı, giriş yolun (e-posta ya da Google) ve son yazma zamanın. Bu bilgiler başka hiçbir kullanıcıya gösterilmez.</li>
         </ul>
         <h3 data-k="yasal.gizlilik.8">Hiçbir zaman yapılmayanlar</h3>
         <ul class="yasal-liste">
@@ -1041,6 +1042,7 @@
       <form class="f" id="hs-form" style="padding:0">
         <div class="fld"><label for="hs-ad" id="hs-ad-et" data-k="uye.etiket.ad">Görünen ad</label><input id="hs-ad" type="text" maxlength="40" autocomplete="nickname"></div>
         <div class="fld"><label for="hs-meslek" id="hs-meslek-et" data-k="uye.etiket.meslek">Meslek durumu</label><select id="hs-meslek"></select></div>
+        <div class="fld"><label for="hs-alan" id="hs-alan-et" data-k="uye.etiket.alan">Çalışma alanı</label><select id="hs-alan"></select><p class="note" data-k="uye.etiket.alanNot">İsteğe bağlı. Meslek durumun ve çalışma alanın Topluluk'ta adının yanında rozet olarak herkese görünür.</p></div>
         <div class="admin-bar"><button class="btn primary" type="submit" id="hs-kaydet">Kaydet</button></div>
         <div class="msg" id="hs-msg" role="status"></div>
       </form>
@@ -1081,6 +1083,32 @@
           <p data-k="uye.m.meslekOgrenci" data-m="meslekOgrenci">Odyoloji öğrencisi</p>
           <p data-k="uye.m.meslekOdyolog" data-m="meslekOdyolog">Odyolog</p>
           <p data-k="uye.m.meslekDiger" data-m="meslekDiger">Diğer</p>
+          <!-- 2026-12-01: meslek listesi genişledi ve çalışma alanı (rozet) eklendi. Kimlikler firestore.rules'taki listelerle aynı olmalı. -->
+          <p data-k="uye.m.meslekAkademisyen" data-m="meslekAkademisyen">Akademisyen</p>
+          <p data-k="uye.m.meslekKbb" data-m="meslekKbb">KBB hekimi</p>
+          <p data-k="uye.m.meslekHekim" data-m="meslekHekim">Hekim (diğer branşlar)</p>
+          <p data-k="uye.m.meslekTipogrenci" data-m="meslekTipogrenci">Tıp öğrencisi</p>
+          <p data-k="uye.m.meslekDkt" data-m="meslekDkt">Dil ve konuşma terapisti</p>
+          <p data-k="uye.m.meslekSaglik" data-m="meslekSaglik">Diğer sağlık çalışanı</p>
+          <p data-k="uye.m.rozet_ogrenci" data-m="rozet_ogrenci">Öğrenci</p>
+          <p data-k="uye.m.rozet_odyolog" data-m="rozet_odyolog">Odyolog</p>
+          <p data-k="uye.m.rozet_akademisyen" data-m="rozet_akademisyen">Akademisyen</p>
+          <p data-k="uye.m.rozet_kbb" data-m="rozet_kbb">KBB hekimi</p>
+          <p data-k="uye.m.rozet_hekim" data-m="rozet_hekim">Hekim</p>
+          <p data-k="uye.m.rozet_tipogrenci" data-m="rozet_tipogrenci">Tıp öğrencisi</p>
+          <p data-k="uye.m.rozet_dkt" data-m="rozet_dkt">DKT</p>
+          <p data-k="uye.m.rozet_saglik" data-m="rozet_saglik">Sağlık çalışanı</p>
+          <p data-k="uye.m.alanSecilmedi" data-m="alanSecilmedi">Belirtmek istemiyorum</p>
+          <p data-k="uye.m.alan_klinik" data-m="alan_klinik">Klinik odyoloji</p>
+          <p data-k="uye.m.alan_pediatrik" data-m="alan_pediatrik">Pediatrik odyoloji</p>
+          <p data-k="uye.m.alan_cihaz" data-m="alan_cihaz">İşitme cihazları</p>
+          <p data-k="uye.m.alan_implant" data-m="alan_implant">İşitsel implantlar</p>
+          <p data-k="uye.m.alan_rehab" data-m="alan_rehab">Rehabilitasyon</p>
+          <p data-k="uye.m.alan_vestibuler" data-m="alan_vestibuler">Vestibüler</p>
+          <p data-k="uye.m.alan_tinnitus" data-m="alan_tinnitus">Tinnitus</p>
+          <p data-k="uye.m.alan_elektro" data-m="alan_elektro">Elektrofizyoloji</p>
+          <p data-k="uye.m.alan_tarama" data-m="alan_tarama">Yenidoğan taraması</p>
+          <p data-k="uye.m.alan_arastirma" data-m="alan_arastirma">Araştırma ve eğitim</p>
           <p data-k="uye.m.adsiz" data-m="adsiz">Adsız üye</p>
           <p data-k="uye.m.hesapAyarlari" data-m="hesapAyarlari">Hesap ayarları</p>
           <p data-k="uye.m.cikis" data-m="cikis">Çıkış yap</p>

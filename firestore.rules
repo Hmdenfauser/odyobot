@@ -11,6 +11,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Meslek ve çalışma alanı listeleri (2026-12-01; uye.js MESLEK / ALAN ile aynı olmalı)
+    function meslekler() {
+      return ['', 'ogrenci', 'odyolog', 'akademisyen', 'kbb', 'hekim', 'tipogrenci', 'dkt', 'saglik', 'diger'];
+    }
+    function alanlar() {
+      return ['', 'klinik', 'pediatrik', 'cihaz', 'implant', 'rehab', 'vestibuler', 'tinnitus', 'elektro', 'tarama', 'arastirma'];
+    }
+    function alanGecerli() {
+      return !('alan' in request.resource.data) || request.resource.data.alan in alanlar();
+    }
+
     function isAdmin() {
       return request.auth != null && request.auth.uid == "gkXwWVHUirZTWZd7gYwRUqXUCUv2";
     }
@@ -142,7 +153,7 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/ayar/uyelik).data.kayitAcik == true;
     }
     function meslekGecerli(field) {
-      return request.resource.data[field] in ['', 'ogrenci', 'odyolog', 'diger'];
+      return request.resource.data[field] in meslekler();
     }
     function askida() {
       return exists(/databases/$(database)/documents/yasaklar/$(request.auth.uid));
@@ -270,9 +281,10 @@ service cloud.firestore {
     // kayıt zamanı ilk yazmada sunucu zamanıdır ve sonradan değişmez (yeni üye bağlantı kuralı buna bakar).
     // Hesabı silen üye özetini de siler; yönetici de silebilir (yazamaz).
     function ozetGecerli() {
-      return request.resource.data.keys().hasOnly(['ad', 'meslek', 'eposta', 'dogrulandi', 'saglayici', 'olusturma', 'sonGiris'])
+      return request.resource.data.keys().hasOnly(['ad', 'meslek', 'alan', 'eposta', 'dogrulandi', 'saglayici', 'olusturma', 'sonGiris'])
         && shortString('ad', 40)
-        && request.resource.data.meslek in ['', 'ogrenci', 'odyolog', 'diger']
+        && request.resource.data.meslek in meslekler()
+        && alanGecerli()
         && request.resource.data.eposta == request.auth.token.email
         && request.resource.data.dogrulandi == (request.auth.token.email_verified == true)
         && request.resource.data.saglayici in ['password', 'google', 'diger']
@@ -299,26 +311,28 @@ service cloud.firestore {
     }
 
     // Herkese açık küçük profil (forumda yazar adı ve meslek rozeti; ad değişince eski yazılarda da yeni ad görünür).
-    // Yalnızca görünen ad ve meslek; e-posta ve diğer bilgiler burada YOK. Herkes okur; yalnızca sahibi yazar/siler.
+    // Yalnızca görünen ad, meslek ve çalışma alanı (rozet, 2026-12-01); e-posta ve diğer bilgiler burada YOK. Herkes okur; yalnızca sahibi yazar/siler.
     match /profiller/{uid} {
       allow read: if true;
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['ad', 'meslek'])
+        && request.resource.data.keys().hasOnly(['ad', 'meslek', 'alan'])
+        && alanGecerli()
         && shortString('ad', 40)
-        && (!('meslek' in request.resource.data) || request.resource.data.meslek in ['', 'ogrenci', 'odyolog', 'diger']);
+        && (!('meslek' in request.resource.data) || request.resource.data.meslek in meslekler());
     }
 
     // Üye hesapları (4. adım, 2026-11-21). Belge adı üyenin kimliği (uid).
     // Her üye YALNIZCA kendi belgesini okur, yazar, siler; başka hiç kimse (yönetici dahil) okuyamaz.
-    // Alanlar: ad (görünen ad ≤40), meslek, favoriler (not anahtarları ≤200), sozluk (terim → öğrenme durumu ≤2000),
+    // Alanlar: ad (görünen ad ≤40), meslek, alan (çalışma alanı), favoriler (not anahtarları ≤200), sozluk (terim → öğrenme durumu ≤2000),
     // olusturma, guncelleme. E-posta burada tutulmaz (yalnızca Firebase Authentication'da). Vaka kayıtları hiç gönderilmez.
     match /uyeler/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['ad', 'meslek', 'favoriler', 'sozluk', 'engelli', 'onay', 'olusturma', 'guncelleme'])
+        && alanGecerli()
+        && request.resource.data.keys().hasOnly(['ad', 'meslek', 'alan', 'favoriler', 'sozluk', 'engelli', 'onay', 'olusturma', 'guncelleme'])
         && shortString('ad', 40)
-        && (!('meslek' in request.resource.data) || request.resource.data.meslek in ['', 'ogrenci', 'odyolog', 'diger'])
+        && (!('meslek' in request.resource.data) || request.resource.data.meslek in meslekler())
         && (!('favoriler' in request.resource.data) || (request.resource.data.favoriler is list && request.resource.data.favoriler.size() <= 200))
         && (!('sozluk' in request.resource.data) || (request.resource.data.sozluk is map && request.resource.data.sozluk.size() <= 2000))
         && (!('engelli' in request.resource.data) || (request.resource.data.engelli is map && request.resource.data.engelli.size() <= 200))
