@@ -120,12 +120,6 @@ window.SESLAB_VERI = {
      Metinler taslaktır; yönetici düzenler: ortak yazılar icerik/sl.duyum, durumlar sl.duyum.om / ic / ki / an. */
   duyum: {
     durumOM: 'Otitis media', durumIC: 'İşitme cihazı', durumKI: 'Koklear implant', durumAN: 'İşitsel nöropati',
-    kaynakBasligi: 'Ses', kaynakMelodi: 'Melodi', kaynakMikrofon: 'Kendi sesin',
-    kaydet: 'Kaydet (en çok 10 sn)', kaydiBitir: 'Kaydı bitir', kaydediliyor: 'Kaydediliyor… {s} sn',
-    kayitYok: 'Henüz kayıt yok. "Kaydet"e dokun ve birkaç cümle söyle.', kayitHazir: 'Kayıt hazır ({s} sn).',
-    mikrofonYok: 'Mikrofon açılamadı. Tarayıcıya mikrofon izni ver ya da melodiyi kullan.',
-    sesAlinamadi: 'Ses alınamadı. Biraz daha yüksek sesle yeniden dene.',
-    mikrofonNot: 'Kayıt yalnızca bu ekranda, telefonun belleğinde tutulur: hiçbir yere gönderilmez, kaydedilmez ve sayfadan çıkınca silinir. Kendi sesini kullan; başkasını izinsiz kaydetme.',
     hafif: 'Hafif', orta: 'Orta', ileri: 'İleri', agir: 'Ağır',
     cihazKapali: 'Cihaz kapalı', cihazAcik: 'Cihaz açık', tasiyiciGurultu: 'Gürültü taşıyıcı', tasiyiciTon: 'Ton taşıyıcı',
     calNormal: 'Normal işitme', calBenzetim: 'Benzetimi çal', durdur: 'Durdur', hazirlaniyor: 'Hazırlanıyor…', sesYok: 'Bu tarayıcı ses çalamıyor.',
@@ -160,7 +154,7 @@ window.SESLAB_VERI = {
       ayarAdi: 'Derece',
       aciklama: 'Dış tüy hücreleri sağlamken (OAE ve koklear mikrofonik elde edilir) hasar görmüş iç tüy hücresi, anormal sinaptik işlev ya da periferik nöral patoloji nedeniyle VIII. sinir ve beyin sapı yanıtlarının bozuk olduğu bir hastalıktır (işitsel desenkronizasyon). İşitmede dalgalanma ve gecikmiş ya da bozuk dil ve konuşma becerileri görülür; konuşma ayırt etme skorlarında belirgin düşüş görülebilir.',
       duyulan: 'Sinir yanıtı eş zamanlı olmadığı için sesin zamanlaması bozulur. Benzetimde iki bozulma birlikte uygulanır: 1,2 kHz altındaki seslere küçük, rastgele gecikmeler (zamansal titreşim) ve ses zarfının bulanıklaştırılması (hızlı değişimler yumuşar, heceler birbirine karışır). Ses yüksekliği büyük ölçüde korunur, ama konuşma bulanık ve anlaşılması güç duyulur.',
-      not: 'Zeng ve ark. (1999) nöropatili hastaların ölçülen zamansal işlemleme verilerine göre benzetim yaptı. Pichora-Fuller ve ark. (2007) 1,2 kHz altındaki zamansal titreşimin, sesin uzun süreli spektrumunu ve zarfını neredeyse değiştirmeden gürültüde sözcük tanımayı belirgin biçimde bozduğunu gösterdi. Buradaki derecelerin sayısal değerleri şematiktir, ölçülmüş hasta verisi değildir.'
+      not: 'Zeng ve ark. (1999) nöropatili hastaların ölçülen zamansal işlemleme verilerine göre benzetim yaptı. Pichora-Fuller ve ark. (2007) 1,2 kHz altındaki zamansal titreşimin, sesin uzun süreli spektrumunu ve zarfını neredeyse değiştirmeden gürültüde sözcük tanımayı belirgin biçimde bozduğunu gösterdi. Bu, dört benzetim içinde en kaba benzetimdir: derecelerin sayısal değerleri şematiktir, ölçülmüş hasta verisi değildir.'
     }
   },
   frekanslar: [125, 250, 500, 1000, 2000, 4000, 8000],

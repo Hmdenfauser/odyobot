@@ -1316,7 +1316,7 @@
     });
     l.push({ tur: AM('araTurBolum'), ad: $('seslab').querySelector('h2').textContent, metin: 'animasyon kulak zarı kemikçik koklea yürüyen dalga frekans', git: '#seslab' });
     if (SL && SL.dagilma) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-dagilma-ad').textContent, metin: SL.dagilma.duvar.baslik + ' ' + SL.dagilma.bas.baslik + ' dalga boyu kırınım saçılma gölge duvar engel shadow ' + SL.dagilma.duvar.aciklama, git: '#seslab/dagilma' });
-    if (SL && SL.duyum) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-duyum-ad').textContent, metin: 'hasta nasıl duyar benzetim simülasyon ' + ['om', 'ic', 'ki', 'an'].map(function (k) { return SL.duyum[k].baslik; }).join(' ') + ' vokoder kanal mikrofon ses', git: '#seslab/duyum' });
+    if (SL && SL.duyum) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-duyum-ad').textContent, metin: 'hasta nasıl duyar benzetim simülasyon ' + ['om', 'ic', 'ki', 'an'].map(function (k) { return SL.duyum[k].baslik; }).join(' ') + ' vokoder kanal ses', git: '#seslab/duyum' });
     l.push({ tur: AM('araTurBolum'), ad: $('sozluk').querySelector('h2').textContent, metin: 'terim sözlük anlam türkçe kart', git: '#sozluk' });
     // Sözlük terimleri (sozluk.js; internetsizken son indirilenler)
     if (window.Sozluk) window.Sozluk.terimler().forEach(function (x) { l.push({ tur: AM('araTurTerim'), ad: x.tr + (x.en ? ' (' + x.en + ')' : ''), metin: x.kisaltma + ' ' + x.aciklama, git: '#sozluk/terim/' + encodeURIComponent(x.id) }); });
@@ -1786,9 +1786,6 @@
     { f: 'canvasEtiketi', ad: 'Ekran okuyucu açıklaması', cok: true }];
   // Hasta nasıl duyar? (#seslab/duyum, seslab/duyum.js): ortak yazılar icerik/sl.duyum, durumlar sl.duyum.<om|ic|ki|an>
   var SL_DUY_ORTAK = [{ f: 'durumOM', ad: 'Düğme: otitis media' }, { f: 'durumIC', ad: 'Düğme: işitme cihazı' }, { f: 'durumKI', ad: 'Düğme: koklear implant' }, { f: 'durumAN', ad: 'Düğme: işitsel nöropati' },
-    { f: 'kaynakBasligi', ad: 'Ses başlığı' }, { f: 'kaynakMelodi', ad: 'Melodi düğmesi' }, { f: 'kaynakMikrofon', ad: 'Mikrofon düğmesi' },
-    { f: 'kaydet', ad: 'Kaydet düğmesi' }, { f: 'kaydiBitir', ad: 'Kaydı bitir düğmesi' }, { f: 'kaydediliyor', ad: 'Kayıt sürerken ({s} saniye)' }, { f: 'kayitYok', ad: 'Kayıt yokken' },
-    { f: 'kayitHazir', ad: 'Kayıt hazır ({s} saniye)' }, { f: 'mikrofonYok', ad: 'Mikrofon açılamadı' }, { f: 'sesAlinamadi', ad: 'Ses alınamadı' }, { f: 'mikrofonNot', ad: 'Mikrofon notu', cok: true },
     { f: 'hafif', ad: 'Derece: hafif' }, { f: 'orta', ad: 'Derece: orta' }, { f: 'ileri', ad: 'Derece: ileri' }, { f: 'agir', ad: 'Derece: ağır' },
     { f: 'cihazKapali', ad: 'Cihaz kapalı düğmesi' }, { f: 'cihazAcik', ad: 'Cihaz açık düğmesi' }, { f: 'tasiyiciGurultu', ad: 'Gürültü taşıyıcı düğmesi' }, { f: 'tasiyiciTon', ad: 'Ton taşıyıcı düğmesi' },
     { f: 'calNormal', ad: 'Normal işitme düğmesi' }, { f: 'calBenzetim', ad: 'Benzetimi çal düğmesi' }, { f: 'durdur', ad: 'Durdur yazısı' }, { f: 'hazirlaniyor', ad: 'Hazırlanıyor yazısı' }, { f: 'sesYok', ad: 'Ses çalınamıyor' },

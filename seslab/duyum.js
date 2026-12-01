@@ -11,7 +11,7 @@
    - İşitsel nöropati: 1,2 kHz altında zamansal titreşim (Pichora-Fuller ve ark. 2007, Hear Res 223:114–121) +
      bant zarflarının bulanıklaştırılması (Zeng ve ark. 1999, NeuroReport yaklaşımı). Sayısal dereceler şematiktir.
    Hesaplar ekrandan bağımsız ve belirlenimci (aynı girdi → aynı çıktı; gürültü tohumlu): node testler/duyum-test.js
-   Mikrofon kaydı yalnızca bellekte tutulur; hiçbir yere gönderilmez, kaydedilmez, sayfadan çıkınca silinir.
+   Ses kaynağı yalnızca kodla üretilen özgün melodi (mikrofon kaydı 2026-12-01 proje sahibinin isteğiyle kaldırıldı).
    Yazılar seslab-veri.js → duyum (yönetici: icerik/sl.duyum, sl.duyum.<om|ic|ki|an>). Renkler seslab.css → --sl-d-*. */
 (function (kok) {
   'use strict';
@@ -227,19 +227,15 @@
     return e;
   }
   var DURUMLAR = ['om', 'ic', 'ki', 'an'], AD_ALAN = { om: 'durumOM', ic: 'durumIC', ki: 'durumKI', an: 'durumAN' };
-  var MAKS_KAYIT = 10;   // sn
 
   function kur(kokEl, ayarlar) {
     var O = ayarlar.veri.duyum;
     var durum = 'ki', kaynak = 'melodi', secim = { om: 1, ic: 1, ki: 1, an: 1 }, cihaz = false, ton = false;
-    var ctx = null, fs = 0, kaynaklar = { melodi: null, mikrofon: null }, onbellek = {}, calan = null, calanTur = null;
-    var kayit = null, renk = null;
+    var ctx = null, fs = 0, kaynaklar = { melodi: null }, onbellek = {}, calan = null, calanTur = null;
+    var renk = null;
 
     var kap = el('div', { 'class': 'sl sl-duyum' });
     var durumTus = el('div', { 'class': 'sl-d-durumlar', role: 'group' });
-    var kaynakB = el('h3', { 'class': 'g3d-baslik' }), kaynakTus = el('div', { 'class': 'sl-d-ikili', role: 'group' });
-    var kaydetBtn = el('button', { type: 'button', 'class': 'btn sl-d-kaydet' }), kayitYazi = el('p', { 'class': 'sl-d-kayit', 'aria-live': 'polite' });
-    var mikNot = el('p', { 'class': 'note' }), mikSatir = el('div', { 'class': 'sl-d-mik' }, [kaydetBtn, kayitYazi, mikNot]);
     var ayarB = el('h3', { 'class': 'g3d-baslik' }), ayarDeger = el('span', { 'class': 'sl-frdeger' });
     var kaydir = el('input', { type: 'range', 'class': 'sl-frkaydir', min: '0', step: '1' }), olcek = el('div', { 'class': 'sl-frolcek' });
     var ayarCizgi = el('div', { 'class': 'sl-frust' }, [ayarB, el('div', { 'class': 'sl-frcizgi' }, [kaydir, olcek])]);
@@ -253,7 +249,7 @@
     var kDuyB = el('h4', { 'class': 'sl-d-alt' }), kDuy = el('p', { 'class': 'sl-g-aciklama' }), kNot = el('p', { 'class': 'note' });
     [kBaslik, kAciklama, kDuyB, kDuy, kNot].forEach(function (x) { kart.appendChild(x); });
     var uyari = el('p', { 'class': 'note sl-d-uyari' }), kaynakNot = el('p', { 'class': 'note' }), duzen = el('div', { 'class': 'sl-g-duzen' });
-    [durumTus, kaynakB, kaynakTus, mikSatir, ayarCizgi, ekTus, calSatir, bilgi, spektro, spNot, kart, uyari, kaynakNot, duzen].forEach(function (x) { kap.appendChild(x); });
+    [durumTus, ayarCizgi, ekTus, calSatir, bilgi, spektro, spNot, kart, uyari, kaynakNot, duzen].forEach(function (x) { kap.appendChild(x); });
     kokEl.appendChild(kap);
 
     function ikiliTus(kapsayici, liste, secili, sec) {
@@ -274,7 +270,6 @@
     function anahtar() { return kaynak + '|' + durum + '|' + secim[durum] + '|' + (durum === 'ic' ? cihaz : '') + '|' + (durum === 'ki' ? ton : ''); }
 
     kaydir.addEventListener('input', function () { secim[durum] = +kaydir.value; degisti(); });
-    kaydetBtn.addEventListener('click', function () { if (kayit) kayitBitir(); else kayitBasla(); });
     calN.addEventListener('click', function () { cal('normal'); });
     calB.addEventListener('click', function () { cal('benzetim'); });
 
@@ -283,12 +278,6 @@
     function yaz() {
       var m = O[durum];
       ikiliTus(durumTus, DURUMLAR.map(function (id) { return { id: id, ad: O[AD_ALAN[id]] }; }), durum, function (id) { durum = id; degisti(); });
-      kaynakB.textContent = O.kaynakBasligi;
-      ikiliTus(kaynakTus, [{ id: 'melodi', ad: O.kaynakMelodi }, { id: 'mikrofon', ad: O.kaynakMikrofon }], kaynak, function (id) { kaynak = id; degisti(); });
-      mikSatir.hidden = kaynak !== 'mikrofon';
-      kaydetBtn.textContent = kayit ? O.kaydiBitir : O.kaydet;
-      if (!kayit) kayitYazi.textContent = kaynaklar.mikrofon ? O.kayitHazir.replace('{s}', (kaynaklar.mikrofon.length / fs).toFixed(1).replace('.', ',')) : (kayitYazi.dataset.hata || O.kayitYok);
-      mikNot.textContent = O.mikrofonNot;
       var sl = secenekler(), i = Math.min(secim[durum], sl.length - 1);
       kaydir.max = String(sl.length - 1); kaydir.value = String(i);
       olcek.replaceChildren();
@@ -305,7 +294,6 @@
       if (durum === 'ki') ikiliTus(ekTus, [{ id: 'gurultu', ad: O.tasiyiciGurultu }, { id: 'ton', ad: O.tasiyiciTon }], ton ? 'ton' : 'gurultu', function (id) { ton = id === 'ton'; degisti(); });
       calN.textContent = calanTur === 'normal' ? '■ ' + O.durdur : '▶ ' + O.calNormal;
       calB.textContent = calanTur === 'benzetim' ? '■ ' + O.durdur : '▶ ' + O.calBenzetim;
-      var yok = kaynak === 'mikrofon' && !kaynaklar.mikrofon; calN.disabled = calB.disabled = yok || !!kayit;
       etN.textContent = O.spektroNormal; etB.textContent = O.spektroBenzetim + ': ' + O[AD_ALAN[durum]];
       spNot.textContent = O.spektroAciklama;
       kBaslik.textContent = m.baslik; kAciklama.textContent = m.aciklama; kDuyB.textContent = O.neDuyarsin; kDuy.textContent = m.duyulan;
@@ -326,8 +314,8 @@
       ctx = new AC(); fs = ctx.sampleRate; return ctx;
     }
     function kaynakSes() {
-      if (kaynak === 'melodi') { if (!kaynaklar.melodi) kaynaklar.melodi = melodi(fs); return kaynaklar.melodi; }
-      return kaynaklar.mikrofon;
+      if (!kaynaklar.melodi) kaynaklar.melodi = melodi(fs);
+      return kaynaklar.melodi;
     }
     function islenmis() {
       var k = anahtar(); if (!onbellek[k]) onbellek[k] = isle(kaynakSes(), fs, durum, { i: secim[durum], cihaz: cihaz, ton: ton });
@@ -356,40 +344,6 @@
       }, 30);
     }
 
-    /* ---- mikrofon: ScriptProcessor ile ham örnekler (yalnızca bellekte) ---- */
-    function kayitBasla() {
-      sesDur();
-      if (!baglam() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { kayitYazi.dataset.hata = O.mikrofonYok; yaz(); return; }
-      if (ctx.state === 'suspended') ctx.resume();
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (akis) {
-        var src = ctx.createMediaStreamSource(akis), sp = ctx.createScriptProcessor(4096, 1, 1), parcalar = [], toplam = 0, bas = Date.now();
-        sp.onaudioprocess = function (e) {
-          if (!kayit) return;
-          var c = new Float32Array(e.inputBuffer.getChannelData(0)); parcalar.push(c); toplam += c.length;
-          var sn = toplam / fs; kayitYazi.textContent = O.kaydediliyor.replace('{s}', Math.min(MAKS_KAYIT, Math.ceil(sn)));
-          if (sn >= MAKS_KAYIT) kayitBitir();
-        };
-        src.connect(sp); sp.connect(ctx.destination);
-        kayit = { akis: akis, src: src, sp: sp, parcalar: parcalar, toplam: function () { return toplam; }, bas: bas };
-        delete kayitYazi.dataset.hata; kayitYazi.textContent = O.kaydediliyor.replace('{s}', 0); yaz();
-      }).catch(function () { kayitYazi.dataset.hata = O.mikrofonYok; yaz(); });
-    }
-    function kayitBitir() {
-      var k = kayit; if (!k) return; kayit = null;
-      try { k.sp.disconnect(); k.src.disconnect(); } catch (e) { /* zaten ayrıldı */ }
-      k.akis.getTracks().forEach(function (t) { t.stop(); });   // mikrofon hemen kapanır
-      var n = k.toplam(), x = new Float32Array(n), o = 0; k.parcalar.forEach(function (c) { x.set(c, o); o += c.length; });
-      // baştaki ve sondaki sessizliği kırp
-      var es = 0; for (var i = 0; i < n; i++) es = Math.max(es, Math.abs(x[i]));
-      var sinir = es * 0.05, a = 0, b = n - 1; while (a < n && Math.abs(x[a]) < sinir) a++; while (b > a && Math.abs(x[b]) < sinir) b--;
-      a = Math.max(0, a - Math.round(0.1 * fs)); b = Math.min(n, b + Math.round(0.2 * fs));
-      var y = x.subarray(a, b);
-      if (y.length < fs * 0.3 || rms(y) < 0.002) { kaynaklar.mikrofon = null; kayitYazi.dataset.hata = O.sesAlinamadi; }
-      else { kaynaklar.mikrofon = rmsEsitle(new Float32Array(y), 0.08); delete kayitYazi.dataset.hata; }
-      Object.keys(onbellek).forEach(function (key) { if (key.indexOf('mikrofon|') === 0) delete onbellek[key]; });
-      yaz(); spektroCiz();
-    }
-
     /* ---- spektrogram çizimi (renkler CSS değişkenlerinden) ---- */
     var olcu = document.createElement('canvas').getContext('2d');
     function rgb(css) { olcu.fillStyle = '#000'; olcu.fillStyle = css || '#000'; var s = olcu.fillStyle, m;
@@ -405,7 +359,7 @@
       cvN.setAttribute('aria-label', O.spektroNormal); cvB.setAttribute('aria-label', O.spektroBenzetim);
       if (!x) return;
       var sut = Math.min(400, cvN.width), kN = kaynak + '|normal|' + sut;
-      if (!spOnbellek[kN] || kaynak === 'mikrofon') spOnbellek[kN] = spektrogram(x, fs, sut, 8000);
+      if (!spOnbellek[kN]) spOnbellek[kN] = spektrogram(x, fs, sut, 8000);
       var sN = spOnbellek[kN], tepe = -Infinity; for (var i = 0; i < sN.db.length; i++) if (sN.db[i] > tepe) tepe = sN.db[i];
       boya(cvN, sN, tepe);
       // Benzetim spektrogramı yalnızca işlenmiş ses hazırsa (hesap ağır; çalınca hazırlanır)
@@ -427,7 +381,7 @@
     var bosta = null;
     function onHesap() {
       if (bosta) clearTimeout(bosta);
-      bosta = setTimeout(function () { if (kap.offsetParent === null || kayit || !baglam()) return; var x = kaynakSes(); if (!x) return; islenmis(); spektroCiz(); }, 250);
+      bosta = setTimeout(function () { if (kap.offsetParent === null || !baglam()) return; var x = kaynakSes(); if (!x) return; islenmis(); spektroCiz(); }, 250);
     }
     var eskiDegisti = degisti; degisti = function () { eskiDegisti(); onHesap(); };
     window.addEventListener('resize', function () { if (kap.offsetParent !== null) spektroCiz(); });
@@ -436,8 +390,7 @@
     return {
       goster: function () { renk = null; yaz(); spektroCiz(); onHesap(); },
       durdur: function () {
-        sesDur(); if (kayit) kayitBitir();
-        kaynaklar.mikrofon = null; Object.keys(onbellek).forEach(function (key) { if (key.indexOf('mikrofon|') === 0) delete onbellek[key]; });   // kayıt sayfadan çıkınca silinir
+        sesDur();
         if (calanTur === null) yaz();
       },
       yenile: function () { renk = null; yaz(); spektroCiz(); }

@@ -43,7 +43,7 @@ Lisans gereği OpenEar atfı sayfanın altında kalmalı.
 - Pichora-Fuller M. K., Schneider B. A., MacDonald E., Pass H. E., Brown S. (2007). Temporal jitter disrupts speech intelligibility: A simulation of auditory aging. Hear Res 223(1–2):114–121. doi:10.1016/j.heares.2006.10.009 (1,2 kHz altında titreşim; tam metin okunamadı, sayısal titreşim değerleri buradan alınmadı.)
 - Otitis media with effusion in children: Cross-frequency correlation in pure tone audiometry. PLoS ONE 2019 (PMC6705822): 500–2000 Hz ortalaması 18–35 dB HL, yaklaşık düz.
 - Greenwood (1990): kanal sınırları (yukarıda).
-- Konuşma kaydı yok: açık lisanslı Türkçe kayıt bulunamadı; Common Voice platform koşulları yeniden yayımlamayı kısıtlıyor (2026-11-27 incelendi). Ses: kodla üretilen özgün melodi ya da kullanıcının mikrofonu (yalnızca bellekte).
+- Konuşma kaydı yok: açık lisanslı Türkçe kayıt bulunamadı; Common Voice platform koşulları yeniden yayımlamayı kısıtlıyor (2026-11-27 incelendi). Ses: yalnızca kodla üretilen özgün melodi (mikrofon kaydı 2026-12-01 kaldırıldı).
 
 ### Yaklaşık olanlar (duyum)
 - Düzey ölçeği: giriş sesinin RMS'i 65 dB kabul edilir; UCL 100 dB; dB HL ile bant düzeyi doğrudan karşılaştırılır (şematik).
