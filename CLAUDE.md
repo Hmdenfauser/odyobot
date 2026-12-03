@@ -31,7 +31,7 @@ OdyoBOT, odyoloji öğrencileri ve klinisyenler için bir başvuru uygulaması. 
 **Tema / görünüm (açık/koyu):** Ayarlar'da üç düğme (Otomatik / Açık / Koyu); önceki ana sayfadaki döngülü simge düğmesi ve "Görünüm: …" yazısı kaldırıldı (2026-11-15). Otomatik cihazın moduna uyar. Seçim yalnızca o cihazda saklanır (`gorunum.js`, `odybot:gorunum`).
 
 ### Tamamlanan: PWA'ya taşıma (2026-11-06)
-Uygulama **https://hmdenfauser.github.io/odyobot/** adresinde yayında. Proje sahibi telefonda şunları denedi ve hepsi çalıştı: giriş, ilan ekleme ve başka cihazda görme, ana ekrana ekleme, uçak modunda açılma.
+Uygulama **https://odyobot.com** adresinde yayında (2026-12-03'ten beri; önce `hmdenfauser.github.io/odyobot/` idi, GitHub eskisini yeniye yönlendirir). Proje sahibi telefonda şunları denedi ve hepsi çalıştı: giriş, ilan ekleme ve başka cihazda görme, ana ekrana ekleme, uçak modunda açılma.
 
 ### Tamamlanan: Cihazlar bölümü ve logo (2026-11-09)
 - Ham görseller `ham-gorseller/` klasöründe (git dışında, `.gitignore`). Küçültülmüş kopyalar `images/devices/` altında (800 px, JPEG).
@@ -51,7 +51,11 @@ Uygulama **https://hmdenfauser.github.io/odyobot/** adresinde yayında. Proje sa
 - Alt çubuk sırası: Ana sayfa, Görsel depo, OdyoBOT, Vakalarım, Notlar.
 - Odyogram çıktısı (`cikti.js`), Vakalarım → OdyoBOT gönderme, düğmeli sohbet (`odybot.js`). sw v12. Ayrıntı: `PROGRESS.md`.
 
-### KALDIĞIMIZ YER (2026-12-02, son durum) — oturum başında bunu özetle
+### KALDIĞIMIZ YER (2026-12-03, son durum) — oturum başında bunu özetle
+**Alan adı odyobot.com (2026-12-03, sw v53):** proje sahibi Cloudflare'den aldı (otomatik yenileme KAPALI, bitişe yakın elle yenileyecek). Cloudflare DNS: @ için GitHub Pages A (185.199.108–111.153) + AAAA (2606:50c0:8000–8003::153), `www` CNAME `hmdenfauser.github.io`; hepsi **DNS only (gri bulut)**, turuncuya çevrilmez. Depo kökünde `CNAME` dosyası (`odyobot.com`), silinmez. Firebase Authorized domains'e odyobot.com + www eklendi; vaka yedeği alındı. https çalışıyor (doğrulandı). Yayın yolu değişmedi (`git push`).
+**Oturum başında hatırlat:** (1) Telefonda: eski ana ekran simgesini sil, https://odyobot.com'u ana ekrana ekle, Vakalarım yedeğini geri yükle, yönetici ve Google girişini dene. (2) GitHub → Settings → Pages: Enforce HTTPS işaretli mi. (3) İsteğe bağlı: GitHub hesabında alan adı doğrulama (TXT kaydı, alan adı ele geçirilmesine karşı). (4) Manifest `theme_color` hâlâ eski #0B6E78 (logo mavisine çevrilebilir). (5) Aşağıdaki v52 maddeleri hâlâ geçerli.
+
+### KALDIĞIMIZ YER (2026-12-02)
 **Durum:** Yayında **sw v52** (2026-12-01; dal `yonetim-paneli` birleşti, yedek etiketi `yedek-yayin-v51`). Proje sahibi yeni `firestore.rules` dosyasını Firebase konsoluna yapıştırdı (2026-12-01). Kontrol: Yönetim panelinde sarı "Güvenlik kuralları güncel değil" uyarısı çıkmamalı.
 **v52 içeriği: Yönetim paneli + topluluk moderasyonu + meslek/alan rozetleri** (dal `yonetim-paneli` birleşti ve silindi; yalnızca main var):
 - **Sorun (proje sahibi):** yönetici girince her yazının altına "Düzenle" çubuğu ve sayfa altlarına "… yazıları (yönetici)" kutuları ekleniyor, sayfa kayıyordu (552 düzenlenebilir yazı).
