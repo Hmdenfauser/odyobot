@@ -20,6 +20,7 @@ var ASSETS = [
   './akis.js',
   './sozluk-veri.js',
   './sozluk.js', './uye.js', './moderasyon.js', './forum.js', './zil.js', './yonetim.js', './yasal.js',
+  './xox.js',
   './odyo-hesap.js',
   './vaka-testler.js', './vakalarim.js',
   './cikti.js',

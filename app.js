@@ -1233,10 +1233,10 @@
   /* ---------- tabs ---------- */
   // 'uc-boyut' = 3D sayfası; adresi #3d. Alt çubukta sekmesi yok, o sırada Ana sayfa seçili görünür.
   // Alt sayfalar (2026-11-17): 'duyurular' (tam liste), 'not-sayfa' (#not/<anahtar>). Alt çubukta sekmeleri yok; bağlı oldukları sekme seçili görünür.
-  var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar', 'yonetim'];
+  var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar', 'yonetim', 'xox'];
   // 4. adım (2026-11-21): Görsel depo, Ders notları ve Terimler sözlüğü alt çubukta Kütüphane'nin altında
   // 2026-12-03: 3D modeller ve Ses laboratuvarı ana sayfadan Kütüphane'ye taşındı.
-  var UST_SEKME = { 'uc-boyut': 'kutuphane', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'kutuphane', sozluk: 'kutuphane', manevralar: 'kutuphane', yonetim: 'anasayfa' };
+  var UST_SEKME = { 'uc-boyut': 'kutuphane', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'kutuphane', sozluk: 'kutuphane', manevralar: 'kutuphane', yonetim: 'anasayfa', xox: 'anasayfa' };
   var UC_ESKI = ['uc-boyut', '3d-model', 'gorsel3d', 'depo/3d', 'model'];   // olası eski/başka adresler -> #3d/periferik (eskiden #3d doğrudan kulak modeliydi)
   var oncekiHash = '', ucGeldigi = null, ucListedenGeldi = false, slGeldigi = null, slSecimdenGeldi = false, ilkRota = true, gorunen = 'anasayfa';
   function adresDegistir(yeni) { try { history.replaceState(null, '', yeni); } catch (e) {} }
@@ -1336,10 +1336,11 @@
   }
   // İşlev olarak: route() sayfa açılırken bu satırlardan önce çalışır.
   function IKON(ad) { return ad === 'not' ? ['M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2V4z', 'M6 18a2 2 0 0 1 2-2h10', 'M10 8h5'] : ['M4 4v16h16', 'M8 9l4 5 3-3 4 5']; }
-  function devamKart(href, ikon, ust, ad, alt) {
+  function devamKart(href, ikon, ust, ad, alt) {   // 2026-12-03: solda simge kutusu, sağda ok
     return h('a', { 'class': 'devam-kart', href: href }, [
-      svgIkon(ikon, 'devam-ik'),
-      h('span', { 'class': 'devam-yazi' }, [h('span', { 'class': 'devam-ust', text: ust }), h('span', { 'class': 'devam-ad', text: ad }), alt ? h('span', { 'class': 'devam-alt', text: alt }) : null])
+      h('span', { 'class': 'devam-ik-kutu' }, [svgIkon(ikon, 'devam-ik')]),
+      h('span', { 'class': 'devam-yazi' }, [h('span', { 'class': 'devam-ust', text: ust }), h('span', { 'class': 'devam-ad', text: ad }), alt ? h('span', { 'class': 'devam-alt', text: alt }) : null]),
+      svgIkon(['M9 5l7 7-7 7'], 'devam-ok')
     ]);
   }
   function anaCiz() {
@@ -1376,9 +1377,9 @@
     $('gt-en').textContent = t.en || '';
     $('gt-kis').textContent = t.kisaltma || ''; $('gt-kis').hidden = !t.kisaltma;
     $('gt-aciklama').textContent = t.aciklama || t.tr;
-    $('gt-kart').setAttribute('aria-pressed', gtCevrik ? 'true' : 'false');
-    $('gt-kart').classList.toggle('cevrik', gtCevrik);
-    $('gt-kart').setAttribute('aria-label', gtCevrik ? (t.tr + ': ' + (t.aciklama || '')) : (t.tr + (t.en ? ', ' + t.en : '') + '. ' + gtYazi('gt-m-ipucu')));
+    $('gt-aciklama').hidden = !gtCevrik;
+    $('gt-kart').setAttribute('aria-expanded', gtCevrik ? 'true' : 'false');
+    $('gt-ac-yazi').textContent = gtYazi(gtCevrik ? 'gt-m-gizle' : 'gt-m-ipucu');
     var c = null; try { c = JSON.parse(localStorage.getItem('odybot:gtCevap') || 'null'); } catch (e) {}
     var cevaplandi = c && c.gun === gun && c.id === t.id;
     $('gt-dugmeler').hidden = !!cevaplandi;
@@ -1477,6 +1478,7 @@
     l.push({ tur: AM('araTurBolum'), ad: $('seslab').querySelector('h2').textContent, metin: 'animasyon kulak zarı kemikçik koklea yürüyen dalga frekans', git: '#seslab' });
     if (SL && SL.dagilma) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-dagilma-ad').textContent, metin: SL.dagilma.duvar.baslik + ' ' + SL.dagilma.bas.baslik + ' dalga boyu kırınım saçılma gölge duvar engel shadow ' + SL.dagilma.duvar.aciklama, git: '#seslab/dagilma' });
     if (SL && SL.duyum) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-duyum-ad').textContent, metin: 'hasta nasıl duyar benzetim simülasyon ' + ['om', 'ic', 'ki', 'an'].map(function (k) { return SL.duyum[k].baslik; }).join(' ') + ' vokoder kanal ses', git: '#seslab/duyum' });
+    l.push({ tur: AM('araTurBolum'), ad: $('xox').querySelector('h2').textContent, metin: 'oyun mola tic tac toe xox', git: '#xox' });
     l.push({ tur: AM('araTurBolum'), ad: $('sozluk').querySelector('h2').textContent, metin: 'terim sözlük anlam türkçe kart', git: '#sozluk' });
     // Sözlük terimleri (sozluk.js; internetsizken son indirilenler)
     if (window.Sozluk) window.Sozluk.terimler().forEach(function (x) { l.push({ tur: AM('araTurTerim'), ad: x.tr + (x.en ? ' (' + x.en + ')' : ''), metin: x.kisaltma + ' ' + x.aciklama, git: '#sozluk/terim/' + encodeURIComponent(x.id) }); });

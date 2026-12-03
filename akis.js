@@ -335,10 +335,10 @@
       : d.tur === 'ilan' ? [d.kurum, d.tarih ? M('sonBasvuru') + ': ' + tarihYaz(d.tarih) : ''].filter(Boolean).join(' · ')
       : kacOnce(d.olusturma);
     var yeni = SON_ZIYARET && d.olusturma > SON_ZIYARET;
+    kutu.appendChild(h('span', { 'class': 'dk-cipler' }, [h('span', { 'class': 'tur-etiket tur-' + d.tur, text: M(TUR_METIN[d.tur]) }), yeni ? h('span', { 'class': 'yeni-rozet', text: M('yeni') }) : null]));
     var a = h('a', { 'class': 'dk', href: '#duyuru/' + d.id }, [
       kutu,
       h('span', { 'class': 'dk-yazi' }, [
-        h('span', { 'class': 'ds-ust' }, [h('span', { 'class': 'tur-etiket tur-' + d.tur, text: M(TUR_METIN[d.tur]) }), yeni ? h('span', { 'class': 'yeni-rozet', text: M('yeni') }) : null]),
         h('span', { 'class': 'dk-baslik', text: baslik }),
         alt ? h('span', d.tur === 'haber' ? { 'class': 'dk-alt', text: alt, 'data-zaman': String(d.olusturma) } : { 'class': 'dk-alt', text: alt }) : null
       ])

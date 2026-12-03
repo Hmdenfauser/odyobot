@@ -41,25 +41,34 @@
   <!-- ANA SAYFA -->
   <section id="anasayfa" data-tab>
     <div class="stack ana-stack">
-      <!-- 1. Üst satır: küçük logo, karşılama ve tarih; sağda Ayarlar (herkese açık: tema, dil, yönetici girişi) -->
-      <div class="ana-ust">
-        <img class="ana-logo" src="icons/odyobot-logo-seffaf.png" width="44" height="44" alt="">
-        <div class="ana-ust-yazi">
+      <!-- 1. Üst bölge (2026-12-03 yeniden tasarım): temanın renginde şerit; logo + ad, zil, Ayarlar; tarih ve selam; arama şeridin altına taşar -->
+      <header class="ana-hero">
+        <div class="ana-ust">
+          <span class="ana-marka"><img class="ana-logo" src="icons/odyobot-logo-seffaf.png" width="40" height="40" alt=""><span data-k="ana.marka" data-etiket="Ana sayfa: üstteki uygulama adı">OdyoBOT</span></span>
+          <!-- Uygulama içi bildirim (zil.js): yeni duyurular ve forumda gönderine gelen cevaplar -->
+          <button class="iconbtn zil" type="button" id="zil" aria-label="Bildirimler" aria-haspopup="true" aria-expanded="false" aria-controls="zil-panel">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+            <span class="zil-sayi" id="zil-sayi" hidden>0</span>
+          </button>
+          <div class="zil-panel" id="zil-panel" role="region" aria-label="Bildirimler" hidden></div>
+          <a class="iconbtn" id="gear" href="#ayarlar" aria-label="Ayarlar">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M18.89 9.91L21.28 9.960L21.28 14.040L18.89 14.090L18.35 15.39L20 17.12L17.12 20L15.39 18.35L14.090 18.89L14.040 21.28L9.960 21.28L9.91 18.89L8.61 18.35L6.88 20L4 17.12L5.65 15.39L5.11 14.090L2.72 14.040L2.72 9.960L5.11 9.91L5.65 8.61L4 6.88L6.88 4L8.61 5.65L9.91 5.11L9.960 2.72L14.040 2.72L14.090 5.11L15.39 5.65L17.12 4L20 6.88L18.35 8.61Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </a>
+        </div>
+        <div class="ana-karsila">
+          <span class="ana-tarih" id="date">—</span>
           <!-- Selam (uye.js): giriş yapan üyenin görünen adı, yoksa "odyolog". Yazı kalıpları #uye-metinler (selamUye, selamMisafir). -->
           <h1 id="ana-selam">Merhaba, odyolog</h1>
-          <span class="ana-tarih" id="date">—</span>
+          <p class="ana-alt-baslik" data-k="ana.altBaslik" data-etiket="Ana sayfa: selamın altındaki kısa yazı">Bugün neye bakmak istersin?</p>
           <a class="ana-giris" href="#giris" id="ana-giris" hidden>Giriş yap / Kaydol</a>
         </div>
-        <!-- Uygulama içi bildirim (zil.js): yeni duyurular ve forumda gönderine gelen cevaplar -->
-        <button class="iconbtn zil" type="button" id="zil" aria-label="Bildirimler" aria-haspopup="true" aria-expanded="false" aria-controls="zil-panel">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
-          <span class="zil-sayi" id="zil-sayi" hidden>0</span>
-        </button>
-        <div class="zil-panel" id="zil-panel" role="region" aria-label="Bildirimler" hidden></div>
-        <a class="iconbtn" id="gear" href="#ayarlar" aria-label="Ayarlar">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M18.89 9.91L21.28 9.960L21.28 14.040L18.89 14.090L18.35 15.39L20 17.12L17.12 20L15.39 18.35L14.090 18.89L14.040 21.28L9.960 21.28L9.91 18.89L8.61 18.35L6.88 20L4 17.12L5.65 15.39L5.11 14.090L2.72 14.040L2.72 9.960L5.11 9.91L5.65 8.61L4 6.88L6.88 4L8.61 5.65L9.91 5.11L9.960 2.72L14.040 2.72L14.090 5.11L15.39 5.65L17.12 4L20 6.88L18.35 8.61Z"/><circle cx="12" cy="12" r="3"/></svg>
-        </a>
-      </div>
+        <!-- 2. Arama: ders notları, cihazlar, şemalar ve sözlük (app.js, internetsiz) -->
+        <div class="ara-kutu" role="search">
+          <svg class="ara-simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/></svg>
+          <input id="ana-ara" type="search" autocomplete="off" aria-label="Not, cihaz, şema veya terim ara" placeholder="Not, cihaz, şema veya terim ara" aria-controls="ana-ara-sonuc">
+        </div>
+      </header>
+      <div class="ara-sonuc" id="ana-ara-sonuc" aria-live="polite" hidden></div>
 
       <details class="compose b-metinler" id="zil-metinler">
         <summary>Bildirim yazıları (yönetici)</summary>
@@ -73,56 +82,62 @@
         </div>
       </details>
 
-      <!-- 2. Arama: ders notları, cihazlar ve şemalar (app.js, internetsiz; veriler kodda ve önbellekte) -->
-      <div class="ara-kutu" role="search">
-        <svg class="ara-simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/></svg>
-        <input id="ana-ara" type="search" autocomplete="off" aria-label="Not, cihaz veya şema ara" placeholder="Not, cihaz veya şema ara" aria-controls="ana-ara-sonuc">
-      </div>
-      <div class="ara-sonuc" id="ana-ara-sonuc" aria-live="polite" hidden></div>
-
-      <!-- 3. Günün terimi (2026-12-03, ana sayfa yenilemesi; app.js → gununTerimiCiz). Sözlükten her gün bir terim; herkese aynı gün aynı terim.
-           Dokununca kart döner (açıklama); "Biliyorum / Tekrar et" sözlükteki öğrenme durumuna işlenir (yalnızca bu cihazda). -->
-      <section class="gt" id="ana-gt" aria-labelledby="gt-etiket" hidden>
-        <div class="gt-ust">
-          <span class="gt-etiket" id="gt-etiket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg><span data-k="ana.gt.etiket">Günün terimi</span></span>
-          <a class="gt-git" href="#sozluk" data-k="ana.gt.sozluk" data-etiket="Günün terimi: sözlük bağlantısı">Sözlük</a>
-        </div>
-        <button type="button" class="gt-kart" id="gt-kart" aria-pressed="false">
-          <span class="gt-on">
-            <span class="gt-tr" id="gt-tr"></span>
-            <span class="gt-en" id="gt-en"></span>
-            <span class="gt-kis" id="gt-kis" hidden></span>
-            <span class="gt-ipucu" id="gt-m-ipucu" data-k="ana.gt.ipucu">Anlamı için dokun</span>
-          </span>
-          <span class="gt-arka" id="gt-aciklama"></span>
-        </button>
-        <div class="gt-dugmeler" id="gt-dugmeler">
-          <button type="button" class="gt-d gt-bil" id="gt-bil"><span class="gt-x" aria-hidden="true"></span><span data-k="ana.gt.biliyorum">Biliyorum</span></button>
-          <button type="button" class="gt-d gt-tek" id="gt-tek"><span class="gt-o" aria-hidden="true"></span><span data-k="ana.gt.tekrar">Tekrar et</span></button>
-        </div>
-        <p class="gt-sonuc" id="gt-sonuc" role="status" hidden></p>
-        <span hidden id="gt-m-bildin" data-k="ana.gt.bildin">Güzel! Yarın yeni bir terim seni bekliyor.</span>
-        <span hidden id="gt-m-tekrar" data-k="ana.gt.tekrarda">Tekrar listene eklendi. Sözlükte yeniden çalışabilirsin.</span>
-      </section>
-
-      <!-- 5. Kaldığın yerden: son açılan ders notu ve son vaka (yalnızca bu cihazda; kayıt yoksa gizli) -->
+      <!-- Kaldığın yerden: son açılan ders notu ve son vaka (yalnızca bu cihazda; kayıt yoksa gizli) -->
       <div class="stack ana-bolum" id="ana-devam" hidden>
         <h2 data-k="ana.devam.baslik">Kaldığın yerden</h2>
         <div class="devam-izgara" id="ana-devam-kartlar"></div>
       </div>
 
-      <!-- 6. Favori notlar (yıldızlar yalnızca bu cihazda; yoksa gizli) -->
+      <!-- Favori notlar (yıldızlar yalnızca bu cihazda; yoksa gizli) -->
       <div class="stack ana-bolum" id="ana-favori" hidden>
         <div class="row bolum-bas"><h2 data-k="ana.favori.baslik">Favori notlar</h2><a class="linkbtn bolum-link" href="#notlar" data-k="ana.favori.tumu" data-etiket=""Tüm notlar" bağlantısını düzenle">Tüm notlar</a></div>
         <div class="favori-cipler" id="ana-favori-cipler"></div>
       </div>
 
-      <!-- 7. Duyurular: etkinlik, iş ilanı ve haber tek listede (akis.js). "Tümünü gör" süzgeçli tam listeyi açar (#duyurular). -->
+      <!-- Duyurular: etkinlik, iş ilanı ve haber tek listede (akis.js). "Tümünü gör" süzgeçli tam listeyi açar (#duyurular). -->
       <div class="stack ana-bolum" id="ana-duyuru">
         <div class="row bolum-bas"><h2 data-k="ana.duyuru.baslik">Duyurular</h2><a class="linkbtn bolum-link" href="#duyurular" data-k="ana.duyuru.tumu" data-etiket=""Tümünü gör" bağlantısını düzenle">Tümünü gör</a></div>
         <div id="ana-duyuru-liste" aria-live="polite"><div class="empty">Yükleniyor…</div></div>
         <a class="btn yonetici-yalniz" href="#duyurular/yeni" data-k="ana.duyuru.yeni" data-etiket=""Yeni paylaşım ekle" yazısını düzenle">Yeni paylaşım ekle</a>
       </div>
+
+      <!-- Günün terimi (app.js → gununTerimiCiz): sözlükten her gün bir terim (herkese aynı); "Anlamını göster" açıklamayı açar;
+           "Biliyorum / Tekrar et" sözlükteki öğrenme durumuna işlenir (yalnızca bu cihazda). -->
+      <section class="gt" id="ana-gt" aria-labelledby="gt-etiket" hidden>
+        <div class="gt-ust">
+          <span class="gt-rozet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 7v12.5"/></svg></span>
+          <span class="gt-etiket" id="gt-etiket" data-k="ana.gt.etiket">Günün terimi</span>
+          <a class="gt-git" href="#sozluk" data-k="ana.gt.sozluk" data-etiket="Günün terimi: sözlük bağlantısı">Sözlük</a>
+        </div>
+        <div class="gt-govde">
+          <span class="gt-tr" id="gt-tr"></span>
+          <span class="gt-alt"><span class="gt-en" id="gt-en"></span><span class="gt-kis" id="gt-kis" hidden></span></span>
+        </div>
+        <button type="button" class="gt-ac" id="gt-kart" aria-expanded="false" aria-controls="gt-aciklama"><span id="gt-ac-yazi"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <p class="gt-aciklama" id="gt-aciklama" hidden></p>
+        <div class="gt-dugmeler" id="gt-dugmeler">
+          <button type="button" class="gt-d" id="gt-bil"><span class="gt-x" aria-hidden="true"></span><span data-k="ana.gt.biliyorum">Biliyorum</span></button>
+          <button type="button" class="gt-d" id="gt-tek"><span class="gt-o" aria-hidden="true"></span><span data-k="ana.gt.tekrar">Tekrar et</span></button>
+        </div>
+        <p class="gt-sonuc" id="gt-sonuc" role="status" hidden></p>
+        <span hidden id="gt-m-ipucu" data-k="ana.gt.ipucu">Anlamını göster</span>
+        <span hidden id="gt-m-gizle" data-k="ana.gt.gizle">Anlamını gizle</span>
+        <span hidden id="gt-m-bildin" data-k="ana.gt.bildin">Güzel! Yarın yeni bir terim seni bekliyor.</span>
+        <span hidden id="gt-m-tekrar" data-k="ana.gt.tekrarda">Tekrar listene eklendi. Sözlükte yeniden çalışabilirsin.</span>
+      </section>
+
+      <!-- Mola: XOX (2026-12-03, xox.js, #xox). X mavi (sol kulak), O kırmızı (sağ kulak): odyogram sembolleri. -->
+      <a class="mola" href="#xox">
+        <span class="mola-tahta" aria-hidden="true">
+          <i class="mx"></i><i></i><i class="mo"></i><i></i><i class="mx"></i><i class="mo"></i><i class="mo"></i><i></i><i class="mx"></i>
+        </span>
+        <span class="mola-yazi">
+          <span class="mola-ust" data-k="ana.mola.ust">Mola</span>
+          <b data-k="ana.mola.baslik">XOX oyna</b>
+          <small data-k="ana.mola.alt">OdyoBOT'a karşı ya da bir arkadaşınla, bir el kafa dağıt</small>
+        </span>
+        <svg class="mola-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
 
       <!-- Ana sayfa kartlarının ve aramanın yazıları: yalnızca yöneticiye görünür, buradan düzenlenir. -->
       <details class="compose b-metinler" id="ana-metinler">
@@ -141,6 +156,53 @@
           <p data-k="ana.y.araYok" data-m="araYok">Sonuç bulunamadı. Başka bir kelime dene.</p>
         </div>
       </details>
+    </div>
+  </section>
+
+  <!-- Mola: XOX (#xox, 2026-12-03, xox.js). OdyoBOT'a karşı (Kolay/Orta/Zor) ya da iki kişi. X = sol kulak (mavi), O = sağ kulak (kırmızı).
+       Skor yalnızca bu cihazda (localStorage 'odybot:xox'); kişisel veri yok. -->
+  <section id="xox" data-tab hidden>
+    <div class="stack xox">
+      <div class="alt-bas">
+        <button type="button" class="geri-ok" id="xox-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ana sayfa</span></button>
+        <h2 data-k="xox.baslik" data-etiket="XOX: sayfa başlığı">XOX</h2>
+      </div>
+      <div class="seg xox-mod" role="group" aria-label="Oyun türü">
+        <button type="button" id="xox-mod-bot" aria-pressed="true" data-k="xox.modBot">OdyoBOT'a karşı</button>
+        <button type="button" id="xox-mod-iki" aria-pressed="false" data-k="xox.modIki">İki kişi</button>
+      </div>
+      <div class="seg xox-zor" id="xox-zorluk" role="group" aria-label="Zorluk">
+        <button type="button" data-zor="kolay" aria-pressed="false" data-k="xox.kolay">Kolay</button>
+        <button type="button" data-zor="orta" aria-pressed="true" data-k="xox.orta">Orta</button>
+        <button type="button" data-zor="zor" aria-pressed="false" data-k="xox.zor">Zor</button>
+      </div>
+      <div class="xox-skor" aria-live="polite">
+        <div class="xox-oyuncu" id="xox-o1"><span class="xox-sem xox-sem-x" aria-hidden="true"></span><span class="xox-ad" id="xox-ad1"></span><b id="xox-s1">0</b></div>
+        <div class="xox-oyuncu xox-ber"><span class="xox-ad" data-k="xox.berabere">Berabere</span><b id="xox-s0">0</b></div>
+        <div class="xox-oyuncu" id="xox-o2"><span class="xox-sem xox-sem-o" aria-hidden="true"></span><span class="xox-ad" id="xox-ad2"></span><b id="xox-s2">0</b></div>
+      </div>
+      <p class="xox-durum" id="xox-durum" role="status"></p>
+      <div class="xox-tahta" id="xox-tahta" role="grid" aria-label="Oyun tahtası"></div>
+      <div class="row xox-alt">
+        <button type="button" class="btn primary" id="xox-yeni" data-k="xox.yeniEl">Yeni el</button>
+        <button type="button" class="btn" id="xox-sifirla" data-k="xox.sifirla">Skoru sıfırla</button>
+      </div>
+      <p class="note" data-k="xox.not" data-etiket="XOX: alttaki not">X sol kulak (mavi), O sağ kulak (kırmızı): odyogramdaki gibi. Her elde başlayan değişir.</p>
+      <div hidden id="xox-metinler">
+        <span data-m="sen" data-k="xox.m.sen">Sen</span>
+        <span data-m="bot" data-k="xox.m.bot">OdyoBOT</span>
+        <span data-m="oyuncuX" data-k="xox.m.oyuncuX">Oyuncu X</span>
+        <span data-m="oyuncuO" data-k="xox.m.oyuncuO">Oyuncu O</span>
+        <span data-m="siraSende" data-k="xox.m.siraSende">Sıra sende</span>
+        <span data-m="botDusunuyor" data-k="xox.m.botDusunuyor">OdyoBOT düşünüyor…</span>
+        <span data-m="sira" data-k="xox.m.sira">Sıra: {ad}</span>
+        <span data-m="kazandin" data-k="xox.m.kazandin">Kazandın! Tebrikler.</span>
+        <span data-m="botKazandi" data-k="xox.m.botKazandi">OdyoBOT kazandı. Bir el daha?</span>
+        <span data-m="kazandi" data-k="xox.m.kazandi">{ad} kazandı!</span>
+        <span data-m="berabere" data-k="xox.m.berabere">Berabere. Kimse kazanamadı.</span>
+        <span data-m="hucre" data-k="xox.m.hucre">Satır {s}, sütun {u}</span>
+        <span data-m="bos" data-k="xox.m.bos">boş</span>
+      </div>
     </div>
   </section>
 
@@ -1676,6 +1738,7 @@
 <script src="zil.js"></script>
 <script src="yonetim.js"></script>
 <script src="yasal.js"></script>
+<script src="xox.js"></script>
 <script src="odyo-hesap.js"></script>
 <script src="vaka-testler.js"></script>
 <script src="vakalarim.js"></script>
