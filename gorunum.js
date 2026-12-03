@@ -24,28 +24,42 @@
     }
   }
 
-  /* Arka plan deseni (2026-12-03): yok | dalga | izgara | nokta. Her kullanıcı kendi cihazında seçer
-     (localStorage 'odybot:desen'); <html data-desen="..."> yazar, desenin kendisi styles.css'te (body::before). */
-  var DESEN_ANAHTAR = 'odybot:desen', DESENLER = ['yok', 'dalga', 'izgara', 'nokta'];
-  function desenOku() { try { var d = localStorage.getItem(DESEN_ANAHTAR); return DESENLER.indexOf(d) > 0 ? d : 'yok'; } catch (e) { return 'yok'; } }
-  function desenKaydet(d) { try { if (d === 'yok') localStorage.removeItem(DESEN_ANAHTAR); else localStorage.setItem(DESEN_ANAHTAR, d); } catch (e) { /* yalnızca bu açılışta */ } }
-  function desenUygula(d) {
+  /* Arka plan deseni (2026-12-03): yok | dalga | izgara | nokta.
+     Kişinin seçimi 'odybot:desen' (yalnızca bu cihaz); seçmemişse ("Varsayılan") yöneticinin seçtiği desen (Firestore ayar/desen;
+     app.js okuyup window.OdyoDesen.varsayilanAyarla ile verir, açılışta sıçramasın diye 'odybot:desenVarsayilan'da saklanır).
+     Yönetici de seçmemişse odyogram ızgarası. <html data-desen="..."> yazar, desenin kendisi styles.css'te (body::before). */
+  var DESEN_ANAHTAR = 'odybot:desen', DESEN_VARS = 'odybot:desenVarsayilan', DESENLER = ['yok', 'dalga', 'izgara', 'nokta'], KOD_VARSAYILAN = 'izgara';
+  function gecerli(d) { return DESENLER.indexOf(d) >= 0; }
+  function okuA(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function yazA(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* yalnızca bu açılışta */ } }
+  function kisiDesen() { var d = okuA(DESEN_ANAHTAR); return gecerli(d) ? d : ''; }
+  function varsDesen() { var d = okuA(DESEN_VARS); return gecerli(d) ? d : KOD_VARSAYILAN; }
+  function desenUygula() {
+    var kisi = kisiDesen(), vars = varsDesen(), d = kisi || vars;
     if (d === 'yok') document.documentElement.removeAttribute('data-desen'); else document.documentElement.setAttribute('data-desen', d);
     var dugmeler = document.querySelectorAll('[data-desen-sec]');
-    for (var i = 0; i < dugmeler.length; i++) dugmeler[i].setAttribute('aria-pressed', dugmeler[i].getAttribute('data-desen-sec') === d ? 'true' : 'false');
+    for (var i = 0; i < dugmeler.length; i++) dugmeler[i].setAttribute('aria-pressed', dugmeler[i].getAttribute('data-desen-sec') === (kisi || 'varsayilan') ? 'true' : 'false');
+    var on = document.getElementById('desen-vars-onizleme'); // "Varsayılan" düğmesinde o anki varsayılanın önizlemesi
+    if (on) on.className = 'desen-onizleme d-' + vars;
+    var yon = document.querySelectorAll('[data-desen-yon]'); // yönetim paneli: herkesin varsayılanı
+    for (var j = 0; j < yon.length; j++) yon[j].setAttribute('aria-pressed', yon[j].getAttribute('data-desen-yon') === vars ? 'true' : 'false');
   }
+  window.OdyoDesen = {
+    varsayilanAyarla: function (d) { yazA(DESEN_VARS, gecerli(d) ? d : ''); desenUygula(); },
+    varsayilan: varsDesen
+  };
 
   uygula(oku()); // <head>'de: sayfa çizilmeden önce
-  desenUygula(desenOku());
+  desenUygula();
   document.addEventListener('DOMContentLoaded', function () {
     uygula(oku());
-    desenUygula(desenOku());
+    desenUygula();
     var desenDugmeleri = document.querySelectorAll('[data-desen-sec]');
     for (var k = 0; k < desenDugmeleri.length; k++) {
       desenDugmeleri[k].addEventListener('click', function () {
         var d = this.getAttribute('data-desen-sec');
-        desenKaydet(d);
-        desenUygula(d);
+        yazA(DESEN_ANAHTAR, d === 'varsayilan' ? '' : d);
+        desenUygula();
       });
     }
     var dugmeler = document.querySelectorAll('[data-gorunum]');

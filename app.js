@@ -1432,7 +1432,7 @@
   var palId = VARSAYILAN_TEMA;
   var themeStyle = document.createElement('style');
   document.body.appendChild(themeStyle);
-  function kisiRenk() { try { var v = localStorage.getItem(KISI_RENK); return PALETTES[v] ? v : ''; } catch (e) { return ''; } }
+  function kisiRenk() { try { var v = localStorage.getItem(KISI_RENK); return PALETTES[v] && v !== VARSAYILAN_TEMA ? v : ''; } catch (e) { return ''; } }
   function kisiRenkKaydet(id) { try { if (id) localStorage.setItem(KISI_RENK, id); else localStorage.removeItem(KISI_RENK); } catch (e) { /* yalnızca bu açılışta */ } }
   function temaUygula() { applyPalette(kisiRenk() || yoneticiTema); }
   function applyPalette(id) {
@@ -1472,11 +1472,24 @@
     var vad = ($('renk-varsayilan-ad') && $('renk-varsayilan-ad').textContent.trim()) || 'Varsayılan';
     var dugmeler = [palDugme(PALETTES[yoneticiTema], vad, !secim, function () { kisiRenkKaydet(''); temaUygula(); })];
     Object.keys(PALETTES).forEach(function (id) {
+      if (id === VARSAYILAN_TEMA) return; // Logo = "Varsayılan" ile aynı, kişisel listede ayrıca yok (2026-12-03)
       dugmeler.push(palDugme(PALETTES[id], PALETTES[id].ad, secim === id, function () { kisiRenkKaydet(id); temaUygula(); }));
     });
     kisi.replaceChildren.apply(kisi, dugmeler);
   }
   temaUygula(); // kişisel renk varsa Firebase beklenmeden hemen
+  // Yönetim paneli: herkesin varsayılan arka plan deseni (Firestore ayar/desen; kişinin kendi seçimi gorunum.js'te)
+  var DESEN_BELGESI = 'ayar/desen';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-desen-yon]'), function (b) {
+    b.addEventListener('click', function () {
+      var d = b.getAttribute('data-desen-yon');
+      if (window.OdyoDesen) window.OdyoDesen.varsayilanAyarla(d);
+      $('desen-msg').textContent = ''; $('desen-msg').className = 'msg';
+      if (dbRef) dbRef.doc(DESEN_BELGESI).set({ id: d, guncelleme: Date.now() }).catch(function () {
+        $('desen-msg').textContent = 'Desen kaydedilemedi; yalnızca bu ekranda değişti.'; $('desen-msg').className = 'msg err';
+      });
+    });
+  });
   window.addEventListener('odyo:metinler', renderPalettes); // "Varsayılan" yazısı yöneticiyle değişebilir
   var editingNote = null, noteDocs = [];
   function resetNoteForm() {
@@ -1545,6 +1558,10 @@
       if (!editingNote) grupSecenekleri($('an-grup'), $('an-grup').value || (gruplar()[0] ? gruplar()[0].id : ''));
     }, function () {});
     renderPalettes(); renderNoteAdmin();
+    db.doc(DESEN_BELGESI).onSnapshot(function (s) {
+      var d = s.exists ? s.data() : null;
+      if (window.OdyoDesen) window.OdyoDesen.varsayilanAyarla(d && d.id ? String(d.id) : '');
+    }, function () {});
     db.doc(TEMA_BELGESI).onSnapshot(function (s) {
       var d = s.exists ? s.data() : null;
       yoneticiTema = d && PALETTES[d.id] ? d.id : VARSAYILAN_TEMA;
