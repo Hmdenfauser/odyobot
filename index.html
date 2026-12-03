@@ -794,6 +794,22 @@
         <p class="note" data-k="ayar.tema.not">Otomatik, telefonunun açık/koyu ayarına uyar. Seçim yalnızca bu cihazda saklanır.</p>
       </div>
       <div class="stack ayar-grup">
+        <h3 data-k="ayar.renk.baslik">Renk</h3>
+        <div class="palgrid" id="palettes-kisi" role="group" aria-label="Renk teması"></div>
+        <span hidden id="renk-varsayilan-ad" data-k="ayar.renk.varsayilan">Varsayılan</span>
+        <p class="note" data-k="ayar.renk.not">"Varsayılan" uygulamanın genel rengini kullanır. Seçim yalnızca bu cihazda saklanır.</p>
+      </div>
+      <div class="stack ayar-grup">
+        <h3 data-k="ayar.desen.baslik">Arka plan deseni</h3>
+        <div class="desen-grid" role="group" aria-label="Arka plan deseni">
+          <button type="button" class="desen-sec" data-desen-sec="yok" aria-pressed="true"><span class="desen-onizleme d-yok" aria-hidden="true"></span><span data-k="ayar.desen.yok">Desensiz</span></button>
+          <button type="button" class="desen-sec" data-desen-sec="dalga" aria-pressed="false"><span class="desen-onizleme d-dalga" aria-hidden="true"></span><span data-k="ayar.desen.dalga">Ses dalgası</span></button>
+          <button type="button" class="desen-sec" data-desen-sec="izgara" aria-pressed="false"><span class="desen-onizleme d-izgara" aria-hidden="true"></span><span data-k="ayar.desen.izgara">Odyogram</span></button>
+          <button type="button" class="desen-sec" data-desen-sec="nokta" aria-pressed="false"><span class="desen-onizleme d-nokta" aria-hidden="true"></span><span data-k="ayar.desen.nokta">Nokta</span></button>
+        </div>
+        <p class="note" data-k="ayar.desen.not">Desen yalnızca sayfanın zemininde görünür, kartların içine girmez. Seçim yalnızca bu cihazda saklanır.</p>
+      </div>
+      <div class="stack ayar-grup">
         <h3 data-k="ayar.dil.baslik">Dil</h3>
         <div class="seg seg1" role="group" aria-label="Dil">
           <button type="button" aria-pressed="true" lang="tr">Türkçe</button>
@@ -875,7 +891,7 @@
           </div>
           <div class="yp-kart stack">
             <h3>Renk teması</h3>
-            <p class="note">Seçtiğin tema uygulamayı açan herkeste değişir.</p>
+            <p class="note">Seçtiğin tema, Ayarlar'dan kendi rengini seçmemiş herkeste görünür (varsayılan renk). Kendi rengini seçen kişiler kendi seçimini görür; sen de kendi cihazında başka bir renk seçtiysen bu değişikliği kendi ekranında görmezsin.</p>
             <div class="palgrid" id="palettes"></div>
             <div class="msg" id="pal-msg" role="status"></div>
           </div>

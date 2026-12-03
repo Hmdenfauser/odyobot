@@ -1425,9 +1425,16 @@
   // Yöneticinin seçtiği tema Firestore'da. 2026-11-17'de 'ayar/tema' yerine 'ayar/renk' kullanılmaya başlandı:
   // eski belgede 'petrol' kayıtlıydı ve yeni varsayılan (logo) görünmüyordu. Eski belge yalnızca eski sürüm içindir.
   var TEMA_BELGESI = 'ayar/renk';
+  /* 2026-12-03: renk artık her kullanıcının kendi seçimi (yalnızca bu cihazda, localStorage 'odybot:renk').
+     Seçmeyen herkes yöneticinin seçtiği varsayılanı (ayar/renk) görür. */
+  var KISI_RENK = 'odybot:renk';
+  var yoneticiTema = VARSAYILAN_TEMA;
   var palId = VARSAYILAN_TEMA;
   var themeStyle = document.createElement('style');
   document.body.appendChild(themeStyle);
+  function kisiRenk() { try { var v = localStorage.getItem(KISI_RENK); return PALETTES[v] ? v : ''; } catch (e) { return ''; } }
+  function kisiRenkKaydet(id) { try { if (id) localStorage.setItem(KISI_RENK, id); else localStorage.removeItem(KISI_RENK); } catch (e) { /* yalnızca bu açılışta */ } }
+  function temaUygula() { applyPalette(kisiRenk() || yoneticiTema); }
   function applyPalette(id) {
     var p = PALETTES[id] || PALETTES[VARSAYILAN_TEMA];
     palId = PALETTES[id] ? id : VARSAYILAN_TEMA;
@@ -1439,24 +1446,38 @@
     themeStyle.textContent = ':root{' + vars(0) + '}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){' + dark + '}}:root[data-theme="dark"]{' + dark + '}';
     renderPalettes();
   }
+  function palDugme(p, ad, secili, tikla) {
+    var b = h('button', { 'class': 'pal', type: 'button', 'aria-pressed': secili ? 'true' : 'false' }, [
+      h('span', { 'class': 'sw', style: 'background:' + p.a[0] }),
+      h('span', { 'class': 'sw', style: 'background:' + p.b[0] }),
+      h('span', { text: ad })
+    ]);
+    b.addEventListener('click', tikla);
+    return b;
+  }
   function renderPalettes() {
+    // Yönetim paneli: herkesin varsayılanı (Firestore ayar/renk)
     var box = $('palettes');
     box.replaceChildren.apply(box, Object.keys(PALETTES).map(function (id) {
-      var p = PALETTES[id];
-      var b = h('button', { 'class': 'pal', type: 'button', 'aria-pressed': id === palId ? 'true' : 'false' }, [
-        h('span', { 'class': 'sw', style: 'background:' + p.a[0] }),
-        h('span', { 'class': 'sw', style: 'background:' + p.b[0] }),
-        h('span', { text: p.ad })
-      ]);
-      b.addEventListener('click', function () {
-        applyPalette(id);
+      return palDugme(PALETTES[id], PALETTES[id].ad, id === yoneticiTema, function () {
+        yoneticiTema = id; temaUygula();
         if (dbRef) dbRef.doc(TEMA_BELGESI).set({ id: id, guncelleme: Date.now() }).catch(function () {
           $('pal-msg').textContent = 'Tema kaydedilemedi; yalnızca bu ekranda değişti.'; $('pal-msg').className = 'msg err';
         });
       });
-      return b;
     }));
+    // Ayarlar sayfası: kişinin kendi seçimi (yalnızca bu cihaz)
+    var kisi = $('palettes-kisi'); if (!kisi) return;
+    var secim = kisiRenk();
+    var vad = ($('renk-varsayilan-ad') && $('renk-varsayilan-ad').textContent.trim()) || 'Varsayılan';
+    var dugmeler = [palDugme(PALETTES[yoneticiTema], vad, !secim, function () { kisiRenkKaydet(''); temaUygula(); })];
+    Object.keys(PALETTES).forEach(function (id) {
+      dugmeler.push(palDugme(PALETTES[id], PALETTES[id].ad, secim === id, function () { kisiRenkKaydet(id); temaUygula(); }));
+    });
+    kisi.replaceChildren.apply(kisi, dugmeler);
   }
+  temaUygula(); // kişisel renk varsa Firebase beklenmeden hemen
+  window.addEventListener('odyo:metinler', renderPalettes); // "Varsayılan" yazısı yöneticiyle değişebilir
   var editingNote = null, noteDocs = [];
   function resetNoteForm() {
     editingNote = null; $('an-form').reset();
@@ -1526,7 +1547,8 @@
     renderPalettes(); renderNoteAdmin();
     db.doc(TEMA_BELGESI).onSnapshot(function (s) {
       var d = s.exists ? s.data() : null;
-      applyPalette(d && PALETTES[d.id] ? d.id : VARSAYILAN_TEMA);
+      yoneticiTema = d && PALETTES[d.id] ? d.id : VARSAYILAN_TEMA;
+      temaUygula();
     }, function () {});
     db.collection('notlar').orderBy('olusturma', 'asc').limit(200).onSnapshot(function (snap) {
       noteDocs = snap.docs.map(function (d) { var o = d.data() || {}; o.id = d.id; return o; });
