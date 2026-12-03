@@ -1235,7 +1235,8 @@
   // Alt sayfalar (2026-11-17): 'duyurular' (tam liste), 'not-sayfa' (#not/<anahtar>). Alt çubukta sekmeleri yok; bağlı oldukları sekme seçili görünür.
   var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar', 'yonetim'];
   // 4. adım (2026-11-21): Görsel depo, Ders notları ve Terimler sözlüğü alt çubukta Kütüphane'nin altında
-  var UST_SEKME = { 'uc-boyut': 'anasayfa', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'anasayfa', sozluk: 'kutuphane', manevralar: 'kutuphane', yonetim: 'anasayfa' };
+  // 2026-12-03: 3D modeller ve Ses laboratuvarı ana sayfadan Kütüphane'ye taşındı.
+  var UST_SEKME = { 'uc-boyut': 'kutuphane', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'kutuphane', sozluk: 'kutuphane', manevralar: 'kutuphane', yonetim: 'anasayfa' };
   var UC_ESKI = ['uc-boyut', '3d-model', 'gorsel3d', 'depo/3d', 'model'];   // olası eski/başka adresler -> #3d/periferik (eskiden #3d doğrudan kulak modeliydi)
   var oncekiHash = '', ucGeldigi = null, ucListedenGeldi = false, slGeldigi = null, slSecimdenGeldi = false, ilkRota = true, gorunen = 'anasayfa';
   function adresDegistir(yeni) { try { history.replaceState(null, '', yeni); } catch (e) {} }
@@ -1307,16 +1308,17 @@
       if (slSecimdenGeldi && history.length > 1) history.back(); else location.hash = '#seslab';
       return;
     }
-    if ((slGeldigi === 'anasayfa' || slGeldigi === '') && history.length > 1) history.back();
-    else location.hash = '#anasayfa';
+    if ((slGeldigi === 'kutuphane' || slGeldigi === 'anasayfa' || slGeldigi === '') && history.length > 1) history.back();
+    else location.hash = '#kutuphane';
   });
-  // 3D sayfasındaki "← Ana sayfa": ana sayfadan gelindiyse tarayıcı geçmişinde bir adım geri (telefonun geri tuşuyla aynı).
-  $('sz-geri').addEventListener('click', function () { if (history.length > 1) history.back(); else location.hash = '#anasayfa'; });
+  // Sözlük geri oku: geldiği yere döner; geçmiş yoksa Kütüphane.
+  $('sz-geri').addEventListener('click', function () { if (history.length > 1) history.back(); else location.hash = '#kutuphane'; });
+  // 3D sayfasının geri oku (2026-12-03'ten beri 3D, Kütüphane'nin altında): Kütüphane'den gelindiyse tarayıcı geçmişinde bir adım geri.
   $('uc-geri').addEventListener('click', function () {
     // Bir modeldeyken: listeye döner (listeden gelindiyse tarayıcı geçmişinde bir adım geri). Listedeyken: geldiği yere.
     if (oncekiHash !== '3d') { if (ucListedenGeldi && history.length > 1) history.back(); else location.hash = '#3d'; return; }
-    if ((ucGeldigi === 'anasayfa' || ucGeldigi === '') && history.length > 1) history.back();
-    else location.hash = '#anasayfa';
+    if ((ucGeldigi === 'kutuphane' || ucGeldigi === 'anasayfa' || ucGeldigi === '') && history.length > 1) history.back();
+    else location.hash = '#kutuphane';
   });
 
   /* ---------- ana sayfa: kaldığın yerden, favori notlar, arama (2026-11-17) ----------
@@ -1353,7 +1355,112 @@
     fill($('ana-favori-cipler'), fav.map(function (x) {
       return h('a', { 'class': 'favori-cip', href: '#not/' + encodeURIComponent(x.key) }, [h('span', { 'aria-hidden': 'true', text: '★ ' }), h('span', { text: x.t })]);
     }));
+    gununTerimiCiz();
   }
+
+  /* ---------- Günün terimi (2026-12-03) ----------
+     Sözlükteki terimlerden her gün bir tanesi: kimliğe göre sıralı listede (gün × 37) mod n. Herkese aynı gün aynı terim
+     (terim eklenip silinirse sıra kayabilir). Cevap yalnızca bu cihazda: 'odybot:gtCevap' = { gun, id, c: 'bil' | 'tek' }.
+     İşaretleme sözlüğün kendi kuralıyla (window.Sozluk.isaretle). */
+  var gtCevrik = false, gtId = null;
+  function gunNo() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+  function gtYazi(id) { var el = $(id); return el ? el.textContent.trim() : ''; }
+  function gununTerimiCiz() {
+    var S = window.Sozluk, kutu = $('ana-gt');
+    var l = S ? S.terimler().filter(function (t) { return t && t.id && t.tr; }).sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }) : [];
+    if (!l.length) { kutu.hidden = true; return; }
+    var gun = gunNo(), t = l[(gun * 37) % l.length];
+    if (gtId !== t.id) { gtId = t.id; gtCevrik = false; }
+    kutu.hidden = false;
+    $('gt-tr').textContent = t.tr;
+    $('gt-en').textContent = t.en || '';
+    $('gt-kis').textContent = t.kisaltma || ''; $('gt-kis').hidden = !t.kisaltma;
+    $('gt-aciklama').textContent = t.aciklama || t.tr;
+    $('gt-kart').setAttribute('aria-pressed', gtCevrik ? 'true' : 'false');
+    $('gt-kart').classList.toggle('cevrik', gtCevrik);
+    $('gt-kart').setAttribute('aria-label', gtCevrik ? (t.tr + ': ' + (t.aciklama || '')) : (t.tr + (t.en ? ', ' + t.en : '') + '. ' + gtYazi('gt-m-ipucu')));
+    var c = null; try { c = JSON.parse(localStorage.getItem('odybot:gtCevap') || 'null'); } catch (e) {}
+    var cevaplandi = c && c.gun === gun && c.id === t.id;
+    $('gt-dugmeler').hidden = !!cevaplandi;
+    $('gt-sonuc').hidden = !cevaplandi;
+    if (cevaplandi) $('gt-sonuc').textContent = gtYazi(c.c === 'bil' ? 'gt-m-bildin' : 'gt-m-tekrar');
+  }
+  $('gt-kart').addEventListener('click', function () { gtCevrik = !gtCevrik; gununTerimiCiz(); });
+  function gtCevap(biliyor) {
+    if (!gtId || !window.Sozluk || !window.Sozluk.isaretle) return;
+    window.Sozluk.isaretle(gtId, biliyor);
+    try { localStorage.setItem('odybot:gtCevap', JSON.stringify({ gun: gunNo(), id: gtId, c: biliyor ? 'bil' : 'tek' })); } catch (e) {}
+    gtCevrik = true; gununTerimiCiz();
+  }
+  $('gt-bil').addEventListener('click', function () { gtCevap(true); });
+  $('gt-tek').addEventListener('click', function () { gtCevap(false); });
+  window.addEventListener('odyo:sozluk', function () { if (gorunen === 'anasayfa') gununTerimiCiz(); });
+
+  /* ---------- Hızlı işlemler: alt çubuktaki OdyoBOT logosuna uzun basma (2026-12-03) ----------
+     Kısa dokunuş eskisi gibi OdyoBOT'u açar. ≈0,45 sn basılı tutunca (ya da sağ tık / bağlam menüsü tuşu) alttan panel açılır:
+     Yeni vaka, Son vakaya dön, Son vakayı OdyoBOT'a gönder. Fark edilsin diye panel hiç açılmadıysa ilk 3 açılışta logo
+     "nefes alır" ve üstünde ipucu çıkar (hareket azaltma açıksa yalnızca ipucu). */
+  var hpBot = document.querySelector('nav.tabs a.bot'), hpAcik = false, hpZaman = null, hpUzun = false, hpX = 0, hpY = 0, hpOnceki = null;
+  function hpSonVaka() {
+    var V = window.OdyoVakalar, sv = yerelOku('odybot:sonVaka'), o = V && sv ? V.ozet(sv) : null;
+    return o ? { id: sv, ad: o.kimlik || AM('kimliksiz'), tarih: o.tarih ? fmtDate(o.tarih) : '' } : null;
+  }
+  function hpAc() {
+    if (hpAcik) return;
+    hpAcik = true; hpOnceki = document.activeElement;
+    var son = hpSonVaka();
+    $('hp-son').hidden = !son; $('hp-gonder').hidden = !son;
+    if (son) { $('hp-son').href = '#vakalarim/v/' + encodeURIComponent(son.id); $('hp-son-ad').textContent = son.ad + (son.tarih ? ' · ' + son.tarih : ''); }
+    $('hp-perde').hidden = false; $('hp').hidden = false;
+    document.documentElement.classList.add('kilit');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $('hp').classList.add('acik'); $('hp-perde').classList.add('acik'); }); });
+    try { localStorage.setItem('odybot:hpKullandi', '1'); } catch (e) {}
+    hpIpucuKapat();
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    setTimeout(function () { try { $('hp-yeni').focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function hpKapat(odakGeri) {
+    if (!hpAcik) return;
+    hpAcik = false;
+    $('hp').classList.remove('acik'); $('hp-perde').classList.remove('acik');
+    document.documentElement.classList.remove('kilit');
+    setTimeout(function () { if (!hpAcik) { $('hp').hidden = true; $('hp-perde').hidden = true; } }, 220);
+    if (odakGeri && hpOnceki && hpOnceki.focus) try { hpOnceki.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function hpIptal() { clearTimeout(hpZaman); hpZaman = null; }
+  hpBot.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    hpUzun = false; hpX = e.clientX; hpY = e.clientY; hpIptal();
+    hpZaman = setTimeout(function () { hpZaman = null; hpUzun = true; hpAc(); }, 450);
+  });
+  hpBot.addEventListener('pointermove', function (e) { if (hpZaman && (Math.abs(e.clientX - hpX) > 10 || Math.abs(e.clientY - hpY) > 10)) hpIptal(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ad) { hpBot.addEventListener(ad, hpIptal); });
+  hpBot.addEventListener('click', function (e) { if (hpUzun) { e.preventDefault(); hpUzun = false; } });
+  hpBot.addEventListener('contextmenu', function (e) { e.preventDefault(); hpIptal(); hpUzun = true; hpAc(); });
+  $('hp-perde').addEventListener('click', function () { hpKapat(true); });
+  $('hp-kapat').addEventListener('click', function () { hpKapat(true); });
+  document.addEventListener('keydown', function (e) { if (hpAcik && e.key === 'Escape') hpKapat(true); });
+  window.addEventListener('hashchange', function () { hpKapat(false); });
+  $('hp-gonder').addEventListener('click', function () {
+    var son = hpSonVaka(); if (!son) return;
+    try { sessionStorage.setItem('odybot:gonderilen', JSON.stringify([son.id])); } catch (e) {}
+    bildir('odyobot:vakalar', [son.id]);
+    location.hash = '#odybot';
+  });
+  // Fark ettirme: panel hiç açılmadıysa ilk 3 açılışta
+  function hpIpucuKapat() { $('hp-ipucu').classList.remove('acik'); hpBot.classList.remove('nefes'); setTimeout(function () { $('hp-ipucu').hidden = true; }, 250); }
+  (function () {
+    var kullandi = yerelOku('odybot:hpKullandi'), n = +(yerelOku('odybot:hpIpucu') || 0);
+    if (kullandi || n >= 3) return;
+    try { localStorage.setItem('odybot:hpIpucu', String(n + 1)); } catch (e) {}
+    setTimeout(function () {
+      if (hpAcik) return;
+      hpBot.classList.add('nefes');
+      $('hp-ipucu').hidden = false;
+      requestAnimationFrame(function () { $('hp-ipucu').classList.add('acik'); });
+      setTimeout(hpIpucuKapat, 6000);
+    }, 1500);
+  })();
   window.addEventListener('odyo:vakalar', function () { if (gorunen === 'anasayfa') anaCiz(); });
 
   function araListe() {

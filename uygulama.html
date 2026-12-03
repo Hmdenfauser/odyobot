@@ -80,24 +80,30 @@
       </div>
       <div class="ara-sonuc" id="ana-ara-sonuc" aria-live="polite" hidden></div>
 
-      <!-- 3. Hızlı erişim -->
-      <nav class="hizli" aria-label="Hızlı erişim">
-        <a href="#vakalarim/yeni"><span class="hizli-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.500"/><path d="M12 8.500v7M8.500 12h7"/></svg></span><span data-k="ana.hizli.vaka" data-etiket="Hızlı erişim: Yeni vaka yazısını düzenle">Yeni vaka</span></a>
-        <a href="#seslab"><span class="hizli-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- ABR dalga formu (şematik): I ve III küçük, IV omuz, V en yüksek tepe (üstünde "V"), ardından derin negatif çukur --><path transform="translate(0 3.4)" d="M1.5 14C2.8 14 3.1 10.5 4 10.5S5.3 14 6.3 14C7.6 14 8 10 9 10S10.3 13.6 11.3 13.6C12.3 13.6 12.4 8.2 13.2 8.2C13.7 8.2 13.9 9 14.2 8.7C14.6 8.3 14.7 3.5 15.3 3.5C16.1 3.5 16.6 19.5 17.9 19.5C19.3 19.5 20 14 22.5 14"/><text x="15.3" y="5.4" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-weight="700" font-size="7" fill="currentColor" stroke="none">V</text></svg></span><span data-k="ana.hizli.seslab" data-etiket="Hızlı erişim: Ses laboratuvarı yazısını düzenle">Ses laboratuvarı</span></a>
-        <a href="#sozluk"><span class="hizli-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- bilgi kartı: arkada ikinci kart, öndekinde soru işareti --><path d="M8 6V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2"/><rect x="4" y="6" width="12" height="15" rx="2"/><path d="M8.300 11.200a1.800 1.800 0 1 1 2.400 1.700c-.500.200-.700.600-.700 1.100"/><path d="M10 17h.01"/></svg></span><span data-k="ana.hizli.sozluk" data-etiket="Hızlı erişim: Terimler sözlüğü yazısını düzenle">Terimler sözlüğü</span></a>
-        <a href="#depo/isitme"><span class="hizli-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- kulak arkası işitme cihazı: gövde, kanca/hortum, dom, düğme --><path d="M12.500 5C12.500 3.300 13.900 2 15.700 2 18.700 2 20.500 5 20.500 9v6.500c0 2.500-1.400 4.300-3.400 4.300s-3-1.500-3-3.300V9.200c0-2-1.600-2.600-1.600-4.200z"/><path d="M12.700 4C8.500 3 5 5 5 9.300c0 2.700 1.400 4.300 1.400 7.200"/><path d="M3.700 17.300h5.400a2.700 2.700 0 0 1-5.400 0z"/><path d="M17.700 6.800v2.600"/></svg></span><span data-k="ana.hizli.cihaz" data-etiket="Hızlı erişim: Cihazlar yazısını düzenle">Cihazlar</span></a>
-      </nav>
-
-      <!-- 4. 3D kartı (parıltı ve ışıma halkası: hareket azaltma kapalıysa) -->
-      <a class="kart3d" href="#3d" id="kart3d">
-        <span class="kart3d-sol">
-          <span class="kart3d-etiket" data-k="ana.3d.etiket" data-etiket="3D kartı: etiketi düzenle">Yeni</span>
-          <span class="kart3d-baslik" data-k="ana.3d.kartBaslik" data-etiket="3D kartı: başlığı düzenle">3D modeller</span>
-          <span class="kart3d-alt" data-k="ana.3d.kartAlt" data-etiket="3D kartı: açıklamayı düzenle">Kulak modeli, denge sistemi ve iç kulak yapıları</span>
-          <span class="kart3d-dugme"><span data-k="ana.3d.incele" data-etiket="3D kartı: düğme yazısını düzenle">İncele</span> <span aria-hidden="true">→</span></span>
-        </span>
-        <span class="kart3d-resim"><img src="images/3d-onizleme.jpg" width="330" height="365" alt=""></span>
-      </a>
+      <!-- 3. Günün terimi (2026-12-03, ana sayfa yenilemesi; app.js → gununTerimiCiz). Sözlükten her gün bir terim; herkese aynı gün aynı terim.
+           Dokununca kart döner (açıklama); "Biliyorum / Tekrar et" sözlükteki öğrenme durumuna işlenir (yalnızca bu cihazda). -->
+      <section class="gt" id="ana-gt" aria-labelledby="gt-etiket" hidden>
+        <div class="gt-ust">
+          <span class="gt-etiket" id="gt-etiket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/></svg><span data-k="ana.gt.etiket">Günün terimi</span></span>
+          <a class="gt-git" href="#sozluk" data-k="ana.gt.sozluk" data-etiket="Günün terimi: sözlük bağlantısı">Sözlük</a>
+        </div>
+        <button type="button" class="gt-kart" id="gt-kart" aria-pressed="false">
+          <span class="gt-on">
+            <span class="gt-tr" id="gt-tr"></span>
+            <span class="gt-en" id="gt-en"></span>
+            <span class="gt-kis" id="gt-kis" hidden></span>
+            <span class="gt-ipucu" id="gt-m-ipucu" data-k="ana.gt.ipucu">Anlamı için dokun</span>
+          </span>
+          <span class="gt-arka" id="gt-aciklama"></span>
+        </button>
+        <div class="gt-dugmeler" id="gt-dugmeler">
+          <button type="button" class="gt-d gt-bil" id="gt-bil"><span class="gt-x" aria-hidden="true"></span><span data-k="ana.gt.biliyorum">Biliyorum</span></button>
+          <button type="button" class="gt-d gt-tek" id="gt-tek"><span class="gt-o" aria-hidden="true"></span><span data-k="ana.gt.tekrar">Tekrar et</span></button>
+        </div>
+        <p class="gt-sonuc" id="gt-sonuc" role="status" hidden></p>
+        <span hidden id="gt-m-bildin" data-k="ana.gt.bildin">Güzel! Yarın yeni bir terim seni bekliyor.</span>
+        <span hidden id="gt-m-tekrar" data-k="ana.gt.tekrarda">Tekrar listene eklendi. Sözlükte yeniden çalışabilirsin.</span>
+      </section>
 
       <!-- 5. Kaldığın yerden: son açılan ders notu ve son vaka (yalnızca bu cihazda; kayıt yoksa gizli) -->
       <div class="stack ana-bolum" id="ana-devam" hidden>
@@ -349,7 +355,7 @@
   <section id="seslab" data-tab hidden>
     <div class="stack">
       <div class="alt-bas">
-        <button type="button" class="geri-ok" id="sl-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: <span data-k="sl.sayfa.geri" data-etiket="Ses laboratuvarı: geri okunun ekran okuyucu yazısını düzenle">Ana sayfa</span></span></button>
+        <button type="button" class="geri-ok" id="sl-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: <span data-k="sl.sayfa.geri" data-etiket="Ses laboratuvarı: geri okunun ekran okuyucu yazısını düzenle">Kütüphane</span></span></button>
         <h2 data-k="sl.sayfa.baslik" data-etiket="Ses laboratuvarı: sayfa başlığını düzenle">Ses laboratuvarı</h2>
         <span class="sl-kip-ad" id="sl-kip-ad" hidden></span>
       </div>
@@ -378,7 +384,7 @@
   <section id="uc-boyut" data-tab hidden>
     <div class="stack">
       <div class="alt-bas">
-        <button type="button" class="geri-ok" id="uc-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: <span data-k="g3d.sayfa.geri" data-etiket="3D sayfası: geri okunun ekran okuyucu yazısını düzenle">Ana sayfa</span></span></button>
+        <button type="button" class="geri-ok" id="uc-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: <span data-k="g3d.sayfa.geri" data-etiket="3D sayfası: geri okunun ekran okuyucu yazısını düzenle">Kütüphane</span></span></button>
         <h2 id="uc-baslik">3D modeller</h2>
       </div>
       <!-- 3D modeller listesi (#3d, 2026-11-21). Yalnızca hareketsiz modeller: #3d/periferik (gorsel3d/), #3d/denge (korti/denge3d.js), #3d/korti (korti/), #3d/ampulla (korti/ampulla3d.js). Animasyonlar Ses laboratuvarında. -->
@@ -421,6 +427,14 @@
         <a class="kp-kart" href="#depo/sema">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>
           <span class="kp-yazi"><b data-k="kutuphane.sema.ad">Şemalar</b><small data-k="kutuphane.sema.alt">İşitme yolağı, refleks arkı, yenidoğan taraması, işitsel hafıza</small></span>
+        </a>
+        <a class="kp-kart" href="#3d">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+          <span class="kp-yazi"><b data-k="kutuphane.uc.ad">3D modeller</b><small data-k="kutuphane.uc.alt">Kulak modeli, denge sistemi, iç kulak ve ampulla</small></span>
+        </a>
+        <a class="kp-kart" href="#seslab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><!-- ABR dalga formu (eski ana sayfa kısayoluyla aynı) --><path transform="translate(0 3.4)" d="M1.5 14C2.8 14 3.1 10.5 4 10.5S5.3 14 6.3 14C7.6 14 8 10 9 10S10.3 13.6 11.3 13.6C12.3 13.6 12.4 8.2 13.2 8.2C13.7 8.2 13.9 9 14.2 8.7C14.6 8.3 14.7 3.5 15.3 3.5C16.1 3.5 16.6 19.5 17.9 19.5C19.3 19.5 20 14 22.5 14"/></svg>
+          <span class="kp-yazi"><b data-k="kutuphane.seslab.ad">Ses laboratuvarı</b><small data-k="kutuphane.seslab.alt">İşitme, denge, kırınım, Corti, ampulla ve "Hasta nasıl duyar?"</small></span>
         </a>
         <a class="kp-kart" href="#depo/isitme">
           <svg viewBox="0 0 24 24" aria-hidden="true"><!-- ana sayfadaki Cihazlar kısayoluyla aynı: kulak arkası işitme cihazı --><path d="M12.500 5C12.500 3.300 13.900 2 15.700 2 18.700 2 20.500 5 20.500 9v6.500c0 2.500-1.400 4.300-3.400 4.300s-3-1.500-3-3.300V9.200c0-2-1.600-2.600-1.600-4.200z"/><path d="M12.700 4C8.500 3 5 5 5 9.300c0 2.700 1.400 4.300 1.400 7.200"/><path d="M3.700 17.300h5.400a2.700 2.700 0 0 1-5.400 0z"/><path d="M17.700 6.800v2.600"/></svg>
@@ -1586,6 +1600,27 @@
 </div>
 
 
+<!-- Hızlı işlemler (2026-12-03, app.js → hpAc): OdyoBOT logosuna uzun basınca alttan açılır. -->
+<div class="hp-perde" id="hp-perde" hidden></div>
+<div class="hp" id="hp" role="dialog" aria-modal="true" aria-labelledby="hp-baslik" hidden>
+  <div class="hp-bas">
+    <h2 id="hp-baslik" data-k="hp.baslik">Hızlı işlemler</h2>
+    <button type="button" class="hp-kapat" id="hp-kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <a class="hp-is hp-ana" id="hp-yeni" href="#vakalarim/yeni">
+    <span class="hp-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span class="hp-yazi"><b data-k="hp.yeni">Yeni vaka</b><small data-k="hp.yeniAlt">Eşikleri gir, odyogram hazır</small></span>
+  </a>
+  <a class="hp-is" id="hp-son" href="#vakalarim">
+    <span class="hp-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 9l4 5 3-3 4 5"/></svg></span>
+    <span class="hp-yazi"><b data-k="hp.son">Son vakaya dön</b><small id="hp-son-ad"></small></span>
+  </a>
+  <button type="button" class="hp-is" id="hp-gonder">
+    <span class="hp-ik"><img src="icons/odyobot-logo-seffaf.png" width="30" height="30" alt=""></span>
+    <span class="hp-yazi"><b data-k="hp.gonder">Son vakayı OdyoBOT'a gönder</b><small data-k="hp.gonderAlt">Maskeleme kararları ve akustik refleks yorumu</small></span>
+  </button>
+</div>
+<div class="hp-ipucu" id="hp-ipucu" role="status" hidden><span data-k="hp.ipucu">Yeni vaka için basılı tut</span></div>
 <nav class="tabs" aria-label="Bölümler">
   <a href="#anasayfa" data-go="anasayfa">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>
@@ -1596,7 +1631,7 @@
     Topluluk
   </a>
   <a href="#odybot" data-go="odybot" class="bot" aria-label="OdyoBOT">
-    <span class="bot-logo"><img src="icons/odyobot-logo-seffaf.png" width="56" height="56" alt=""></span>
+    <span class="bot-logo"><img src="icons/odyobot-logo-seffaf.png" width="56" height="56" alt="" draggable="false"></span>
     <span class="bot-ad">OdyoBOT</span>
   </a>
   <a href="#vakalarim" data-go="vakalarim">

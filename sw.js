@@ -64,7 +64,6 @@ var ASSETS = [
   './icons/icon-maskable-512.png',
   './icons/logo.png',
   './icons/odyobot-logo-seffaf.png',
-  './images/3d-onizleme.jpg',
   './images/devices/kulak-ici-karsilastirma.jpg',
   './images/devices/bte-2.jpg',
   './images/devices/ric.jpg',

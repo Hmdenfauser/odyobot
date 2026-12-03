@@ -386,5 +386,13 @@
     });
     if (degisti) { durumYaz(); try { ciz(); } catch (e) {} }
   }
-  window.Sozluk = { terimler: function () { return terimler.slice(); }, durum: function () { return JSON.parse(JSON.stringify(DURUM)); }, durumBirlestir: durumBirlestir };
+  // Ana sayfadaki "Günün terimi" (2026-12-03): kartlardaki "Biliyorum / Tekrar et" ile aynı kural, kuyruğa dokunmadan.
+  function isaretle(id, biliyor) {
+    if (!terim(id)) return;
+    var d = durum(id); d.g = (d.g || 0) + 1;
+    if (biliyor) { d.k = Math.min(5, (d.k || 0) + 1); d.s = Date.now() + ARALIK_GUN[d.k] * GUN; var i = kuyruk.indexOf(id); if (i > 0) kuyruk.splice(i, 1); }
+    else { d.k = 0; d.s = Date.now(); }
+    DURUM[id] = d; durumYaz(); ciz();
+  }
+  window.Sozluk = { terimler: function () { return terimler.slice(); }, durum: function () { return JSON.parse(JSON.stringify(DURUM)); }, durumBirlestir: durumBirlestir, isaretle: isaretle };
 })();

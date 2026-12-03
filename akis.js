@@ -325,13 +325,34 @@
     karta(a, d.id);
     return a;
   }
+  // 2026-12-03: ana sayfada duyurular yana kaydırılan kartlar (görsel üstte; görsel yoksa türün renkli zemini ve simgesi,
+  // etkinlikte büyük gün/ay). Tam liste (#duyurular) eski satır görünümüyle kalır.
+  function anaKart(d) {
+    var yer = d.tur === 'etkinlik' && d.baslangic ? afisYerTutucu(d) : h('span', { 'class': 'ds-yer' }, [turIkon(d.tur)]);
+    var kutu = gorselKutu(d.gorselId, 'dk-gorsel dk-' + d.tur, '', yer);
+    var baslik = d.tur === 'haber' ? d.metin.replace(/\s+/g, ' ').slice(0, 110) + (d.metin.length > 110 ? '…' : '') : d.baslik;
+    var alt = d.tur === 'etkinlik' ? [d.baslangic ? tarihAraligi(d.baslangic, d.bitis) : '', d.yer].filter(Boolean).join(' · ')
+      : d.tur === 'ilan' ? [d.kurum, d.tarih ? M('sonBasvuru') + ': ' + tarihYaz(d.tarih) : ''].filter(Boolean).join(' · ')
+      : kacOnce(d.olusturma);
+    var yeni = SON_ZIYARET && d.olusturma > SON_ZIYARET;
+    var a = h('a', { 'class': 'dk', href: '#duyuru/' + d.id }, [
+      kutu,
+      h('span', { 'class': 'dk-yazi' }, [
+        h('span', { 'class': 'ds-ust' }, [h('span', { 'class': 'tur-etiket tur-' + d.tur, text: M(TUR_METIN[d.tur]) }), yeni ? h('span', { 'class': 'yeni-rozet', text: M('yeni') }) : null]),
+        h('span', { 'class': 'dk-baslik', text: baslik }),
+        alt ? h('span', d.tur === 'haber' ? { 'class': 'dk-alt', text: alt, 'data-zaman': String(d.olusturma) } : { 'class': 'dk-alt', text: alt }) : null
+      ])
+    ]);
+    karta(a, d.id);
+    return a;
+  }
   function anaListeCiz() {
     var kok = $('ana-duyuru-liste');
     if (!kok) return;
     if (!yuklendi) { kok.replaceChildren(bosKutu(ulasilamadi ? M('ulasilamiyor') : M('yukleniyor'))); return; }
     var l = kayitlar.filter(function (d) { return !gecti(d); }).sort(function (a, b) { return b.olusturma - a.olusturma; }).slice(0, ANA_SAYI);
     if (!l.length) { kok.replaceChildren(h('p', { 'class': 'meta ds-bos', text: M('bosDuyuru') })); return; }
-    kok.replaceChildren(h('div', { 'class': 'ds-liste' }, l.map(anaSatir)));
+    kok.replaceChildren(h('div', { 'class': 'dk-serit' + (l.length === 1 ? ' tek' : '') }, l.map(anaKart)));
   }
 
   function filtreSec(f) {
