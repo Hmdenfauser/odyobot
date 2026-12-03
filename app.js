@@ -2040,6 +2040,29 @@
     });
   };
   window.OdyoUI.metinDuzenle = metinDuzenle;
+  /* Tanıtım sayfası (index.html, 2026-12-03) yazıları da yönetici tarafından düzenlenir. Sayfa ayrı olduğu için yönetici
+     girince index.html okunur, data-k="tn.*" taşıyan her yazı gizli bir kutuya kopyalanıp buradaki listeye eklenir.
+     Değişiklikler yine icerik/metin.<data-k> belgesine yazılır; tanıtım sayfası (tanitim.js) bunları kendisi okur. */
+  var tanitimEklendi = false;
+  function tanitimMetinleriEkle() {
+    if (tanitimEklendi || !window.fetch || !window.DOMParser) return;
+    tanitimEklendi = true;
+    fetch('index.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (html) {
+      var dis = new DOMParser().parseFromString(html, 'text/html');
+      var kutu = h('details', { 'class': 'b-metinler', hidden: '' }, [h('summary', { text: 'Tanıtım sayfası (yönetici)' })]);
+      dis.querySelectorAll('[data-k^="tn."]').forEach(function (k) {
+        var e = h('p', { 'data-k': k.getAttribute('data-k'), text: k.textContent.trim() });
+        if (k.getAttribute('data-etiket')) e.setAttribute('data-etiket', k.getAttribute('data-etiket'));
+        kutu.appendChild(e);
+        var o = { key: 'metin.' + k.getAttribute('data-k'), metin: e.textContent, el: e };
+        editable(o, ['metin']);
+        STATIC.push(o); STATIC_ANAHTAR[o.key] = o;
+      });
+      document.body.appendChild(kutu);
+      refreshStatic(); bildir('odyo:metinler');
+    }).catch(function () { tanitimEklendi = false; });
+  }
+  window.addEventListener('odyo:yetki', function (e) { if (e.detail) tanitimMetinleriEkle(); });
   window.OdyoUI.degisiklikSayisi = function () { return Object.keys(overrides).length; };
   window.OdyoUI.duzenModu = function (on) { if (on === undefined) return duzenModu; duzenModuAyarla(on); };
   // Tüm düzenlenebilir içeriği yeniden çizer (yönetici değişikliği geldiğinde, giriş/çıkışta).

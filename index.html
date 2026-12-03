@@ -2,1646 +2,367 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<!-- Güvenlik kuralı (CSP): yalnızca kendi dosyalarımız ve Firebase adresleri çalışabilir/bağlanabilir.
-     GitHub Pages sunucu başlığı göndermeye izin vermediği için meta satırı olarak yazıldı.
-     Firebase'e yeni bir servis eklenirse (ör. Storage) adresi connect-src'ye eklenmeli. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://odyobot-c7a30.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- TANITIM SAYFASI (2026-12-03). Uygulamanın kendisi uygulama.html'de.
+     Yazılar data-k="tn.*" ile işaretli: yönetici uygulamadaki Yönetim paneli → İçerik'ten düzenler (icerik/metin.tn.*),
+     tanitim.js bunları Firestore'dan okuyup buraya yazar. Yalnızca düz yazı içeren öğelere data-k konur. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com; base-uri 'self'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>OdyoBOT</title>
-<meta name="description" content="Odyoloji öğrencileri ve klinisyenler için başvuru uygulaması">
+<title>OdyoBOT · Odyoloji öğrencileri ve klinisyenler için başvuru uygulaması</title>
+<meta name="description" content="Ders notları, dokunulabilir şemalar, 3D kulak modelleri, ses benzetimleri, vaka kaydı ve maskeleme asistanı. Odyoloji için Türkçe ve ücretsiz başvuru uygulaması.">
 <link rel="canonical" href="https://odyobot.com/">
-<!-- Tarayıcı çubuğu rengi: CSS değişkeni kullanılamadığı için --bg değerleri burada tekrar yazılı. -->
 <meta name="theme-color" content="#F2F5F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1A1F" media="(prefers-color-scheme: dark)">
-<script src="gorunum.js"></script>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="OdyoBOT">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OdyoBOT">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://odyobot.com/">
+<meta property="og:title" content="OdyoBOT · Odyoloji bilgisi her an cebinde">
+<meta property="og:description" content="Ders notları, şemalar, 3D kulak modelleri, ses benzetimleri, vaka kaydı ve maskeleme asistanı. Türkçe ve ücretsiz.">
+<meta property="og:image" content="https://odyobot.com/images/tanitim/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="gorsel3d/gorsel3d.css">
-<link rel="stylesheet" href="seslab/seslab.css">
-<link rel="stylesheet" href="korti/korti.css">
-<link rel="stylesheet" href="manevra/manevra.css">
-
-
+<link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="gorunum.js"></script>
+<script src="tanitim-yonlen.js"></script>
+<link rel="stylesheet" href="tanitim.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"OdyoBOT","url":"https://odyobot.com/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android","inLanguage":"tr","description":"Odyoloji öğrencileri ve klinisyenler için ders notları, şemalar, 3D modeller, vaka kaydı ve maskeleme asistanı.","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
+</script>
 </head>
 <body>
-<!-- Düzenleme modu şeridi (2026-12-01, app.js): yalnızca yönetici düzenleme modunu açınca görünür; sayfanın üstünde sabit durur -->
-<div class="duz-serit" id="duz-serit" role="status" hidden>
-  <span class="duz-serit-yazi"><b>Düzenleme modu</b> · çerçeveli yazılara dokun</span>
-  <a class="duz-serit-bag" href="#yonetim/icerik">Tüm yazılar</a>
-  <button type="button" class="duz-serit-kapat" id="duz-serit-kapat">Kapat</button>
-</div>
-<div class="wrap">
-
-  <!-- ANA SAYFA -->
-  <section id="anasayfa" data-tab>
-    <div class="stack ana-stack">
-      <!-- 1. Üst satır: küçük logo, karşılama ve tarih; sağda Ayarlar (herkese açık: tema, dil, yönetici girişi) -->
-      <div class="ana-ust">
-        <img class="ana-logo" src="icons/odyobot-logo-seffaf.png" width="44" height="44" alt="">
-        <div class="ana-ust-yazi">
-          <!-- Selam (uye.js): giriş yapan üyenin görünen adı, yoksa "odyolog". Yazı kalıpları #uye-metinler (selamUye, selamMisafir). -->
-          <h1 id="ana-selam">Merhaba, odyolog</h1>
-          <span class="ana-tarih" id="date">—</span>
-          <a class="ana-giris" href="#giris" id="ana-giris" hidden>Giriş yap / Kaydol</a>
-        </div>
-        <!-- Uygulama içi bildirim (zil.js): yeni duyurular ve forumda gönderine gelen cevaplar -->
-        <button class="iconbtn zil" type="button" id="zil" aria-label="Bildirimler" aria-haspopup="true" aria-expanded="false" aria-controls="zil-panel">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
-          <span class="zil-sayi" id="zil-sayi" hidden>0</span>
-        </button>
-        <div class="zil-panel" id="zil-panel" role="region" aria-label="Bildirimler" hidden></div>
-        <a class="iconbtn" id="gear" href="#ayarlar" aria-label="Ayarlar">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M18.89 9.91L21.28 9.960L21.28 14.040L18.89 14.090L18.35 15.39L20 17.12L17.12 20L15.39 18.35L14.090 18.89L14.040 21.28L9.960 21.28L9.91 18.89L8.61 18.35L6.88 20L4 17.12L5.65 15.39L5.11 14.090L2.72 14.040L2.72 9.960L5.11 9.91L5.65 8.61L4 6.88L6.88 4L8.61 5.65L9.91 5.11L9.960 2.72L14.040 2.72L14.090 5.11L15.39 5.65L17.12 4L20 6.88L18.35 8.61Z"/><circle cx="12" cy="12" r="3"/></svg>
-        </a>
-      </div>
-
-      <details class="compose b-metinler" id="zil-metinler">
-        <summary>Bildirim yazıları (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="zil.m.etiket" data-m="etiket">Bildirimler</p>
-          <p data-k="zil.m.etiketVar" data-m="etiketVar">Bildirimler: {n} yeni</p>
-          <p data-k="zil.m.baslik" data-m="baslik">Yeni bildirimler</p>
-          <p data-k="zil.m.bos" data-m="bos">Yeni bildirim yok. Yeni duyurular ve forumdaki gönderilerine gelen cevaplar burada görünür.</p>
-          <p data-k="zil.m.turDuyuru" data-m="turDuyuru">Yeni duyuru</p>
-          <p data-k="zil.m.turCevap" data-m="turCevap">Gönderine yeni cevap</p>
-        </div>
-      </details>
-
-      <!-- 2. Arama: ders notları, cihazlar ve şemalar (app.js, internetsiz; veriler kodda ve önbellekte) -->
-      <div class="ara-kutu" role="search">
-        <svg class="ara-simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/></svg>
-        <input id="ana-ara" type="search" autocomplete="off" aria-label="Not, cihaz veya şema ara" placeholder="Not, cihaz veya şema ara" aria-controls="ana-ara-sonuc">
-      </div>
-      <div class="ara-sonuc" id="ana-ara-sonuc" aria-live="polite" hidden></div>
-
-      <!-- 3. Hızlı erişim -->
-      <nav class="hizli" aria-label="Hızlı erişim">
-        <a href="#vakalarim/yeni"><span class="hizli-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.500"/><path d="M12 8.500v7M8.500 12h7"/></svg></span><span data-k="ana.hizli.vaka" data-etiket="Hızlı erişim: Yeni vaka yazısını düzenle">Yeni vaka</span></a>
-        <a href="#seslab"><span class="hizli-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- ABR dalga formu (şematik): I ve III küçük, IV omuz, V en yüksek tepe (üstünde "V"), ardından derin negatif çukur --><path transform="translate(0 3.4)" d="M1.5 14C2.8 14 3.1 10.5 4 10.5S5.3 14 6.3 14C7.6 14 8 10 9 10S10.3 13.6 11.3 13.6C12.3 13.6 12.4 8.2 13.2 8.2C13.7 8.2 13.9 9 14.2 8.7C14.6 8.3 14.7 3.5 15.3 3.5C16.1 3.5 16.6 19.5 17.9 19.5C19.3 19.5 20 14 22.5 14"/><text x="15.3" y="5.4" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-weight="700" font-size="7" fill="currentColor" stroke="none">V</text></svg></span><span data-k="ana.hizli.seslab" data-etiket="Hızlı erişim: Ses laboratuvarı yazısını düzenle">Ses laboratuvarı</span></a>
-        <a href="#sozluk"><span class="hizli-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- bilgi kartı: arkada ikinci kart, öndekinde soru işareti --><path d="M8 6V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2"/><rect x="4" y="6" width="12" height="15" rx="2"/><path d="M8.300 11.200a1.800 1.800 0 1 1 2.400 1.700c-.500.200-.700.600-.700 1.100"/><path d="M10 17h.01"/></svg></span><span data-k="ana.hizli.sozluk" data-etiket="Hızlı erişim: Terimler sözlüğü yazısını düzenle">Terimler sözlüğü</span></a>
-        <a href="#depo/isitme"><span class="hizli-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><!-- kulak arkası işitme cihazı: gövde, kanca/hortum, dom, düğme --><path d="M12.500 5C12.500 3.300 13.900 2 15.700 2 18.700 2 20.500 5 20.500 9v6.500c0 2.500-1.400 4.300-3.400 4.300s-3-1.500-3-3.300V9.200c0-2-1.600-2.600-1.600-4.200z"/><path d="M12.700 4C8.500 3 5 5 5 9.300c0 2.700 1.400 4.300 1.400 7.200"/><path d="M3.700 17.300h5.400a2.700 2.700 0 0 1-5.400 0z"/><path d="M17.700 6.800v2.600"/></svg></span><span data-k="ana.hizli.cihaz" data-etiket="Hızlı erişim: Cihazlar yazısını düzenle">Cihazlar</span></a>
-      </nav>
-
-      <!-- 4. 3D kartı (parıltı ve ışıma halkası: hareket azaltma kapalıysa) -->
-      <a class="kart3d" href="#3d" id="kart3d">
-        <span class="kart3d-sol">
-          <span class="kart3d-etiket" data-k="ana.3d.etiket" data-etiket="3D kartı: etiketi düzenle">Yeni</span>
-          <span class="kart3d-baslik" data-k="ana.3d.kartBaslik" data-etiket="3D kartı: başlığı düzenle">3D modeller</span>
-          <span class="kart3d-alt" data-k="ana.3d.kartAlt" data-etiket="3D kartı: açıklamayı düzenle">Kulak modeli, denge sistemi ve iç kulak yapıları</span>
-          <span class="kart3d-dugme"><span data-k="ana.3d.incele" data-etiket="3D kartı: düğme yazısını düzenle">İncele</span> <span aria-hidden="true">→</span></span>
-        </span>
-        <span class="kart3d-resim"><img src="images/3d-onizleme.jpg" width="330" height="365" alt=""></span>
-      </a>
-
-      <!-- 5. Kaldığın yerden: son açılan ders notu ve son vaka (yalnızca bu cihazda; kayıt yoksa gizli) -->
-      <div class="stack ana-bolum" id="ana-devam" hidden>
-        <h2 data-k="ana.devam.baslik">Kaldığın yerden</h2>
-        <div class="devam-izgara" id="ana-devam-kartlar"></div>
-      </div>
-
-      <!-- 6. Favori notlar (yıldızlar yalnızca bu cihazda; yoksa gizli) -->
-      <div class="stack ana-bolum" id="ana-favori" hidden>
-        <div class="row bolum-bas"><h2 data-k="ana.favori.baslik">Favori notlar</h2><a class="linkbtn bolum-link" href="#notlar" data-k="ana.favori.tumu" data-etiket=""Tüm notlar" bağlantısını düzenle">Tüm notlar</a></div>
-        <div class="favori-cipler" id="ana-favori-cipler"></div>
-      </div>
-
-      <!-- 7. Duyurular: etkinlik, iş ilanı ve haber tek listede (akis.js). "Tümünü gör" süzgeçli tam listeyi açar (#duyurular). -->
-      <div class="stack ana-bolum" id="ana-duyuru">
-        <div class="row bolum-bas"><h2 data-k="ana.duyuru.baslik">Duyurular</h2><a class="linkbtn bolum-link" href="#duyurular" data-k="ana.duyuru.tumu" data-etiket=""Tümünü gör" bağlantısını düzenle">Tümünü gör</a></div>
-        <div id="ana-duyuru-liste" aria-live="polite"><div class="empty">Yükleniyor…</div></div>
-        <a class="btn yonetici-yalniz" href="#duyurular/yeni" data-k="ana.duyuru.yeni" data-etiket=""Yeni paylaşım ekle" yazısını düzenle">Yeni paylaşım ekle</a>
-      </div>
-
-      <!-- Ana sayfa kartlarının ve aramanın yazıları: yalnızca yöneticiye görünür, buradan düzenlenir. -->
-      <details class="compose b-metinler" id="ana-metinler">
-        <summary>Ana sayfa yazıları (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="ana.y.devamNot" data-m="devamNot">Ders notu</p>
-          <p data-k="ana.y.devamVaka" data-m="devamVaka">Son vaka</p>
-          <p data-k="ana.y.devamEt" data-m="devamEt">Devam et</p>
-          <p data-k="ana.y.kimliksiz" data-m="kimliksiz">Kimliksiz vaka</p>
-          <p data-k="ana.y.araTurNot" data-m="araTurNot">Ders notu</p>
-          <p data-k="ana.y.araTurCihaz" data-m="araTurCihaz">İşitme cihazı</p>
-          <p data-k="ana.y.araTurImplant" data-m="araTurImplant">İşitsel implant</p>
-          <p data-k="ana.y.araTurSema" data-m="araTurSema">Şema</p>
-          <p data-k="ana.y.araTurBolum" data-m="araTurBolum">Bölüm</p>
-          <p data-k="ana.y.araTurTerim" data-m="araTurTerim">Terim</p>
-          <p data-k="ana.y.araYok" data-m="araYok">Sonuç bulunamadı. Başka bir kelime dene.</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- Terimler sözlüğü (#sozluk, 2026-11-18): öğrenme kartları, alfabetik liste, tekrar listesi (sozluk.js).
-       Terimler Firestore 'sozluk'; öğrenme durumu yalnızca cihazda. Yönetici paneli en altta. -->
-  <section id="sozluk" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <button type="button" class="geri-ok" id="sz-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ana sayfa</span></button>
-        <h2 data-k="sozluk.baslik" data-etiket="Terimler sözlüğü: sayfa başlığını düzenle">Terimler sözlüğü</h2>
-      </div>
-      <p class="note" data-k="sozluk.aciklama" data-etiket="Terimler sözlüğü: açıklamayı düzenle">Odyolojik terimler ve Türkçe karşılıkları. Kartı çevirmek için dokun; bildiysen sola (mavi X), tekrar etmek istersen sağa (kırmızı yuvarlak) at.</p>
-      <div class="seg" role="group" aria-label="Görünüm">
-        <button type="button" id="sz-seg-kartlar" aria-pressed="true">Kartlar</button>
-        <button type="button" id="sz-seg-liste" aria-pressed="false">Liste</button>
-        <button type="button" id="sz-seg-tekrar" aria-pressed="false">Tekrar listesi</button>
-      </div>
-      <p class="meta" id="sz-yukleniyor">Terimler yükleniyor…</p>
-      <p class="note" id="sz-bos" hidden></p>
-
-      <!-- Kartlar -->
-      <div id="sz-p-kartlar">
-        <div id="sz-kart-alan">
-          <p class="meta sz-sayac" id="sz-sayac"></p>
-          <div class="sz-yigin" id="sz-yigin"></div>
-          <p class="meta sz-ipucu" id="sz-ipucu" data-k="sozluk.ipucu">Dokun: çevir · Sola at: biliyorum · Sağa at: tekrar et</p>
-          <div class="sz-dugmeler" id="sz-dugmeler">
-            <button type="button" class="btn sz-btn-biliyorum" id="sz-btn-biliyorum">← Biliyorum</button>
-            <button type="button" class="btn" id="sz-btn-cevir">Çevir</button>
-            <button type="button" class="btn sz-btn-tekrar" id="sz-btn-tekrar">Tekrar et →</button>
-          </div>
-          <div class="card sz-bitti" id="sz-bitti" hidden>
-            <p id="sz-bitti-yazi"></p>
-            <div class="admin-bar">
-              <button type="button" class="btn primary" id="sz-tekrar-calis">Tekrar listesini çalış</button>
-              <button type="button" class="btn" id="sz-hepsi">Bütün kartları yeniden çalış</button>
-            </div>
-          </div>
-        </div>
-        <p class="gizli-yazi" id="sz-canli" aria-live="polite"></p>
-      </div>
-
-      <!-- Liste (Türkçeye göre alfabetik) -->
-      <div id="sz-p-liste" hidden>
-        <div class="fld"><label for="sz-ara" data-k="sozluk.araEtiket">Terim ara (Türkçe, İngilizce ya da kısaltma)</label><input id="sz-ara" type="search" autocomplete="off"></div>
-        <ul class="sz-liste" id="sz-liste"></ul>
-        <p class="note" id="sz-liste-bos" hidden data-k="sozluk.aramaBos">Aramaya uyan terim yok.</p>
-      </div>
-
-      <!-- Tekrar listesi: sola atılan kartlar -->
-      <div id="sz-p-tekrar" hidden>
-        <p class="note" data-k="sozluk.tekrarAciklama">Sağa attığın kartlar burada. Sola atınca listeden çıkar.</p>
-        <button type="button" class="btn primary" id="sz-tekrar-baslat">Bu kartları çalış</button>
-        <ul class="sz-liste" id="sz-tekrar-liste"></ul>
-        <p class="note" id="sz-tekrar-bos" hidden data-k="sozluk.tekrarBos">Tekrar listen boş.</p>
-      </div>
-
-      <p class="note" data-k="sozluk.not">Öğrenme durumun (hangi kartları bildiğin) yalnızca bu cihazda saklanır. Terimlerin anlamlarını kendi ders kaynağınla doğrula.</p>
-
-      <!-- Yönetici: terim ekle / düzenle -->
-      <details class="compose yonetici-panel" id="sz-yonetim">
-        <summary>Terim ekle (yönetici)</summary>
-        <div class="yedek-ic">
-          <form class="f" id="sz-form" autocomplete="off" style="padding:0">
-            <div class="fld"><label for="sz-f-tr">Türkçe karşılık (zorunlu)</label><input id="sz-f-tr" type="text" maxlength="100" required placeholder="Örn. Akustik refleks"></div>
-            <div class="fld"><label for="sz-f-en">İngilizce terim</label><input id="sz-f-en" type="text" maxlength="120" placeholder="Örn. Acoustic reflex"></div>
-            <div class="fld"><label for="sz-f-kisaltma">Kısaltma</label><input id="sz-f-kisaltma" type="text" maxlength="30" placeholder="Örn. AR"></div>
-            <div class="fld"><label for="sz-f-aciklama">Açıklama (kartın arka yüzü)</label><textarea id="sz-f-aciklama" maxlength="1000" style="min-height:120px"></textarea></div>
-            <div class="admin-bar">
-              <button class="btn primary" type="submit" id="sz-gonder">Terimi ekle</button>
-              <button class="btn" type="button" id="sz-vazgec" hidden>Vazgeç</button>
-            </div>
-            <div class="msg" id="sz-msg" role="status"></div>
-          </form>
-          <p class="note">Bir terimi düzenlemek ya da silmek için Liste'de terime dokun. Uygulamayla gelen temel terimlerde yaptığın değişiklik koddaki metnin yerine geçer; "Varsayılana dön" ile geri alınır.</p>
-          <div class="admin-bar" id="sz-gizli" hidden><span class="meta" id="sz-gizli-yazi"></span><button class="linkbtn" type="button" id="sz-gizli-geri"></button></div>
-        </div>
-      </details>
-      <details class="compose b-metinler" id="sz-metinler">
-        <summary>Sözlük yazıları (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="sozluk.m.panelKartlar" data-m="panelKartlar">Kartlar</p>
-          <p data-k="sozluk.m.panelListe" data-m="panelListe">Liste</p>
-          <p data-k="sozluk.m.panelTekrar" data-m="panelTekrar">Tekrar listesi</p>
-          <p data-k="sozluk.m.btnTekrar" data-m="btnTekrar">Tekrar et</p>
-          <p data-k="sozluk.m.btnCevir" data-m="btnCevir">Çevir</p>
-          <p data-k="sozluk.m.btnBiliyorum" data-m="btnBiliyorum">Biliyorum</p>
-          <p data-k="sozluk.m.tekrarCalis" data-m="tekrarCalis">Tekrar listesini çalış</p>
-          <p data-k="sozluk.m.hepsi" data-m="hepsi">Bütün kartları yeniden çalış</p>
-          <p data-k="sozluk.m.tekrarBaslat" data-m="tekrarBaslat">Bu kartları çalış</p>
-          <p data-k="sozluk.m.sayacSira" data-m="sayacSira">Sırada {n}</p>
-          <p data-k="sozluk.m.sayacTekrar" data-m="sayacTekrar">Tekrar {n}</p>
-          <p data-k="sozluk.m.sayacOgrenilen" data-m="sayacOgrenilen">Öğrenilen {n}</p>
-          <p data-k="sozluk.m.cevirIpucu" data-m="cevirIpucu">Çevirmek için dokun</p>
-          <p data-k="sozluk.m.kartEtiket" data-m="kartEtiket">Çevirmek için dokun; sol ok biliyorum, sağ ok tekrar et.</p>
-          <p data-k="sozluk.m.damgaTekrar" data-m="damgaTekrar">TEKRAR</p>
-          <p data-k="sozluk.m.damgaBiliyorum" data-m="damgaBiliyorum">BİLİYORUM</p>
-          <p data-k="sozluk.m.aciklamaYok" data-m="aciklamaYok">Açıklama henüz eklenmedi.</p>
-          <p data-k="sozluk.m.bitti" data-m="bitti">Şimdilik çalışılacak kart kalmadı.</p>
-          <p data-k="sozluk.m.sonraki" data-m="sonraki">Sıradaki kart {tarih} tarihinde.</p>
-          <p data-k="sozluk.m.bos" data-m="bos">Henüz terim eklenmedi.</p>
-          <p data-k="sozluk.m.ulasilamadi" data-m="ulasilamadi">Terimler yüklenemedi. İnternet bağlantını kontrol et.</p>
-          <p data-k="sozluk.m.durumYeni" data-m="durumYeni">Henüz çalışılmadı.</p>
-          <p data-k="sozluk.m.durumTekrar" data-m="durumTekrar">Tekrar listesinde.</p>
-          <p data-k="sozluk.m.durumKutu" data-m="durumKutu">Öğrenildi ({k}. seviye). Yeniden gösterim: {tarih}.</p>
-          <p data-k="sozluk.m.duzenle" data-m="duzenle">Düzenle</p>
-          <p data-k="sozluk.m.sil" data-m="sil">Sil</p>
-          <p data-k="sozluk.m.ekle" data-m="ekle">Terimi ekle</p>
-          <p data-k="sozluk.m.kaydet" data-m="kaydet">Değişikliği kaydet</p>
-          <p data-k="sozluk.m.kaydediliyor" data-m="kaydediliyor">Kaydediliyor…</p>
-          <p data-k="sozluk.m.eklendi" data-m="eklendi">Terim eklendi.</p>
-          <p data-k="sozluk.m.kaydedildi" data-m="kaydedildi">Terim güncellendi.</p>
-          <p data-k="sozluk.m.kaydedilemedi" data-m="kaydedilemedi">Kaydedilemedi. Bağlantını ve yönetici girişini kontrol et.</p>
-          <p data-k="sozluk.m.trGerekli" data-m="trGerekli">Türkçe karşılık boş olamaz.</p>
-          <p data-k="sozluk.m.zatenVar" data-m="zatenVar">Bu Türkçe karşılıkla bir terim zaten var.</p>
-          <p data-k="sozluk.m.baglantiYok" data-m="baglantiYok">Veritabanına bağlanılamadı.</p>
-          <p data-k="sozluk.m.silOnay" data-m="silOnay">"{terim}" silinsin mi?</p>
-          <p data-k="sozluk.m.silindi" data-m="silindi">Terim silindi.</p>
-          <p data-k="sozluk.m.silinemedi" data-m="silinemedi">Terim silinemedi.</p>
-          <p data-k="sozluk.m.varsayilan" data-m="varsayilan">Varsayılana dön</p>
-          <p data-k="sozluk.m.varsayilanaDonuldu" data-m="varsayilanaDonuldu">Terim ilk hâline döndü.</p>
-          <p data-k="sozluk.m.gizliSayi" data-m="gizliSayi">Silinen temel terim: {n}</p>
-          <p data-k="sozluk.m.gizliGeri" data-m="gizliGeri">Hepsini geri getir</p>
-          <p data-k="sozluk.m.geriGeldi" data-m="geriGeldi">Silinen temel terimler geri geldi.</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- DUYURULAR: süzgeçli tam liste (akis.js). Yönetici paylaşım formu ve yönetici metinleri burada. -->
-  <section id="duyurular" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#anasayfa" data-geri="anasayfa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri</span></a>
-        <h2 data-k="duyurular.baslik">Duyurular</h2>
-      </div>
-
-      <div class="a-cipler" role="group" aria-label="Paylaşımları süz">
-        <button type="button" class="a-cip" data-filtre="tumu" aria-pressed="true">Tümü</button>
-        <button type="button" class="a-cip" data-filtre="etkinlik" aria-pressed="false">Etkinlikler</button>
-        <button type="button" class="a-cip" data-filtre="ilan" aria-pressed="false">İlanlar</button>
-        <button type="button" class="a-cip" data-filtre="haber" aria-pressed="false">Haberler</button>
-      </div>
-
-      <div class="stack" id="akis" aria-live="polite"><div class="empty">Yükleniyor…</div></div>
-
-      <details class="compose" id="compose" hidden>
-        <summary id="a-form-ozet">Yeni paylaşım</summary>
-        <form class="f" id="a-form" autocomplete="off" novalidate>
-          <div class="seg seg3" role="group" aria-label="Paylaşım türü">
-            <button type="button" data-tur="etkinlik" aria-pressed="true">Etkinlik</button>
-            <button type="button" data-tur="ilan" aria-pressed="false">İş ilanı</button>
-            <button type="button" data-tur="haber" aria-pressed="false">Haber</button>
-          </div>
-          <div class="fld" data-icin="etkinlik ilan"><label for="a-baslik">Başlık</label><input id="a-baslik" type="text" maxlength="140"></div>
-          <div class="fld" data-icin="ilan"><label for="a-kurum">Kurum</label><input id="a-kurum" type="text" maxlength="120"></div>
-          <div class="fld" data-icin="ilan"><label for="a-tarih">Son başvuru tarihi</label><input id="a-tarih" type="date"></div>
-          <div class="fieldrow" data-icin="etkinlik">
-            <div class="fld"><label for="a-baslangic">Başlangıç tarihi</label><input id="a-baslangic" type="date"></div>
-            <div class="fld"><label for="a-bitis">Bitiş tarihi</label><input id="a-bitis" type="date"></div>
-          </div>
-          <div class="fld" data-icin="etkinlik"><label for="a-yer">Yer</label><input id="a-yer" type="text" maxlength="120" placeholder="Şehir, salon"></div>
-          <div class="fld"><label for="a-metin" id="a-metin-l">Açıklama</label><textarea id="a-metin" maxlength="1000"></textarea><div class="a-sayac" id="a-sayac" aria-live="polite"></div></div>
-          <div class="fld" data-icin="etkinlik ilan"><label for="a-link">Bağlantı (https ile başlamalı)</label><input id="a-link" type="url" inputmode="url" maxlength="300" placeholder="https://"></div>
-          <div class="fld">
-            <span class="fld-ad">Fotoğraf</span>
-            <input id="a-foto" type="file" accept="image/*" hidden>
-            <div class="a-foto-on" id="a-foto-on" hidden>
-              <img id="a-foto-img" alt="Seçilen fotoğrafın önizlemesi">
-              <button type="button" class="btn" id="a-foto-kaldir">Kaldır</button>
-            </div>
-            <button type="button" class="btn" id="a-foto-sec">Fotoğraf ekle</button>
-          </div>
-          <div class="admin-bar"><button class="btn primary" type="submit" id="a-gonder">Yayınla</button><button class="btn" type="button" id="a-vazgec" hidden>Vazgeç</button></div>
-          <div class="msg" id="a-msg" role="status"></div>
-          <p class="note" data-k="ana.fotoNot">Yalnızca paylaşım izni olan afiş ve fotoğrafları yükle. Hasta veya tanınabilir kişi fotoğrafı paylaşma.</p>
-        </form>
-      </details>
-
-      <!-- Ana sayfa yazıları: yalnızca yöneticiye görünür, buradan düzenlenir. {n} yerine sayı gelir. -->
-      <details class="compose b-metinler" id="a-metinler">
-        <summary>Ana sayfa metinleri (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="ana.m.etkinlikler" data-m="etkinlikler">Etkinlikler</p>
-          <p data-k="ana.m.ilanlar" data-m="ilanlar">İş ilanları</p>
-          <p data-k="ana.m.haberler" data-m="haberler">Haberler</p>
-          <p data-k="ana.m.tumunuGor" data-m="tumunuGor">Tümünü gör</p>
-          <p data-k="ana.m.bosEtkinlik" data-m="bosEtkinlik">Şu an duyurulmuş sempozyum veya kongre yok. Yeni etkinlikler eklendiğinde burada görünür.</p>
-          <p data-k="ana.m.bosIlan" data-m="bosIlan">Şu an güncel iş ilanı yok. Yeni ilanlar eklendiğinde burada görünür.</p>
-          <p data-k="ana.m.bosHaber" data-m="bosHaber">Henüz haber paylaşılmadı.</p>
-          <p data-k="ana.m.yukleniyor" data-m="yukleniyor">Yükleniyor…</p>
-          <p data-k="ana.m.ulasilamiyor" data-m="ulasilamiyor">Paylaşımlara şu an ulaşılamıyor. Bağlantını kontrol edip sayfayı yeniden aç.</p>
-          <p data-k="ana.m.bulunamadi" data-m="bulunamadi">Bu paylaşım bulunamadı. Silinmiş olabilir.</p>
-          <p data-k="ana.m.daha" data-m="daha">Daha fazla göster</p>
-          <p data-k="ana.m.gecti" data-m="gecti">Geçti</p>
-          <p data-k="ana.m.sonBasvuru" data-m="sonBasvuru">Son başvuru</p>
-          <p data-k="ana.m.baglanti" data-m="baglanti">Bağlantıya git</p>
-          <p data-k="ana.m.paylas" data-m="paylas">Paylaş</p>
-          <p data-k="ana.m.kopyalandi" data-m="kopyalandi">Bağlantı kopyalandı.</p>
-          <p data-k="ana.m.yeni" data-m="yeni">Yeni</p>
-          <p data-k="ana.m.bosDuyuru" data-m="bosDuyuru">Şu an güncel duyuru yok.</p>
-          <p data-k="ana.m.turEtkinlik" data-m="turEtkinlik">Etkinlik</p>
-          <p data-k="ana.m.turIlan" data-m="turIlan">İş ilanı</p>
-          <p data-k="ana.m.turHaber" data-m="turHaber">Haber</p>
-          <p data-k="ana.m.gorsel" data-m="gorsel">görsel</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- Ses laboratuvarı: kendi sayfası (#seslab). İçeriği seslab/seslab.js çizer; 3D sayfasının modelini yalnızca okur. -->
-  <section id="seslab" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <button type="button" class="geri-ok" id="sl-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: <span data-k="sl.sayfa.geri" data-etiket="Ses laboratuvarı: geri okunun ekran okuyucu yazısını düzenle">Ana sayfa</span></span></button>
-        <h2 data-k="sl.sayfa.baslik" data-etiket="Ses laboratuvarı: sayfa başlığını düzenle">Ses laboratuvarı</h2>
-        <span class="sl-kip-ad" id="sl-kip-ad" hidden></span>
-      </div>
-      <!-- Giriş: İşitme / Denge seçimi (#seslab). Seçilince bu ekran gizlenir, laboratuvar açılır (#seslab/isitme, #seslab/denge). -->
-      <div class="sl-secim" id="sl-secim">
-        <a class="sl-secim-kart" href="#seslab/isitme"><span class="sl-secim-yazi"><strong data-k="sl.secim.isitme" data-etiket="Ses laboratuvarı: İşitme seçeneğinin adını düzenle">İşitme</strong><span data-k="sl.secim.isitmeAlt" data-etiket="Ses laboratuvarı: İşitme seçeneğinin açıklamasını düzenle">Ses yolculuğu, orta kulak, koklea ve yürüyen dalga</span></span></a>
-        <a class="sl-secim-kart" href="#seslab/denge"><span class="sl-secim-yazi"><strong data-k="sl.secim.denge" data-etiket="Ses laboratuvarı: Denge seçeneğinin adını düzenle">Denge</strong><span data-k="sl.secim.dengeAlt" data-etiket="Ses laboratuvarı: Denge seçeneğinin açıklamasını düzenle">Otolit organları, BPPV ve Epley manevrası</span></span></a>
-        <a class="sl-secim-kart" href="#seslab/corti"><span class="sl-secim-yazi"><strong id="sl-corti-ad" data-k="sl.secim.corti" data-etiket="Ses laboratuvarı: Corti organı seçeneğinin adını düzenle">Corti organı</strong><span data-k="sl.secim.cortiAlt" data-etiket="Ses laboratuvarı: Corti organı seçeneğinin açıklamasını düzenle">Ses burada elektriksel sinyale dönüşür: tüylü hücreler</span></span></a>
-        <a class="sl-secim-kart" href="#seslab/ampulla"><span class="sl-secim-yazi"><strong id="sl-ampulla-ad" data-k="sl.secim.ampulla" data-etiket="Ses laboratuvarı: Ampulla seçeneğinin adını düzenle">Ampulla ve kupula</strong><span data-k="sl.secim.ampullaAlt" data-etiket="Ses laboratuvarı: Ampulla seçeneğinin açıklamasını düzenle">Baş dönünce endolenf kupulayı büker: uyarılma ve baskılanma</span></span></a>
-        <a class="sl-secim-kart" href="#seslab/dagilma"><span class="sl-secim-yazi"><strong id="sl-dagilma-ad" data-k="sl.secim.dagilma" data-etiket="Ses laboratuvarı: Dağılma seçeneğinin adını düzenle">Dağılma (difraksiyon)</strong><span data-k="sl.secim.dagilmaAlt" data-etiket="Ses laboratuvarı: Dağılma seçeneğinin açıklamasını düzenle">Ses engeli aşar mı? Duvar ve baş gölgesi</span></span></a>
-        <a class="sl-secim-kart" href="#seslab/duyum"><span class="sl-secim-yazi"><strong id="sl-duyum-ad" data-k="sl.secim.duyum" data-etiket="Ses laboratuvarı: Hasta nasıl duyar? seçeneğinin adını düzenle">Hasta nasıl duyar?</strong><span data-k="sl.secim.duyumAlt" data-etiket="Ses laboratuvarı: Hasta nasıl duyar? seçeneğinin açıklamasını düzenle">Otitis media, işitme cihazı, koklear implant ve işitsel nöropati benzetimleri</span></span></a>
-      </div>
-      <div id="sl-kok" hidden></div>
-      <!-- Corti organı (#seslab/corti, 2026-11-21): korti/korti.js → Korti.kurAnim; sesin elektriksel enerjiye dönüşümü (hareketli). -->
-      <div id="sl-corti" hidden></div>
-      <!-- Ampulla (#seslab/ampulla, 2026-11-22): korti/ampulla3d.js -> Ampulla3D.kurAnim; baş dönünce kupula ve tüylerin bükülmesi (hareketli). -->
-      <div id="sl-ampulla" hidden></div>
-      <!-- Dağılma (#seslab/dagilma): iki sahneli 2D animasyon (duvar, baş gölgesi), seslab/dagilma.js. 3D modeli kullanmaz. -->
-      <div id="sl-dagilma" hidden></div>
-      <!-- Hasta nasıl duyar? (#seslab/duyum, 2026-11-28): ses benzetimleri (kodla üretilen melodi), seslab/duyum.js. -->
-      <div id="sl-duyum" hidden></div>
-    </div>
-  </section>
-
-  <!-- 3D: kendi sayfası (#3d). İçeriği gorsel3d/gorsel3d.js çizer. Model (yaklaşık 4 MB) sayfa ilk kez açılınca indirilir (app.js). -->
-  <section id="uc-boyut" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <button type="button" class="geri-ok" id="uc-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: <span data-k="g3d.sayfa.geri" data-etiket="3D sayfası: geri okunun ekran okuyucu yazısını düzenle">Ana sayfa</span></span></button>
-        <h2 id="uc-baslik">3D modeller</h2>
-      </div>
-      <!-- 3D modeller listesi (#3d, 2026-11-21). Yalnızca hareketsiz modeller: #3d/periferik (gorsel3d/), #3d/denge (korti/denge3d.js), #3d/korti (korti/), #3d/ampulla (korti/ampulla3d.js). Animasyonlar Ses laboratuvarında. -->
-      <div id="uc-liste-kutu" class="stack">
-        <p class="note" data-k="uc.liste.aciklama">Döndürüp yakınlaştırabileceğin, yapılarına dokunabileceğin modeller.</p>
-        <div class="uc-liste">
-          <a class="uc-model" href="#3d/periferik"><span class="uc-model-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21c2 0 3-1.5 3-3.2 0-1.4.8-2.2 1.8-3.1C15.5 13.4 17 11.8 17 9a5 5 0 0 0-10 0"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1 1.8-1.6 2.5"/></svg></span><span class="uc-model-yazi"><span class="uc-model-ad" data-k="uc.m.periferik.ad" data-etiket="3D modeller: kulak modelinin adını düzenle">Periferik işitme sistemi</span><span class="uc-model-alt" data-k="uc.m.periferik.alt" data-etiket="3D modeller: kulak modelinin açıklamasını düzenle">Dış kulaktan iç kulağa; kepçe, kemikçikler, koklea, kanallar</span></span><span class="uc-model-ok" aria-hidden="true">›</span></a>
-          <a class="uc-model" href="#3d/denge"><span class="uc-model-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.5a3 3 0 1 0 0-.01"/><path d="M10 11.2C8.5 8 9 4.5 12 4s4 3 2.6 6.5"/><path d="M14.6 13.2c3 .6 5.6 2.8 4.2 5-1.3 2-4.8.6-6.3-1.6"/><path d="M9.6 13.4c-3 .9-5.3 3.3-3.8 5.3 1.4 1.8 4.5.4 5.8-1.8"/></svg></span><span class="uc-model-yazi"><span class="uc-model-ad" data-k="uc.m.denge.ad" data-etiket="3D modeller: denge modelinin adını düzenle">Denge sistemi</span><span class="uc-model-alt" data-k="uc.m.denge.alt" data-etiket="3D modeller: denge modelinin açıklamasını düzenle">Vestibül, semisirküler kanallar, utrikulus ve sakkulus</span></span><span class="uc-model-ok" aria-hidden="true">›</span></a>
-          <a class="uc-model" href="#3d/korti"><span class="uc-model-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18"/><path d="M6 15v-4M9 15V9.5M12 15V9M15 15V9.5"/><path d="M5.5 8.5c3-2 9-2.2 13.5-.5"/><path d="M3 19h18"/></svg></span><span class="uc-model-yazi"><span class="uc-model-ad" data-k="uc.m.korti.ad" data-etiket="3D modeller: iç kulak modelinin adını düzenle">İç kulak yapıları</span><span class="uc-model-alt" data-k="uc.m.korti.alt" data-etiket="3D modeller: iç kulak modelinin açıklamasını düzenle">Koklea kesiti: skalalar, zarlar, Corti organı, tüylü hücreler</span></span><span class="uc-model-ok" aria-hidden="true">›</span></a>
-          <a class="uc-model" href="#3d/ampulla"><span class="uc-model-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5h4.5C8 6 10 4.5 12 4.5s4.5 1.5 6 5h4"/><path d="M2 14.5h4.5C8 18 10 19.5 12 19.5s4.5-1.5 6-5h4"/><path d="M9 19c.5-2.500 1.500-4 3-4s2.500 1.500 3 4"/><path d="M12 15V7"/></svg></span><span class="uc-model-yazi"><span class="uc-model-ad" data-k="uc.m.ampulla.ad" data-etiket="3D modeller: ampulla modelinin adını düzenle">Ampulla kesiti</span><span class="uc-model-alt" data-k="uc.m.ampulla.alt" data-etiket="3D modeller: ampulla modelinin açıklamasını düzenle">Krista ampullaris, kupula, tüylü hücreler ve kinosilyum</span></span><span class="uc-model-ok" aria-hidden="true">›</span></a>
-        </div>
-      </div>
-      <div id="g3d-kok" hidden></div>
-      <div id="dn-kok" hidden></div>
-      <div id="kt-kok" hidden></div>
-      <div id="am-kok" hidden></div>
-      <!-- 3D sayfasının başlıkları (yönetici düzenler; app.js → ucGoster) -->
-      <details class="compose b-metinler" id="uc-metinler">
-        <summary>3D sayfası başlıkları (yönetici)</summary>
-        <p data-k="uc.baslik.liste" data-m="liste">3D modeller</p>
-        <p data-k="g3d.sayfa.baslik2" data-m="periferik">3D kulak modeli</p>
-        <p data-k="uc.baslik.denge" data-m="denge">Denge sistemi</p>
-        <p data-k="uc.baslik.korti" data-m="korti">İç kulak yapıları</p>
-        <p data-k="uc.baslik.ampulla" data-m="ampulla">Ampulla kesiti</p>
-      </details>
-    </div>
-  </section>
-
-  <!-- GÖRSEL DEPO -->
-  <!-- KÜTÜPHANE (4. adım, 2026-11-21): Görsel depo + Notlar + Terimler sözlüğü tek sekmede; kartlar ilgili sayfaya gider.
-       Proje sahibinin seçimi: kartlı giriş (seçenek B). Alt çubuk: Ana sayfa · Topluluk · OdyoBOT · Vakalarım · Kütüphane. -->
-  <section id="kutuphane" data-tab hidden>
-    <div class="stack">
-      <h2 data-k="kutuphane.baslik">Kütüphane</h2>
-      <div class="kp-kartlar">
-        <a class="kp-kart" href="#notlar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2V4z"/><path d="M6 18a2 2 0 0 1 2-2h10"/><path d="M10 8h5"/></svg>
-          <span class="kp-yazi"><b data-k="kutuphane.notlar.ad">Ders notları</b><small data-k="kutuphane.notlar.alt">Konu gruplarında, favoriler</small></span>
-        </a>
-        <a class="kp-kart" href="#depo/sema">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>
-          <span class="kp-yazi"><b data-k="kutuphane.sema.ad">Şemalar</b><small data-k="kutuphane.sema.alt">İşitme yolağı, refleks arkı, yenidoğan taraması, işitsel hafıza</small></span>
-        </a>
-        <a class="kp-kart" href="#depo/isitme">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><!-- ana sayfadaki Cihazlar kısayoluyla aynı: kulak arkası işitme cihazı --><path d="M12.500 5C12.500 3.300 13.900 2 15.700 2 18.700 2 20.500 5 20.500 9v6.500c0 2.500-1.400 4.300-3.400 4.300s-3-1.500-3-3.300V9.200c0-2-1.600-2.600-1.600-4.200z"/><path d="M12.700 4C8.500 3 5 5 5 9.300c0 2.700 1.400 4.300 1.400 7.200"/><path d="M3.700 17.300h5.400a2.700 2.700 0 0 1-5.400 0z"/><path d="M17.700 6.800v2.600"/></svg>
-          <span class="kp-yazi"><b data-k="kutuphane.isitme.ad">İşitme cihazları</b><small data-k="kutuphane.isitme.alt">BTE, RIC, kulak içi, CROS ve kemik iletimli</small></span>
-        </a>
-        <a class="kp-kart" href="#depo/implant">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4"/><circle cx="8" cy="8" r="1.3"/><path d="M12 8h3c2.5 0 4 1.5 4 4v3a3 3 0 0 1-6 0"/></svg>
-          <span class="kp-yazi"><b data-k="kutuphane.implant.ad">İşitsel implantlar</b><small data-k="kutuphane.implant.alt">Koklear, kemik iletim, orta kulak, beyin sapı</small></span>
-        </a>
-        <a class="kp-kart" href="#sozluk">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="11" height="14" rx="2"/><path d="M15 8h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-1"/><path d="M8 10h3M8 13h4"/></svg>
-          <span class="kp-yazi"><b data-k="kutuphane.sozluk.ad">Terimler sözlüğü</b><small data-k="kutuphane.sozluk.alt">Öğrenme kartları ve alfabetik liste</small></span>
-        </a>
-        <a class="kp-kart" href="#manevralar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><!-- sedyede yatan hasta ve dönüş oku --><path d="M3 17h18M5 17v3M19 17v3"/><circle cx="6.5" cy="13" r="2"/><path d="M9 14h10v3H9z"/><path d="M14 4.5a5 5 0 0 1 5 5"/><path d="M19 6.500v3h-3"/></svg>
-          <span class="kp-yazi"><b data-k="kutuphane.manevra.ad">Vestibüler Manevralar</b><small data-k="kutuphane.manevra.alt">BPPV testleri ve tedavi manevraları, animasyonlu</small></span>
-        </a>
-      </div>
-      <p class="note" data-k="kutuphane.not">Aradığını bulamazsan ana sayfadaki arama kutusu notlarda, cihazlarda, şemalarda ve sözlükte birlikte arar.</p>
-    </div>
-  </section>
-
-  <!-- TOPLULUK (4. adım): forum buraya gelecek; şimdilik yalnızca tanıtım -->
-  <section id="topluluk" data-tab hidden>
-    <div class="stack">
-      <h2 data-k="topluluk.baslik" id="fr-ust-bas">Topluluk</h2>
-      <div class="alt-bas" id="fr-alt-bas" hidden>
-        <a class="geri-ok" href="#topluluk" id="fr-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Topluluk</span></a>
-        <h2 id="fr-alt-baslik"></h2>
-      </div>
-      <!-- Forum (forum.js): üyelik anahtarı açılınca herkese, öncesinde yalnızca yöneticiye -->
-      <div id="forum" class="stack" hidden></div>
-      <div class="kp-yakinda" id="topluluk-yakinda">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v8H9l-4 3v-3H4z"/><path d="M15 9h5v8h-1v3l-4-3h-4v-2"/></svg>
-        <p data-k="topluluk.yakinda.baslik" class="kp-yakinda-bas">Yakında</p>
-        <p class="note" data-k="topluluk.yakinda.metin">Odyoloji öğrencileri ve odyologların soru sorup deneyim paylaşacağı bölüm hazırlanıyor.</p>
-      </div>
-      <details class="compose b-metinler" id="forum-metinler">
-        <summary>Topluluk yazıları (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="forum.m.tanitim" data-m="tanitim">Odyoloji öğrencileri ve odyologlar için soru-cevap. Saygılı ol; hasta bilgisi paylaşma.</p>
-          <p data-k="forum.m.yeniGonderi" data-m="yeniGonderi">Yeni gönderi</p>
-          <p data-k="forum.m.tumu" data-m="tumu">Tümü</p>
-          <p data-k="forum.m.kategori" data-m="kategori">Kategori</p>
-          <p data-k="forum.m.kategoriSec" data-m="kategoriSec">Kategori seç</p>
-          <p data-k="forum.m.kat_vaka" data-m="kat_vaka">Vaka tartışması</p>
-          <p data-k="forum.m.kat_cihaz" data-m="kat_cihaz">Cihaz ve implant</p>
-          <p data-k="forum.m.kat_ders" data-m="kat_ders">Ders ve sınavlar</p>
-          <p data-k="forum.m.kat_kariyer" data-m="kat_kariyer">Kariyer ve iş</p>
-          <p data-k="forum.m.katDiger" data-m="katDiger">Diğer</p>
-          <p data-k="forum.m.rozetOgrenci" data-m="rozetOgrenci">Öğrenci</p>
-          <p data-k="forum.m.rozetOdyolog" data-m="rozetOdyolog">Odyolog</p>
-          <p data-k="forum.m.adsiz" data-m="adsiz">Adsız üye</p>
-          <p data-k="forum.m.silinmisUye" data-m="silinmisUye">Silinmiş üye</p>
-          <p data-k="forum.m.baslik" data-m="baslik">Başlık</p>
-          <p data-k="forum.m.metin" data-m="metin">Metin</p>
-          <p data-k="forum.m.gonder" data-m="gonder">Gönder</p>
-          <p data-k="forum.m.kaydet" data-m="kaydet">Kaydet</p>
-          <p data-k="forum.m.vazgec" data-m="vazgec">Vazgeç</p>
-          <p data-k="forum.m.hastaUyari" data-m="hastaUyari">Hasta adı, kimlik numarası, doğum tarihi gibi tanımlayıcı bilgi yazma. Vakadan söz ediyorsan yalnızca yaş grubu ve bulgular gibi anonim bilgiler kullan.</p>
-          <p data-k="forum.m.eksik" data-m="eksik">Kategori, başlık (en az 3 harf) ve metin gerekli.</p>
-          <p data-k="forum.m.gonderildi" data-m="gonderildi">Gönderildi.</p>
-          <p data-k="forum.m.kaydedildi" data-m="kaydedildi">Kaydedildi.</p>
-          <p data-k="forum.m.silindi" data-m="silindi">Silindi.</p>
-          <p data-k="forum.m.hataYetki" data-m="hataYetki">Bu işlem için iznin yok. E-postanı yeni doğruladıysan çıkış yapıp yeniden giriş yap. Sorun sürerse yöneticiye bildir.</p>
-          <p data-k="forum.m.hata" data-m="hata">İşlem yapılamadı. İnternet bağlantını kontrol et.</p>
-          <p data-k="forum.m.yukleniyor" data-m="yukleniyor">Yükleniyor…</p>
-          <p data-k="forum.m.bos" data-m="bos">Henüz gönderi yok. İlk soruyu sen sor.</p>
-          <p data-k="forum.m.bulunamadi" data-m="bulunamadi">Bu gönderi bulunamadı. Silinmiş ya da gizlenmiş olabilir.</p>
-          <p data-k="forum.m.cevap" data-m="cevap">cevap</p>
-          <p data-k="forum.m.cevapYaz" data-m="cevapYaz">Cevap yaz</p>
-          <p data-k="forum.m.cevapDuzenle" data-m="cevapDuzenle">Cevabını düzenle:</p>
-          <p data-k="forum.m.duzenle" data-m="duzenle">Düzenle</p>
-          <p data-k="forum.m.sil" data-m="sil">Sil</p>
-          <p data-k="forum.m.sikayetEt" data-m="sikayetEt">Şikâyet et</p>
-          <p data-k="forum.m.engelle" data-m="engelle">Engelle</p>
-          <p data-k="forum.m.gizle" data-m="gizle">Gizle</p>
-          <p data-k="forum.m.goster" data-m="goster">Göster</p>
-          <p data-k="forum.m.duzenlendi" data-m="duzenlendi">düzenlendi</p>
-          <p data-k="forum.m.gizliEtiket" data-m="gizliEtiket">Gizli</p>
-          <p data-k="forum.m.silOnayGonderi" data-m="silOnayGonderi">Gönderi ve altındaki bütün cevaplar silinecek. Emin misin?</p>
-          <p data-k="forum.m.silOnayCevap" data-m="silOnayCevap">Cevap silinecek. Emin misin?</p>
-          <p data-k="forum.m.engelOnay" data-m="engelOnay">{ad} adlı üyenin gönderi ve cevaplarını artık görmeyeceksin. Engeli Hesabım sayfasından kaldırabilirsin. Devam edilsin mi?</p>
-          <p data-k="forum.m.engellendi" data-m="engellendi">Üye engellendi.</p>
-          <p data-k="forum.m.engelliGizlendi" data-m="engelliGizlendi">yazı engellediğin üyelerden olduğu için gizlendi.</p>
-          <p data-k="forum.m.sikayetNeden" data-m="sikayetNeden">Şikâyet nedenin (isteğe bağlı; ör. hasta bilgisi, hakaret, reklam):</p>
-          <p data-k="forum.m.sikayetAlindi" data-m="sikayetAlindi">Şikâyetin yöneticiye iletildi.</p>
-          <p data-k="forum.m.gizlendi" data-m="gizlendi">Gizlendi.</p>
-          <p data-k="forum.m.gosterildi" data-m="gosterildi">Yeniden görünür.</p>
-          <p data-k="forum.m.sikayetlerBaslik" data-m="sikayetlerBaslik">Şikâyetler (yönetici)</p>
-          <p data-k="forum.m.sikayetGit" data-m="sikayetGit">Gönderiye git</p>
-          <p data-k="forum.m.sikayetKapat" data-m="sikayetKapat">Şikâyeti kapat</p>
-          <p data-k="forum.m.gonderiOge" data-m="gonderiOge">Gönderi</p>
-          <p data-k="forum.m.cevapOge" data-m="cevapOge">Cevap</p>
-          <p data-k="forum.m.girisGerekli" data-m="girisGerekli">Yazmak için giriş yapman gerekiyor.</p>
-          <p data-k="forum.m.girisYap" data-m="girisYap">Giriş yap</p>
-          <p data-k="forum.m.dogrulaGerekli" data-m="dogrulaGerekli">Yazmak için e-posta adresini doğrulaman gerekiyor. Gelen kutundaki bağlantıya dokun, sonra sayfayı yenile.</p>
-          <p data-k="forum.m.gonderiBaslik" data-m="gonderiBaslik">Gönderi</p>
-          <p data-k="forum.m.yeniBaslik" data-m="yeniBaslik">Yeni gönderi</p>
-          <p data-k="forum.m.duzenleBaslik" data-m="duzenleBaslik">Gönderiyi düzenle</p>
-          <p data-k="forum.m.kurallar" data-m="kurallar">Topluluk kuralları: saygılı ol, hasta bilgisi paylaşma, reklam yapma. Kurallara uymayan yazılar yönetici tarafından gizlenebilir ya da silinebilir. Burada yazılanlar tıbbi tavsiye değildir.</p>
-          <!-- Moderasyon (2026-12-01): küfür süzgeci, bağlantı ve hız sınırı, şikâyet eşiği, askıya alma -->
-          <p data-k="forum.m.askida" data-m="askida">Hesabın kurallara aykırılık nedeniyle askıya alındı. Yazıları okuyabilirsin ama yazamazsın. Bir yanlışlık olduğunu düşünüyorsan yöneticiye ulaş.</p>
-          <p data-k="forum.m.kufurUyari" data-m="kufurUyari">Yazında uygun olmayan bir sözcük var: "{s}". Lütfen düzeltip yeniden gönder.</p>
-          <p data-k="forum.m.baglantiFazla" data-m="baglantiFazla">Bir yazıda en çok 1 bağlantı paylaşabilirsin.</p>
-          <p data-k="forum.m.baglantiYeni" data-m="baglantiYeni">Yeni üyeler ilk 24 saat bağlantı paylaşamaz. Bağlantıyı çıkarıp gönderebilirsin.</p>
-          <p data-k="forum.m.bekle" data-m="bekle">Çok hızlı yazıyorsun. {sn} saniye sonra yeniden dene.</p>
-          <p data-k="forum.m.zatenSikayet" data-m="zatenSikayet">Bu yazıyı daha önce şikâyet ettin.</p>
-          <p data-k="forum.m.incelemede" data-m="incelemede">İncelemede</p>
-          <p data-k="forum.m.incelemedeNot" data-m="incelemedeNot">Bu yazı birden fazla şikâyet aldığı için yönetici bakana kadar diğer üyelere gizlendi.</p>
-          <p data-k="forum.m.sikayetPanel" data-m="sikayetPanel">Açık şikâyet: {n}. Yönetim panelinde incele.</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <section id="depo" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#kutuphane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Kütüphane</span></a>
-        <h2 id="depo-bas">Şemalar</h2>
-      </div>
-      <div class="seg seg3 depo-seg" hidden role="group" aria-label="Depo bölümü">
-        <button type="button" id="seg-sema" aria-pressed="true">Şemalar</button>
-        <button type="button" id="seg-isitme" aria-pressed="false">İşitme cihazları</button>
-        <button type="button" id="seg-implant" aria-pressed="false">İşitsel implantlar</button>
-      </div>
-
-      <!-- Şemalar: işitme yolağı, refleks arkı, yenidoğan işitme taraması (alt düğmelerle) -->
-      <div id="p-sema" class="stack">
-      <div class="alt-seg" role="group" aria-label="Şema seç">
-        <button type="button" id="alt-yolak" aria-pressed="true">İşitme yolağı</button>
-        <button type="button" id="alt-refleks" aria-pressed="false">Refleks arkı</button>
-        <button type="button" id="alt-tarama" aria-pressed="false">Yenidoğan taraması</button>
-        <button type="button" id="alt-hafiza" aria-pressed="false">İşitsel hafıza</button>
-        <button type="button" id="alt-vor" aria-pressed="false">VOR yolağı</button>
-      </div>
-
-      <div id="p-yolak" class="stack">
-        <p class="lead" data-k="yolak.lead">Çıkan işitme yolağı kokleadan işitsel kortekse uzanır. Şemadaki bir basamağa dokun.</p>
-        <div class="figure">
-          <svg id="pathway" viewBox="0 0 360 600" role="group" aria-label="Çıkan işitme yolağı şeması"></svg>
-          <div class="legend">
-            <span><i class="dot r"></i>Sağ kulak</span>
-            <span><i class="dot l"></i>Sol kulak</span>
-            <span><i class="dash"></i>Karşı tarafa geçiş</span>
-          </div>
-        </div>
-        <article class="card" id="detail" aria-live="polite"></article>
-        <p class="note" data-k="yolak.not">Şema basitleştirilmiştir; ara bağlantılar ve kolikuluslar arası geçiş gösterilmemiştir. ABR dalga kaynakları yaklaşıktır ve birden fazla yapı bir dalgaya katkı verir; kaynaklara göre atamalar değişir.</p>
-      </div>
-
-      <div id="p-refleks" class="stack" hidden>
-        <p class="lead" data-k="refleks.lead">Kırmızı yollar sağ kulak uyarıldığında, mavi yollar sol kulak uyarıldığında çalışır. İpsilateral yolda yanıt uyarılan kulakta, kontralateral yolda karşı kulakta ölçülür. Bir basamağa dokun.</p>
-        <div class="figure">
-          <svg id="reflex" viewBox="0 0 360 510" role="group" aria-label="Akustik refleks arkı şeması"></svg>
-          <div class="legend">
-            <span><i class="ln r"></i>Sağ kulak uyarılınca</span>
-            <span><i class="ln l"></i>Sol kulak uyarılınca</span>
-            <span><i class="ln"></i>Kontralateral yol</span>
-            <span><i class="ln ip"></i>İpsilateral yol</span>
-          </div>
-        </div>
-        <article class="card" id="detail-r" aria-live="polite"></article>
-        <p class="note" data-k="refleks.not">Şema basitleştirilmiştir. Karşıya geçişin tam düzeyi kaynaklara göre farklı anlatılır; burada trapezoid cisim düzeyinde gösterilmiştir.</p>
-      </div>
-
-      <!-- Yenidoğan işitme taraması: iki akış şeması (app.js, TARAMA). Sağlık Bakanlığı akış şemalarına bakılarak yeniden çizildi. -->
-      <div id="p-tarama" class="stack" hidden>
-        <p class="lead" data-k="tarama.lead">Tarama ABR protokolünün akış şemaları. Bir kutuya dokun; ne zaman yapıldığı ve sonrasında ne olduğu aşağıda açılır.</p>
-        <div class="seg seg2" role="group" aria-label="Akış şeması seç">
-          <button type="button" id="tr-a" aria-pressed="true">Tarama ABR protokolü</button>
-          <button type="button" id="tr-b" aria-pressed="false">Yoğun bakım (5 günden fazla)</button>
-        </div>
-        <div id="tp-a" class="stack">
-          <div class="figure">
-            <svg id="tarama-a" viewBox="0 0 360 490" role="group" aria-label="Tarama ABR protokolü akış şeması"></svg>
-            <div class="legend">
-              <span><i class="akis-renk gecti"></i>Geçti</span>
-              <span><i class="akis-renk kaldi"></i>Kaldı</span>
-              <span><i class="akis-renk sevk"></i>Sevk</span>
-            </div>
-          </div>
-          <article class="card" id="detail-ta" aria-live="polite"></article>
-          <p class="note" data-k="tarama.a.not">1. tarama ABR doğumdan sonraki ilk 72 saat içinde (taburcu olmadan), 2. tarama ABR doğumdan sonraki 7–15 gün içinde, 3. tarama ABR doğumdan sonraki 15–30 gün içinde (30. günü geçmemeli) yapılır.</p>
-        </div>
-        <div id="tp-b" class="stack" hidden>
-          <div class="figure">
-            <svg id="tarama-b" viewBox="0 0 360 860" role="group" aria-label="5 günden fazla yoğun bakımda kalan bebeklerde tarama ABR akış şeması"></svg>
-            <div class="legend">
-              <span><i class="akis-renk gecti"></i>Geçti</span>
-              <span><i class="akis-renk kaldi"></i>Kaldı</span>
-              <span><i class="akis-renk sevk"></i>Sevk</span>
-            </div>
-          </div>
-          <article class="card" id="detail-tb" aria-live="polite"></article>
-          <p class="note" data-k="tarama.b.not">Test zamanlarıyla ilgili ayrıntılar «Yenidoğan İşitme Tarama Programında Tarama ABR Protokolü» belgesindedir.</p>
-        </div>
-        <p class="note" data-k="tarama.kaynak">Kaynak: T.C. Sağlık Bakanlığı Yenidoğan İşitme Taraması Programı, tarama ABR protokolü akış şemaları. Şemalar bu kaynağa bakılarak sadeleştirilip yeniden çizildi; güncel uygulama için programın son belgesine bakılmalıdır.</p>
-      </div>
-
-      <!-- İşitsel hafıza: Atkinson ve Shiffrin (1968) bellek modeli (app.js, HNODES). Ders slaytına bakılarak yeniden çizildi. -->
-      <div id="p-hafiza" class="stack" hidden>
-        <p class="lead" data-k="hafiza.lead">İşitsel bilgi bellekte üç aşamada işlenir: ekoik bellek, kısa süreli bellek ve uzun süreli bellek. Bir kutuya dokun; ne olduğu aşağıda açılır.</p>
-        <div class="figure">
-          <svg id="hafiza" viewBox="0 0 360 282" role="group" aria-label="İşitsel hafıza akış şeması"></svg>
-          <div class="legend">
-            <span><i class="akis-renk bellek"></i>Bellek</span>
-            <span><i class="akis-renk surec"></i>Süreç</span>
-            <span><i class="akis-renk sevk"></i>Bozulma</span>
-          </div>
-        </div>
-        <article class="card" id="detail-hf" aria-live="polite"></article>
-        <p class="note" data-k="hafiza.not">Süreler kaynaklara göre farklı verilir; şemadaki değerler yaklaşıktır.</p>
-        <p class="note" data-k="hafiza.kaynak">Kaynak: Atkinson ve Shiffrin (1968) bellek modelinden uyarlanmış ders slaytı. Şema bu slayta bakılarak yeniden çizildi.</p>
-      </div>
-
-      <!-- VOR yolağı (2026-11-26): yatay vestibülo-oküler refleks (app.js, VNODES). Kitap şekilleri, ders slaytı ve Wikipedia şemasına bakılarak özgün çizildi. -->
-      <div id="p-vor" class="stack" hidden>
-        <p class="lead" data-k="vor.lead">Vestibülo-oküler refleks (VOR), baş hareketi sırasında net görüşü korumak için başın hareketini telafi eden göz hareketleri oluşturur. Şema yatay VOR’u üstten gösterir. Başın dönüş yönünü seç; bir yapıya dokun.</p>
-        <div class="seg seg2" role="group" aria-label="Başın dönüş yönü">
-          <button type="button" id="vor-sola" aria-pressed="true">Baş sola</button>
-          <button type="button" id="vor-saga" aria-pressed="false">Baş sağa</button>
-        </div>
-        <div class="figure">
-          <svg id="vor" viewBox="0 0 360 540" role="group" aria-label="Yatay vestibülo-oküler refleks yolağı şeması"></svg>
-          <div class="legend">
-            <span><i class="ln l"></i>Sol kanal uyarılınca</span>
-            <span><i class="ln r"></i>Sağ kanal uyarılınca</span>
-            <span><i class="ln inh"></i>Baskılayıcı yol</span>
-            <span><i class="ln azal"></i>Etkinliği azalan yol</span>
-          </div>
-        </div>
-        <p class="vor-durum" id="vor-durum" aria-live="polite"></p>
-        <article class="card" id="detail-vor" aria-live="polite"></article>
-        <div class="card" id="vor-tablo"></div>
-        <p class="note" data-k="vor.not">Şema basitleştirilmiştir. VOR’un kanal-oküler (açısal) ve otolit-oküler (doğrusal) iki bileşeni vardır; burada yalnızca lateral kanalların açısal VOR’u çizildi. Retiküler formasyon, serebellum ve vertikal kanalların yolları gösterilmedi.</p>
-        <p class="note" data-k="vor.kaynak">Kaynak: Katz, Klinik Odyoloji (Türkçe baskı), Bölüm 20 Vestibüler Sistem Klinik Nörofizyolojisi (s. 386–391; Tablo 20.1–20.3, Şekil 20.9, 20.11, 20.12); İşitme ve Denge Sistemi-II, santral vestibüler sistem fizyolojisi (sl. 198–213); Vestibüler Sistem Değerlendirme, vHIT (sl. 4). Şema bu kaynaklara bakılarak yeniden çizildi.</p>
-      </div>
-      </div>
-
-      <!-- Cihaz kartlarını app.js çizer (DEVICES). Görsele dokununca goruntuleyici.js tam ekran açar. -->
-      <div id="p-isitme" class="stack" hidden>
-        <div class="board" id="dev-isitme"></div>
-      </div>
-
-      <div id="p-implant" class="stack" hidden>
-        <div class="stack dev-kume"><h3 data-k="implant.grup.koklear">Koklear</h3><div class="board" id="dev-koklear"></div></div>
-        <div class="stack dev-kume"><h3 data-k="implant.grup.kemik">Kemik iletim</h3><div class="board" id="dev-kemik"></div></div>
-        <div class="stack dev-kume"><h3 data-k="implant.grup.ortakulak">Orta kulak</h3><div class="board" id="dev-ortakulak"></div></div>
-        <div class="stack dev-kume"><h3 data-k="implant.grup.beyinsapi">Beyin sapı</h3><div class="board" id="dev-beyinsapi"></div></div>
-      </div>
-
-      <!-- İki cihaz panelinin ortak altı: not (cihaz.not) ve yöneticiye rozet yazıları. Yalnızca bu iki panelden biri açıkken görünür. -->
-      <div id="cihaz-alt" class="stack" hidden>
-        <p class="note" data-k="cihaz.temsili">Görseller temsilidir, belirli bir marka veya modeli göstermez.</p>
-        <p class="note" data-k="cihaz.not">Uygun işitme kaybı aralıkları ve endikasyonlar kaynağa, üreticiye ve kliniğe göre değişir.</p>
-        <div id="rozet-admin"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ODYOBOT -->
-  <section id="odybot" data-tab hidden>
-    <div class="stack">
-      <div class="stack" style="gap:6px">
-        <h2 data-k="odybot.baslik">OdyoBOT</h2>
-        <p class="lead" data-k="odybot.lead2">Vaka yorumlama asistanı. Vakalarım'daki vakaları alır; maskeleme kararlarını (hangi kulağa, ne zaman, ne kadar) ve akustik refleks örüntüsünü adım adım gösterir. Kuralları sabittir, tanı koymaz.</p>
-      </div>
-
-      <!-- Sohbet: bot mesajları ve kullanıcının seçimleri (odybot.js çizer) -->
-      <div class="sohbet" id="b-sohbet" aria-live="polite"></div>
-      <div class="b-secenek" id="b-secenek" role="group" aria-label="Seçenekler"></div>
-
-      <!-- Bot mesaj metinleri: yalnızca yöneticiye görünür, buradan düzenlenir. {n}, {i}, {vaka} yerine sayı/vaka adı gelir. -->
-      <details class="compose b-metinler" id="b-metinler">
-        <summary>OdyoBOT mesaj metinleri (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="odybot.m.merhaba" data-m="merhaba">Merhaba, ben OdyoBOT. Vakalarım'daki vakalarını yorumlamana yardım ederim: maskeleme kararları ve akustik refleks örüntüsü. Bir ya da birkaç vaka seç, sonra ne yapacağımızı seçersin.</p>
-          <p data-k="odybot.m.vakaYok" data-m="vakaYok">Vakalarım'da kayıtlı vaka yok. Önce bir vaka ekle, sonra buraya dön.</p>
-          <p data-k="odybot.m.secim" data-m="secim">Hangi vakalara bakalım? Birden fazla seçebilirsin.</p>
-          <p data-k="odybot.m.geldi" data-m="geldi">{n} vaka geldi. Sırayla bakacağız.</p>
-          <p data-k="odybot.m.gorev" data-m="gorev">Ne yapalım?</p>
-          <p data-k="odybot.m.gorevMaskeleme" data-m="gorevMaskeleme">Maskeleme kararları</p>
-          <p data-k="odybot.m.gorevRefleks" data-m="gorevRefleks">Akustik refleks yorumu</p>
-          <p data-k="odybot.m.gecRefleks" data-m="gecRefleks">Bu vakada refleks yorumu</p>
-          <p data-k="odybot.m.gecMaskeleme" data-m="gecMaskeleme">Bu vakada maskeleme</p>
-          <p data-k="odybot.m.kulaklik" data-m="kulaklik">Ölçümde hangi kulaklığı kullandın? Interaural attenüasyon (sesin bir kulaktan kafatası üzerinden öbür kulağa geçerken zayıflaması) değeri buna göre seçilir.</p>
-          <p data-k="odybot.m.vaka" data-m="vaka">Vaka {i}/{n}: {vaka}</p>
-          <p data-k="odybot.m.sonucGiris" data-m="sonucGiris">Kulaklık: {kulaklik}. Eşikler bu vakadan alındı. Değerler dB HL, maske düzeyleri dB EM (karşı kulağa).</p>
-          <p data-k="odybot.m.onKarar" data-m="onKarar">* Ön karar: karşı kulağın o frekansta kemik eşiği yok, iki kulağın hava eşikleri karşılaştırıldı. Bu yol bazı gerekli maskelemeleri kaçırabilir; kemik eşiği ölçülünce tekrar bak.</p>
-          <p data-k="odybot.m.tahmini" data-m="tahmini">En çok düzey, test kulağının maskesiz (görünürdeki) kemik eşiğiyle hesaplandı. Gerçek kemik eşiği daha kötüyse kullanılabilecek en çok düzey daha yüksektir.</p>
-          <p data-k="odybot.m.ikilem" data-m="ikilem">Maskeleme ikilemi: başlangıç düzeyi aşırı maskeleme sınırının üstünde. Plato bulunamayabilir; insert kulaklık kullanmayı düşün.</p>
-          <p data-k="odybot.m.darPlato" data-m="darPlato">Plato dar olabilir: başlangıç ile en çok düzey arasında 15 dB'den az var. Aşırı maskelemeye dikkat et.</p>
-          <p data-k="odybot.m.ikilemTahmini" data-m="ikilemTahmini">Olası maskeleme ikilemi: başlangıç düzeyi, maskesiz kemik eşiğiyle tahmin edilen en çok düzeyin üstünde. Gerçek kemik eşiği daha kötüyse sorun olmayabilir; plato sırasında eşik sürekli kayıyorsa aşırı maskelemeyi düşün. İki taraflı iletim tipi kayıpta insert kulaklık yardımcı olur.</p>
-          <p data-k="odybot.m.darPlatoTahmini" data-m="darPlatoTahmini">Plato dar olabilir (en çok düzey maskesiz kemik eşiğiyle tahmin edildi). Gerçek kemik eşiği daha kötüyse plato daha geniştir.</p>
-          <p data-k="odybot.m.kayitAsiri" data-m="kayitAsiri">Kayıttaki maske düzeyi hesaplanan en çok düzeyin üstünde; aşırı maskeleme olmuş olabilir.</p>
-          <p data-k="odybot.m.santral" data-m="santral">Not: Karşı kulağa maske verilince test kulağında yaklaşık 5 dB'lik eşik yükselmesi (santral maskeleme) olabilir. Bu eşiklerden çıkarılmaz; 5 dB'lik fark genelde anlamlı sayılmaz.</p>
-          <p data-k="odybot.m.taniYok" data-m="taniYok">Bu bir hesap yardımcısıdır, tanı koymaz. Kararı klinik değerlendirmenle birlikte ver.</p>
-          <p data-k="odybot.m.platoGiris" data-m="platoGiris">Plato (Hood) yöntemi: Maske karşı kulağa başlangıç düzeyinde verilir. Hasta duyarsa maske 5 dB artar; duymazsa ton 5 dB artar. Maske art arda 3 kez (15 dB) artırıldığı hâlde hasta aynı tonu duyuyorsa plato bulunmuştur.</p>
-          <p data-k="odybot.m.platoSoru" data-m="platoSoru">Ton {ton} dB HL, maske {maske} dB EM. Hasta tonu duydu mu?</p>
-          <p data-k="odybot.m.platoBulundu" data-m="platoBulundu">Plato bulundu. Maskeli eşik: {esik} dB HL (son maske {maske} dB EM). Vakalarım'da bu frekansı "maskeli" olarak güncelleyebilirsin.</p>
-          <p data-k="odybot.m.platoCevapYok" data-m="platoCevapYok">Ton cihaz sınırını ({ton} dB HL) aştı ve plato bulunamadı. Aşırı maskeleme yoksa bu kulakta bu frekansta ölçülebilir işitme yok (NR).</p>
-          <p data-k="odybot.m.platoAsiri" data-m="platoAsiri">Dikkat: maske hesaplanan en çok düzeyi ({enCok} dB EM) aştı. Eşik bundan sonra kayıyorsa aşırı maskeleme olabilir.</p>
-          <p data-k="odybot.m.bulunamadi" data-m="bulunamadi">Bu vaka bulunamadı; silinmiş olabilir.</p>
-          <p data-k="odybot.m.bitti" data-m="bitti">Seçtiğin vakaların hepsine baktık.</p>
-          <p data-k="odybot.m.rkBaslik" data-m="rkBaslik">Akustik refleks örüntüsü</p>
-          <p data-k="odybot.m.rkGiris" data-m="rkGiris">Kulak adı uyaranın verildiği kulaktır (sağ kontra: uyaran sağda, prob solda). Bir yolda girilen frekansların hepsi "Yok" ise ya da o yola hiç değer girilmemişse refleks yok sayılır; yükselmiş eşikler "var" kabul edilir.</p>
-          <p data-k="odybot.m.rkVeriYok" data-m="rkVeriYok">Bu vakada akustik refleks girilmemiş.</p>
-          <p data-k="odybot.m.rkGirilmedi" data-m="rkGirilmedi">Değer girilmeyen yollar "yok" sayıldı: {liste}. Bu yolları ölçmediysen yorum yanıltıcı olabilir.</p>
-          <p data-k="odybot.m.rkGirilmediKisa" data-m="rkGirilmediKisa">değer girilmedi</p>
-          <p data-k="odybot.m.rkLejant" data-m="rkLejant">Renkli çizgi: refleks var (kırmızı sağdan, mavi soldan uyaran; noktalı ipsilateral, düz kontralateral). Gri kesikli: refleks yok. Turuncu: olası bölge.</p>
-          <p data-k="odybot.m.rkHepsiVar" data-m="rkHepsiVar">Bütün refleksler var. Bu, ölçülen frekanslarda orta kulak, koklea, 8. sinir, beyin sapı ve 7. sinir yolunun işlediğiyle uyumludur.</p>
-          <p data-k="odybot.m.rkHepsiYokBaslik" data-m="rkHepsiYokBaslik">Bütün refleksler yok.</p>
-          <p data-k="odybot.m.rkHepsiYok" data-m="rkHepsiYok">Tek bir bölgeyle açıklanamaz; iki tarafın birlikte etkilenmesi gerekir. Olası birleşimler aşağıda. İşitsel nöropati spektrum bozukluğunda da refleks beklenmez; prob ya da cihaz sorununu da dışla.</p>
-          <p data-k="odybot.m.rkBirlesimBaslik" data-m="rkBirlesimBaslik">İki örüntünün birleşimi</p>
-          <p data-k="odybot.m.rkBirlesim" data-m="rkBirlesim">Bu örüntü tek bir bölgeyle açıklanamıyor; iki tanımlı örüntünün birlikte görülmesiyle uyumlu. Olası birleşimler (şemada turuncu):</p>
-          <p data-k="odybot.m.rkIpsiTekBaslik" data-m="rkIpsiTekBaslik">Yalnız ipsilateral refleks yok: {liste}</p>
-          <p data-k="odybot.m.rkIpsiTek" data-m="rkIpsiTek">Kontralateral refleksler varken yalnız ipsilateralin yok olması tanımlı bir örüntü değildir ve tek başına yer göstermez. İpsilateral ölçüm artefakta daha yatkındır (uyaran ve prob tonu aynı kulakta). Prob yerleşimini kontrol edip ölçümü tekrarla; sürerse diğer bulgularla birlikte değerlendir.</p>
-          <p data-k="odybot.m.rkAd_dikey" data-m="rkAd_dikey">dikey ({taraf})</p>
-          <p data-k="odybot.m.rkAd_capraz" data-m="rkAd_capraz">çapraz ({taraf})</p>
-          <p data-k="odybot.m.rkAd_tersL" data-m="rkAd_tersL">ters L ({taraf})</p>
-          <p data-k="odybot.m.rkAd_yatay" data-m="rkAd_yatay">yatay</p>
-          <p data-k="odybot.m.rkAd_tekKutu" data-m="rkAd_tekKutu">tek kutu ({taraf})</p>
-          <p data-k="odybot.m.rkAd_ipsiTek" data-m="rkAd_ipsiTek">yalnız {taraf} ipsi</p>
-          <p data-k="odybot.m.rk_ipsiTek" data-m="rk_ipsiTek">Yalnız {taraf} ipsilateral yokluğu yer göstermez; ölçümü tekrarla.</p>
-          <p data-k="odybot.m.rkOruntu_dikey" data-m="rkOruntu_dikey">Dikey örüntü: prob {taraf} kulaktayken refleks yok.</p>
-          <p data-k="odybot.m.rkOruntu_capraz" data-m="rkOruntu_capraz">Çapraz (diyagonal) örüntü: uyaran {taraf} kulağa verilince refleks yok.</p>
-          <p data-k="odybot.m.rkOruntu_tersL" data-m="rkOruntu_tersL">Ters L örüntüsü: iki kontralateral refleks ve {taraf} ipsilateral refleks yok.</p>
-          <p data-k="odybot.m.rkOruntu_yatay" data-m="rkOruntu_yatay">Yatay örüntü: iki kontralateral refleks yok, ipsilateraller var.</p>
-          <p data-k="odybot.m.rkOruntu_tekKutu" data-m="rkOruntu_tekKutu">Tek kutu örüntüsü: yalnızca {taraf} kontralateral refleks yok.</p>
-          <p data-k="odybot.m.rkOlasi" data-m="rkOlasi">Bu örüntüyü tek başına açıklayabilecek bölgeler (şemada turuncu):</p>
-          <p data-k="odybot.m.rkAday_ortaHafif" data-m="rkAday_ortaHafif">{Taraf} orta kulak (hafif bir bozukluk bile prob kulağında refleksi siler)</p>
-          <p data-k="odybot.m.rkAday_n7" data-m="rkAday_n7">{Taraf} 7. sinir (yüz siniri, stapedius dalının çıktığı yerden önce)</p>
-          <p data-k="odybot.m.rkAday_afferent" data-m="rkAday_afferent">{Taraf} koklea (ileri kayıp), 8. sinir ya da koklear çekirdek; refleks bunları tek başına ayırt etmez</p>
-          <p data-k="odybot.m.rkAday_ortaBelirgin" data-m="rkAday_ortaBelirgin">{Taraf} orta kulak (uyaranı da zayıflatan iletim bozukluğu)</p>
-          <p data-k="odybot.m.rkAday_beyinSapiYan" data-m="rkAday_beyinSapiYan">Beyin sapı, {taraf} yana yakın</p>
-          <p data-k="odybot.m.rkAday_ortaHat" data-m="rkAday_ortaHat">Beyin sapında orta hat (karşıya geçen yollar)</p>
-          <p data-k="odybot.m.rkAday_gecis" data-m="rkAday_gecis">Beyin sapı: {taraf} taraftan karşıya geçen yol</p>
-          <p data-k="odybot.m.rk_timpDestek" data-m="rk_timpDestek">{Taraf} timpanogram Tip {tip}: orta kulak açıklamasını destekler.</p>
-          <p data-k="odybot.m.rk_timpNormal" data-m="rk_timpNormal">{Taraf} timpanogram Tip A: orta kulak normal görünüyor; diğer açıklama daha olası.</p>
-          <p data-k="odybot.m.rk_timpYok" data-m="rk_timpYok">{Taraf} timpanogram girilmemiş; orta kulak açıklaması için timpanometriye bak.</p>
-          <p data-k="odybot.m.rk_abg" data-m="rk_abg">{Taraf} kulakta hava-kemik farkı {abg} dB: iletim bileşeni var.</p>
-          <p data-k="odybot.m.rk_esikIleri" data-m="rk_esikIleri">{Taraf} kulakta bu frekanslarda hava yolu eşiği {db} dB HL: ileri kayıp refleksin yokluğunu açıklayabilir (80 dB üstünde refleks alınmayabilir).</p>
-          <p data-k="odybot.m.rk_esikOrta" data-m="rk_esikOrta">{Taraf} kulakta bu frekanslarda hava yolu eşiği {db} dB HL: refleks eşiği yükselmiş, cihaz sınırında alınamamış olabilir.</p>
-          <p data-k="odybot.m.rk_esikIyi" data-m="rk_esikIyi">{Taraf} kulakta bu frekanslarda hava yolu eşiği {db} dB HL: bu düzeyde kayıp refleksin yokluğunu açıklamaz; 8. sinir ve beyin sapı açısından ABR ile değerlendir.</p>
-          <p data-k="odybot.m.rk_esikYok" data-m="rk_esikYok">{Taraf} kulakta bu frekanslarda hava yolu eşiği girilmemiş.</p>
-          <p data-k="odybot.m.rk_n7" data-m="rk_n7">Yüz siniri işlevini değerlendir.</p>
-          <p data-k="odybot.m.rk_beyinSapi" data-m="rk_beyinSapi">Beyin sapı açıklaması ABR ve diğer bulgularla birlikte değerlendirilir.</p>
-          <p data-k="odybot.m.rkKismi" data-m="rkKismi">Bazı frekanslarda yok (örüntüye katılmadı, o yol "var" sayıldı): {liste}.</p>
-          <p data-k="odybot.m.rkKaynak" data-m="rkKaynak">Kaynak: Jerger ve Jerger (1977) refleks örüntüleri (Clark, Open Access Guide to Audiology and Hearing Aids for Otolaryngologists, "Acoustic (stapedius) reflexes", Tablo 1) ve ders slaytı (akustik refleksler, slayt 22–28).</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- AYARLAR -->
-  <section id="ayarlar" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#anasayfa" data-geri="anasayfa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ana sayfa</span></a>
-        <h2 data-k="ayar.baslik">Ayarlar</h2>
-      </div>
-      <div class="stack ayar-grup">
-        <h3 data-k="ayar.tema.baslik">Tema</h3>
-        <div class="seg seg3" role="group" aria-label="Tema: açık ya da koyu görünüm">
-          <button type="button" data-gorunum="auto" aria-pressed="true">Otomatik</button>
-          <button type="button" data-gorunum="light" aria-pressed="false">Açık</button>
-          <button type="button" data-gorunum="dark" aria-pressed="false">Koyu</button>
-        </div>
-        <p class="note" data-k="ayar.tema.not">Otomatik, telefonunun açık/koyu ayarına uyar. Seçim yalnızca bu cihazda saklanır.</p>
-      </div>
-      <div class="stack ayar-grup">
-        <h3 data-k="ayar.renk.baslik">Renk</h3>
-        <div class="palgrid" id="palettes-kisi" role="group" aria-label="Renk teması"></div>
-        <span hidden id="renk-varsayilan-ad" data-k="ayar.renk.varsayilan">Varsayılan</span>
-        <p class="note" data-k="ayar.renk.not">"Varsayılan" uygulamanın genel rengini kullanır. Seçim yalnızca bu cihazda saklanır.</p>
-      </div>
-      <div class="stack ayar-grup">
-        <h3 data-k="ayar.desen.baslik">Arka plan deseni</h3>
-        <div class="desen-grid" role="group" aria-label="Arka plan deseni">
-          <button type="button" class="desen-sec" data-desen-sec="varsayilan" aria-pressed="true"><span class="desen-onizleme d-izgara" id="desen-vars-onizleme" aria-hidden="true"></span><span data-k="ayar.desen.varsayilan">Varsayılan</span></button>
-          <button type="button" class="desen-sec" data-desen-sec="yok" aria-pressed="false"><span class="desen-onizleme d-yok" aria-hidden="true"></span><span data-k="ayar.desen.yok">Desensiz</span></button>
-          <button type="button" class="desen-sec" data-desen-sec="dalga" aria-pressed="false"><span class="desen-onizleme d-dalga" aria-hidden="true"></span><span data-k="ayar.desen.dalga">Ses dalgası</span></button>
-          <button type="button" class="desen-sec" data-desen-sec="izgara" aria-pressed="false"><span class="desen-onizleme d-izgara" aria-hidden="true"></span><span data-k="ayar.desen.izgara">Odyogram</span></button>
-          <button type="button" class="desen-sec" data-desen-sec="nokta" aria-pressed="false"><span class="desen-onizleme d-nokta" aria-hidden="true"></span><span data-k="ayar.desen.nokta">Nokta</span></button>
-        </div>
-        <p class="note" data-k="ayar.desen.not">"Varsayılan" uygulamanın genel desenini kullanır. Desen yalnızca sayfanın zemininde görünür, kartların içine girmez. Seçim yalnızca bu cihazda saklanır.</p>
-      </div>
-      <div class="stack ayar-grup">
-        <h3 data-k="ayar.dil.baslik">Dil</h3>
-        <div class="seg seg1" role="group" aria-label="Dil">
-          <button type="button" aria-pressed="true" lang="tr">Türkçe</button>
-        </div>
-        <p class="note" data-k="ayar.dil.not">Şimdilik yalnızca Türkçe. Başka diller ileride eklenecek.</p>
-      </div>
-      <div class="stack ayar-grup">
-        <h3 data-k="ayar.yasal.baslik">Yasal bilgiler</h3>
-        <div class="yasal-baglantilar">
-          <a class="linkbtn" href="#yasal/uyari" data-k="ayar.yasal.uyari">Tıbbi uyarı</a>
-          <a class="linkbtn" href="#yasal/kosullar" data-k="ayar.yasal.kosullar">Kullanım koşulları</a>
-          <a class="linkbtn" href="#yasal/kvkk" data-k="ayar.yasal.kvkk">KVKK aydınlatma metni</a>
-          <a class="linkbtn" href="#yasal/gizlilik" data-k="ayar.yasal.gizlilik">Gizlilik politikası</a>
-        </div>
-      </div>
-      <!-- Hesap (4. adım, uye.js). Üyelik kapalıyken eskisi gibi yalnızca "Yönetici girişi"; açıkken herkese "Giriş yap"; giriş yapınca "Hesabım". -->
-      <div class="stack ayar-grup" id="ayar-giris">
-        <div class="stack" id="ayar-yonetici-giris" style="gap:8px">
-          <h3 data-k="ayar.yonetici.baslik">Yönetici</h3>
-          <p class="note" data-k="ayar.yonetici.not">İlan, haber, ders notu ve metinleri yöneten kişi içindir.</p>
-        </div>
-        <div class="stack" id="ayar-uye-giris" style="gap:8px" hidden>
-          <h3 data-k="uye.ayar.baslik">Hesap</h3>
-          <p class="note" data-k="uye.ayar.not">Üyelik isteğe bağlıdır. Giriş yapınca favori notların ve sözlükteki ilerlemen telefonun ile bilgisayarın arasında eşitlenir. Vaka kayıtların hiçbir zaman sunucuya gönderilmez.</p>
-        </div>
-        <a class="btn ayar-giris-btn" href="#giris" id="login-link">Yönetici girişi</a>
-      </div>
-      <div class="stack ayar-grup" id="ayar-hesap" hidden>
-        <h3 data-k="uye.hesap.baslik">Hesabım</h3>
-        <p class="note" id="hs-kim"></p>
-        <div class="admin-bar"><a class="btn" href="#hesap" id="hs-git">Hesap ayarları</a><button class="btn" type="button" id="hs-cikis">Çıkış yap</button></div>
-      </div>
-      <!-- Yönetici (2026-12-01): bütün yönetim işleri Yönetim panelinde (#yonetim, yonetim.js) -->
-      <div class="stack ayar-grup" id="ayar-body" hidden>
-        <h3>Yönetim</h3>
-        <a class="yp-giris-kart" href="#yonetim">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-          <span><b>Yönetim paneli</b><small>Üyeler, şikâyetler, küfür süzgeci, bütün yazılar, tema ve üyelik</small></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- YÖNETİM PANELİ (2026-12-01, yonetim.js). Yalnızca yönetici; adresler #yonetim/ozet|uyeler|topluluk|icerik|ayarlar.
-       Panelin kendi yazıları yönetim aracı olduğu için düzenlenebilir değildir (kullanıcıya görünmez). -->
-  <section id="yonetim" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ayarlar</span></a>
-        <h2>Yönetim paneli</h2>
-      </div>
-      <div class="yp-yetkisiz" id="yp-yetkisiz">
-        <p class="note">Bu sayfa yalnızca yöneticiye açıktır.</p>
-        <a class="btn" href="#giris">Giriş yap</a>
-      </div>
-      <div class="stack" id="yp" hidden>
-        <nav class="yp-sekmeler" aria-label="Yönetim bölümleri">
-          <a href="#yonetim/ozet" data-yp="ozet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg><span>Özet</span></a>
-          <a href="#yonetim/uyeler" data-yp="uyeler"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.8 2.5 3 5.2"/></svg><span>Üyeler</span></a>
-          <a href="#yonetim/topluluk" data-yp="topluluk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg><span>Topluluk</span><b class="yp-rozet" id="yp-rozet-top" hidden></b></a>
-          <a href="#yonetim/icerik" data-yp="icerik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>İçerik</span></a>
-          <a href="#yonetim/ayarlar" data-yp="ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ayarlar</span></a>
-        </nav>
-        <div class="yp-bolum stack" data-yp-bolum="ozet" id="yp-ozet"></div>
-        <div class="yp-bolum stack" data-yp-bolum="uyeler" id="yp-uyeler" hidden></div>
-        <div class="yp-bolum stack" data-yp-bolum="topluluk" id="yp-topluluk" hidden></div>
-        <div class="yp-bolum stack" data-yp-bolum="icerik" id="yp-icerik" hidden></div>
-        <div class="yp-bolum stack" data-yp-bolum="ayarlar" hidden>
-          <div class="yp-kart stack">
-            <h3>Düzenleme modu</h3>
-            <p class="note">Açıkken sayfalardaki yazılar kesik çerçeveyle işaretlenir; dokununca düzenleme penceresi açılır. Kapalıyken site, normal kullanıcının gördüğü gibi görünür. Seçim yalnızca bu cihazda saklanır.</p>
-            <label class="yp-anahtar"><input type="checkbox" role="switch" id="yp-duzen"><span>Düzenleme modu</span></label>
-          </div>
-          <div class="yp-kart stack">
-            <h3>Üyelik</h3>
-            <p class="note">Açınca herkes Ayarlar'dan hesap oluşturabilir (e-posta ya da Google). Gizlilik politikası ve KVKK aydınlatma metni hazır olmadan açma.</p>
-            <label class="yp-anahtar"><input type="checkbox" role="switch" id="uye-kayit-acik"><span>Yeni üye kaydı açık</span></label>
-            <div class="msg" id="uye-kayit-msg" role="status"></div>
-          </div>
-          <div class="yp-kart stack">
-            <h3>Renk teması</h3>
-            <p class="note">Seçtiğin tema, Ayarlar'dan kendi rengini seçmemiş herkeste görünür (varsayılan renk). Kendi rengini seçen kişiler kendi seçimini görür; sen de kendi cihazında başka bir renk seçtiysen bu değişikliği kendi ekranında görmezsin.</p>
-            <div class="palgrid" id="palettes"></div>
-            <div class="msg" id="pal-msg" role="status"></div>
-          </div>
-          <div class="yp-kart stack">
-            <h3>Arka plan deseni</h3>
-            <p class="note">Seçtiğin desen, Ayarlar'dan kendi desenini seçmemiş herkeste görünür (varsayılan desen). Kendi desenini seçen kişiler kendi seçimini görür.</p>
-            <div class="desen-grid">
-              <button type="button" class="desen-sec" data-desen-yon="yok" aria-pressed="false"><span class="desen-onizleme d-yok" aria-hidden="true"></span><span>Desensiz</span></button>
-              <button type="button" class="desen-sec" data-desen-yon="dalga" aria-pressed="false"><span class="desen-onizleme d-dalga" aria-hidden="true"></span><span>Ses dalgası</span></button>
-              <button type="button" class="desen-sec" data-desen-yon="izgara" aria-pressed="true"><span class="desen-onizleme d-izgara" aria-hidden="true"></span><span>Odyogram</span></button>
-              <button type="button" class="desen-sec" data-desen-yon="nokta" aria-pressed="false"><span class="desen-onizleme d-nokta" aria-hidden="true"></span><span>Nokta</span></button>
-            </div>
-            <div class="msg" id="desen-msg" role="status"></div>
-          </div>
-          <div class="yp-kart stack">
-            <h3>Diğer yönetim yerleri</h3>
-            <div class="yp-baglantilar">
-              <a class="btn" href="#duyurular/yeni">Yeni duyuru ekle</a>
-              <a class="btn" href="#notlar">Ders notlarını yönet</a>
-              <a class="btn" href="#sozluk">Terimler sözlüğü</a>
-            </div>
-            <p class="note">Ders notu ve konu başlıkları Ders notları sayfasının altındaki panelde; sözlük terimleri Terimler sözlüğü sayfasının altında.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- YÖNETİCİ GİRİŞİ -->
-  <section id="giris" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ayarlar</span></a>
-        <h2 id="g-baslik">Yönetici girişi</h2>
-      </div>
-      <p class="lead" id="g-lead">Bu sayfa yalnızca ilan, haber, ders notları ve cihaz açıklamalarını yöneten kişi içindir.</p>
-      <div class="seg seg2" id="g-kip" role="group" aria-label="Giriş ya da hesap oluşturma" hidden>
-        <button type="button" data-kip="giris" aria-pressed="true">Giriş yap</button>
-        <button type="button" data-kip="kayit" aria-pressed="false">Hesap oluştur</button>
-      </div>
-      <div class="stack" id="g-google-kutu" style="gap:8px" hidden>
-        <button class="btn g-google" type="button" id="g-google">Google ile devam et</button>
-        <p class="note g-google-not" id="g-google-not" hidden></p>
-        <p class="note g-ayrac" id="g-ya-da">ya da e-posta ile</p>
-      </div>
-      <form class="f" id="login-form" style="padding:0">
-        <div class="fld"><label for="l-email">E-posta</label><input id="l-email" type="email" inputmode="email" autocomplete="username" required></div>
-        <div class="fld"><label for="l-pass">Şifre</label><input id="l-pass" type="password" autocomplete="current-password" required minlength="6"></div>
-        <div class="stack" id="g-kayit-alan" style="gap:12px" hidden>
-          <div class="fld"><label for="g-ad" id="g-ad-et" data-k="uye.etiket.adKayit">Görünen ad (isteğe bağlı)</label><input id="g-ad" type="text" maxlength="40" autocomplete="nickname"></div>
-          <div class="fld"><label for="g-meslek" id="g-meslek-et" data-k="uye.etiket.meslekKayit">Meslek durumu (isteğe bağlı)</label><select id="g-meslek"></select></div>
-          <div class="fld"><label for="g-alan" id="g-alan-et" data-k="uye.etiket.alanKayit">Çalışma alanı (isteğe bağlı, Topluluk'ta rozet olarak görünür)</label><select id="g-alan"></select></div>
-          <p class="note" id="g-kayit-not" data-k="uye.kayit.not">Gerçek adını yazmak zorunda değilsin. Hasta bilgisi hiçbir yere yazılmaz.</p>
-        </div>
-        <label class="g-onay" id="g-onay-kutu" hidden><input type="checkbox" id="g-onay"> <span><a href="#yasal/kosullar" id="g-onay-kosul">Kullanım koşullarını</a> okudum ve kabul ediyorum. <a href="#yasal/kvkk" id="g-onay-kvkk">KVKK aydınlatma metnini</a> ve <a href="#yasal/gizlilik" id="g-onay-gizlilik">gizlilik politikasını</a> okudum.</span></label>
-        <div class="admin-bar"><button class="btn primary" type="submit" id="l-send">Giriş yap</button><button class="linkbtn" type="button" id="g-unuttum" hidden>Şifremi unuttum</button></div>
-        <div class="msg" id="l-msg" role="status"></div>
-      </form>
-    </div>
-  </section>
-
-  <!-- YASAL METİNLER (4. adım, 2026-11-21; yasal.js). #yasal/uyari, #yasal/kosullar, #yasal/kvkk, #yasal/gizlilik.
-       Claude'un TASLAĞI: proje sahibi ve tercihen bir hukukçu doğrulayacak; köşeli parantezli yerler doldurulacak. Her paragraf yönetici düzenler. -->
-  <section id="yasal" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#ayarlar" id="yasal-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri</span></a>
-        <h2 id="yasal-ust" data-k="yasal.ust">Yasal bilgiler</h2>
-      </div>
-      <article class="yasal-sayfa" data-yasal="uyari" hidden>
-        <h2 data-k="yasal.uyari.baslik" class="yasal-baslik">Tıbbi uyarı</h2>
-        <p data-k="yasal.uyari.1">OdyoBOT, odyoloji öğrencileri ve klinisyenler için hazırlanmış bir eğitim ve başvuru uygulamasıdır. Tıbbi cihaz değildir; tanı koymaz, tedavi önermez ve klinik değerlendirmenin yerine geçmez.</p>
-        <ul class="yasal-liste">
-          <li data-k="yasal.uyari.2">OdyoBOT asistanının önerileri (maskeleme kararları, akustik refleks yorumu) girilen değerlere göre sabit kurallarla hesaplanır. Sonuçlar bir yardımcıdır; klinik karar ve sorumluluk uygulayan uzmana aittir.</li>
-          <li data-k="yasal.uyari.3">Ders notları, terimler sözlüğü, şemalar, 3D modeller ve animasyonlar şematik ve eğitim amaçlıdır. Klinik sınır değerler kaynağa, yaşa ve kliniğe göre değişebilir; her zaman kendi kaynağınla doğrula.</li>
-          <li data-k="yasal.uyari.4">Vakalarım bölümüne girilen kayıtlar yalnızca senin cihazında saklanır. Hasta adı, kimlik numarası, doğum tarihi gibi tanımlayıcı bilgiler girme.</li>
-          <li data-k="yasal.uyari.5">Topluluk bölümünde yazılanlar üyelerin kişisel görüşleridir; tıbbi tavsiye değildir.</li>
-        </ul>
-        <p class="note yasal-tarih" data-k="yasal.uyari.tarih">Son güncelleme: 21 Kasım 2026 (taslak)</p>
-      </article>
-      <article class="yasal-sayfa" data-yasal="kosullar" hidden>
-        <h2 data-k="yasal.kosullar.baslik" class="yasal-baslik">Kullanım koşulları</h2>
-        <p data-k="yasal.kosullar.1">Bu koşullar OdyoBOT uygulamasının (bundan sonra "uygulama") kullanımını düzenler. Uygulamayı kullanarak ve hesap oluşturarak bu koşulları kabul etmiş olursun.</p>
-        <h3 data-k="yasal.kosullar.2">1. Hizmet</h3>
-        <p data-k="yasal.kosullar.3">Uygulama ücretsizdir ve eğitim amaçlıdır (bkz. Tıbbi uyarı). Uygulamanın her bölümü üyeliksiz kullanılabilir; üyelik yalnızca cihazlar arası eşitleme ve Topluluk bölümünde yazmak için gereklidir. Hizmet "olduğu gibi" sunulur; kesintisiz ya da hatasız çalışacağı garanti edilmez.</p>
-        <h3 data-k="yasal.kosullar.4">2. Hesap</h3>
-        <ul class="yasal-liste">
-          <li data-k="yasal.kosullar.5">Hesap oluşturmak için 18 yaşını doldurmuş olmalısın.</li>
-          <li data-k="yasal.kosullar.6">Hesabının ve şifrenin güvenliğinden sen sorumlusun. Görünen ad olarak takma ad kullanabilirsin; başkasının adını ya da kimliğini kullanamazsın.</li>
-          <li data-k="yasal.kosullar.7">Hesabını istediğin zaman Ayarlar → Hesabım → Hesabı sil ile kalıcı olarak silebilirsin.</li>
-        </ul>
-        <h3 data-k="yasal.kosullar.8">3. Topluluk kuralları</h3>
-        <ul class="yasal-liste">
-          <li data-k="yasal.kosullar.9">Hasta adı, kimlik numarası, doğum tarihi, fotoğraf gibi bir kişiyi tanımlayabilecek hiçbir bilgi paylaşma. Vakalardan yalnızca anonim bilgilerle (yaş grubu, bulgular) söz et.</li>
-          <li data-k="yasal.kosullar.10">Saygılı ol: hakaret, taciz, ayrımcılık, tehdit içeren yazılar yasaktır.</li>
-          <li data-k="yasal.kosullar.11">Reklam, spam, yanıltıcı ya da yasa dışı içerik ve başkasının telif hakkını ihlal eden içerik paylaşma.</li>
-          <li data-k="yasal.kosullar.12">Kurallara uymayan yazılar yönetici tarafından gizlenebilir ya da silinebilir; kuralları tekrar tekrar ihlal eden hesapların kullanımı kısıtlanabilir. Uygunsuz bir yazıyı "Şikâyet et" ile bildirebilirsin.</li>
-        </ul>
-        <h3 data-k="yasal.kosullar.13">4. İçerik ve haklar</h3>
-        <p data-k="yasal.kosullar.14">Topluluk bölümüne yazdıklarının sorumluluğu sana aittir. Yazdıklarının uygulamada diğer kullanıcılara gösterilmesine izin vermiş olursun; yazılarını istediğin zaman düzenleyebilir ya da silebilirsin.</p>
-        <p data-k="yasal.kosullar.15">Uygulamadaki özgün metin, şema ve tasarımlar uygulamanın sahibine aittir. Üçüncü taraf içerikler kendi lisanslarıyla kullanılır (ör. 3D kulak modeli: OpenEar, CC BY 4.0; Artec 3D kulak taraması, CC BY 3.0); kaynaklar ilgili sayfalarda belirtilir.</p>
-        <h3 data-k="yasal.kosullar.16">5. Sorumluluğun sınırı</h3>
-        <p data-k="yasal.kosullar.17">Uygulamadaki bilgilere dayanılarak verilen kararlardan, uygulamanın kullanılamamasından ya da kullanıcıların paylaştığı içeriklerden doğan zararlardan, yasaların izin verdiği ölçüde uygulamanın sahibi sorumlu tutulamaz.</p>
-        <h3 data-k="yasal.kosullar.18">6. Değişiklikler ve iletişim</h3>
-        <p data-k="yasal.kosullar.19">Bu koşullar güncellenebilir; önemli değişiklikler uygulama içinde duyurulur. Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Sorular için: [iletişim e-posta adresi].</p>
-        <p class="note yasal-tarih" data-k="yasal.kosullar.tarih">Son güncelleme: 21 Kasım 2026 (taslak)</p>
-      </article>
-      <article class="yasal-sayfa" data-yasal="kvkk" hidden>
-        <h2 data-k="yasal.kvkk.baslik" class="yasal-baslik">KVKK aydınlatma metni</h2>
-        <p data-k="yasal.kvkk.1">6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") madde 10 uyarınca, OdyoBOT uygulamasında hangi kişisel verilerinin, hangi amaçla ve nasıl işlendiği aşağıda açıklanmıştır.</p>
-        <h3 data-k="yasal.kvkk.2">1. Veri sorumlusu</h3>
-        <p data-k="yasal.kvkk.3">Veri sorumlusu: [Veri sorumlusunun adı soyadı]. İletişim: [iletişim e-posta adresi].</p>
-        <h3 data-k="yasal.kvkk.4">2. İşlenen kişisel veriler</h3>
-        <ul class="yasal-liste">
-          <li data-k="yasal.kvkk.5">Kimlik ve iletişim: e-posta adresi (giriş için; Google ile girersen Google hesabındaki e-posta ve ad), görünen ad (takma ad olabilir).</li>
-          <li data-k="yasal.kvkk.6">Mesleki bilgi (isteğe bağlı): meslek durumu (ör. öğrenci, odyolog, akademisyen, hekim) ve çalışma alanı (ör. klinik, işitme cihazları, işitsel implantlar, rehabilitasyon).</li>
-          <li data-k="yasal.kvkk.7">Kullanım bilgileri: favori notlar, sözlük öğrenme durumu, engellediğin üyeler, Topluluk gönderi ve cevapların, şikâyetlerin ve bunların tarihleri.</li>
-          <li data-k="yasal.kvkk.7b">Moderasyon bilgileri: kayıt ve son giriş zamanı, e-posta doğrulama durumu, giriş yolu, son yazma zamanı (art arda yazmayı sınırlamak için), aldığın şikâyet sayısı ve hesabın askıya alındıysa bunun kaydı. Bu bilgileri ve e-posta adresini yalnızca uygulama yöneticisi görür.</li>
-          <li data-k="yasal.kvkk.8">İşlem güvenliği: hesap kimliği, giriş kayıtları ve hizmet sağlayıcıların tuttuğu teknik kayıtlar (ör. IP adresi).</li>
-        </ul>
-        <p data-k="yasal.kvkk.9">Vakalarım bölümüne girilen vaka kayıtları ve fotoğraflar yalnızca cihazında saklanır, sunucuya hiçbir zaman gönderilmez. Uygulama sağlık verisi toplamaz; Topluluk bölümünde hasta bilgisi paylaşılması yasaktır. Uygulamada reklam ya da kullanım ölçümü (analitik) çerezi yoktur.</p>
-        <h3 data-k="yasal.kvkk.10">3. İşleme amaçları ve hukuki sebepler</h3>
-        <ul class="yasal-liste">
-          <li data-k="yasal.kvkk.11">Üyelik hesabının oluşturulması ve yönetilmesi, cihazlar arası eşitleme, Topluluk özelliklerinin sunulması: üyelik sözleşmesinin kurulması ve ifası (KVKK m. 5/2-c).</li>
-          <li data-k="yasal.kvkk.12">Güvenliğin sağlanması, kötüye kullanımın önlenmesi, şikâyetlerin incelenmesi ve moderasyon: veri sorumlusunun meşru menfaati (KVKK m. 5/2-f).</li>
-          <li data-k="yasal.kvkk.13">Yasal yükümlülüklerin yerine getirilmesi ve yetkili kurumların taleplerinin karşılanması: hukuki yükümlülük (KVKK m. 5/2-ç).</li>
-        </ul>
-        <h3 data-k="yasal.kvkk.14">4. Toplama yöntemi</h3>
-        <p data-k="yasal.kvkk.15">Kişisel verilerin, uygulamayı kullanırken senin girdiğin bilgilerden ve hizmet sağlayıcıların sistemlerince otomatik yollarla, elektronik ortamda toplanır.</p>
-        <h3 data-k="yasal.kvkk.16">5. Aktarım</h3>
-        <p data-k="yasal.kvkk.17">Uygulama şu hizmet sağlayıcılar aracılığıyla çalışır ve verilerin bu amaçla onların sunucularında işlenir: Google (Firebase Authentication ve Cloud Firestore; veritabanı Avrupa'da, giriş hizmeti ABD dahil farklı ülkelerde), GitHub (uygulamanın yayınlanması; teknik erişim kayıtları). Bu nedenle kişisel verilerin yurt dışına aktarılmaktadır. Aktarım KVKK m. 9 kapsamında yapılır. [Hukuki dayanak — ör. standart sözleşme — bir hukukçuyla netleştirilecek.] Kişisel verilerin bunun dışında üçüncü kişilere satılmaz, kiralanmaz; yalnızca yasal zorunluluk hâlinde yetkili kamu kurumlarıyla paylaşılır.</p>
-        <h3 data-k="yasal.kvkk.18">6. Saklama süresi</h3>
-        <p data-k="yasal.kvkk.19">Hesap bilgilerin hesabın açık olduğu sürece saklanır. Hesabını sildiğinde hesap, profil ve eşitleme bilgilerin hemen silinir. Topluluk yazıların "Silinmiş üye" adıyla görünmeye devam eder; tamamen silinmesini istersen hesabını silmeden önce kendin silebilir ya da [iletişim e-posta adresi] adresinden talep edebilirsin. Şikâyet kayıtları incelendikten sonra silinir.</p>
-        <h3 data-k="yasal.kvkk.20">7. Hakların (KVKK m. 11)</h3>
-        <p data-k="yasal.kvkk.21">Veri sorumlusuna başvurarak kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde ya da yurt dışında aktarıldığı üçüncü kişileri bilme, eksik ya da yanlış işlenmişse düzeltilmesini, KVKK m. 7 şartlarıyla silinmesini ya da yok edilmesini ve bu işlemlerin aktarıldığı kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğrarsan zararın giderilmesini talep etme haklarına sahipsin.</p>
-        <p data-k="yasal.kvkk.22">Başvurularını [iletişim e-posta adresi] adresine iletebilirsin. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır. Yanıtı yeterli bulmazsan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
-        <p class="note yasal-tarih" data-k="yasal.kvkk.tarih">Son güncelleme: 1 Aralık 2026 (taslak)</p>
-      </article>
-      <article class="yasal-sayfa" data-yasal="gizlilik" hidden>
-        <h2 data-k="yasal.gizlilik.baslik" class="yasal-baslik">Gizlilik politikası</h2>
-        <p data-k="yasal.gizlilik.1">Bu sayfa, OdyoBOT'un bilgilerini nasıl kullandığını kısaca anlatır. Ayrıntılar ve hakların için KVKK aydınlatma metnine bak.</p>
-        <h3 data-k="yasal.gizlilik.2">Üyelik olmadan</h3>
-        <p data-k="yasal.gizlilik.3">Uygulamanın tüm bölümleri üyeliksiz kullanılabilir. Bu durumda sunucuya senin hakkında bilgi gönderilmez; ayarların, favorilerin, sözlük ilerlemen ve vaka kayıtların yalnızca cihazında (tarayıcı depolamasında) kalır.</p>
-        <h3 data-k="yasal.gizlilik.4">Üye olursan</h3>
-        <ul class="yasal-liste">
-          <li data-k="yasal.gizlilik.5">Giriş için e-posta adresin Google Firebase'de saklanır. Görünen adın, meslek durumun ve çalışma alanın (isteğe bağlı), favori notların, sözlük ilerlemen ve engellediğin üyeler hesabında tutulur.</li>
-          <li data-k="yasal.gizlilik.6">Görünen adın, meslek durumun ve çalışma alanın, Topluluk'ta yazdığın yazılarla birlikte herkese görünür. E-posta adresin hiçbir kullanıcıya gösterilmez.</li>
-          <li data-k="yasal.gizlilik.7">Hesap bilgilerine yalnızca sen erişebilirsin; uygulama yöneticisi de dahil kimse başka bir üyenin hesap bilgilerini (favoriler, sözlük ilerlemesi, engellenenler) göremez.</li>
-          <li data-k="yasal.gizlilik.7b">Topluluk düzenini sağlamak için uygulama yöneticisi üye listesinde yalnızca şunları görür: görünen adın, meslek durumun, çalışma alanın, e-posta adresin, kayıt ve son giriş zamanın, e-postanın doğrulanıp doğrulanmadığı, giriş yolun (e-posta ya da Google) ve son yazma zamanın. Bu bilgiler başka hiçbir kullanıcıya gösterilmez.</li>
-        </ul>
-        <h3 data-k="yasal.gizlilik.8">Hiçbir zaman yapılmayanlar</h3>
-        <ul class="yasal-liste">
-          <li data-k="yasal.gizlilik.9">Vaka kayıtların sunucuya gönderilmez.</li>
-          <li data-k="yasal.gizlilik.10">Bilgilerin satılmaz, reklam amacıyla kullanılmaz; uygulamada reklam ve kullanım ölçümü (analitik) çerezi yoktur.</li>
-        </ul>
-        <h3 data-k="yasal.gizlilik.11">Güvenlik</h3>
-        <p data-k="yasal.gizlilik.12">Bağlantılar şifrelidir (HTTPS). Veritabanı erişimi kurallarla korunur: her üye yalnızca kendi hesap bilgisine erişir; yönetici yalnızca yukarıda sayılan üye listesi bilgilerini görür. Hiçbir sistem tam güvenli değildir; şifreni kimseyle paylaşma.</p>
-        <h3 data-k="yasal.gizlilik.15">Topluluk güvenliği</h3>
-        <p data-k="yasal.gizlilik.16">Topluluk'ta art arda çok hızlı yazılamaz, bir yazıda en çok bir bağlantı paylaşılabilir (yeni üyeler ilk 24 saat hiç paylaşamaz) ve uygun olmayan sözcükler içeren yazılar gönderilemez. Birden fazla üyenin şikâyet ettiği yazılar yönetici bakana kadar gizlenir. Kurallara uymayan üyelerin hesabı yönetici tarafından askıya alınabilir; askıdaki üye okuyabilir ama yazamaz.</p>
-        <h3 data-k="yasal.gizlilik.13">Hesabı silme ve değişiklikler</h3>
-        <p data-k="yasal.gizlilik.14">Hesabını Ayarlar → Hesabım → Hesabı sil ile istediğin zaman silebilirsin. Bu politika güncellenirse uygulama içinde duyurulur. Sorular için: [iletişim e-posta adresi].</p>
-        <p class="note yasal-tarih" data-k="yasal.gizlilik.tarih">Son güncelleme: 1 Aralık 2026 (taslak)</p>
-      </article>
-    </div>
-  </section>
-
-  <!-- HESABIM (4. adım, uye.js): görünen ad, meslek durumu, eşitleme bilgisi, şifre sıfırlama, çıkış, hesabı silme -->
-  <section id="hesap" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ayarlar</span></a>
-        <h2 data-k="uye.hesap.baslik2">Hesabım</h2>
-      </div>
-      <p class="note" id="hs-eposta"></p>
-      <div class="msg" id="hs-dogrula-kutu" hidden><span id="hs-dogrula-yazi"></span> <button class="linkbtn" type="button" id="hs-dogrula">Doğrulama e-postasını yeniden gönder</button></div>
-      <form class="f" id="hs-form" style="padding:0">
-        <div class="fld"><label for="hs-ad" id="hs-ad-et" data-k="uye.etiket.ad">Görünen ad</label><input id="hs-ad" type="text" maxlength="40" autocomplete="nickname"></div>
-        <div class="fld"><label for="hs-meslek" id="hs-meslek-et" data-k="uye.etiket.meslek">Meslek durumu</label><select id="hs-meslek"></select></div>
-        <div class="fld"><label for="hs-alan" id="hs-alan-et" data-k="uye.etiket.alan">Çalışma alanı</label><select id="hs-alan"></select><p class="note" data-k="uye.etiket.alanNot">İsteğe bağlı. Meslek durumun ve çalışma alanın Topluluk'ta adının yanında rozet olarak herkese görünür.</p></div>
-        <div class="admin-bar"><button class="btn primary" type="submit" id="hs-kaydet">Kaydet</button></div>
-        <div class="msg" id="hs-msg" role="status"></div>
-      </form>
-      <p class="note" data-k="uye.hesap.esitleme">Eşitlenenler: favori notların ve sözlükteki öğrenme durumun. Vaka kayıtların yalnızca bu cihazda kalır, hiçbir zaman sunucuya gönderilmez.</p>
-      <div class="admin-bar"><button class="btn" type="button" id="hs-sifre">Şifre sıfırlama e-postası gönder</button><button class="btn" type="button" id="hs-cikis2">Çıkış yap</button></div>
-      <div class="stack" id="hs-engelli" style="gap:6px" hidden>
-        <h3 data-k="uye.hesap.engelliBaslik">Engellediğin üyeler</h3>
-        <p class="note" data-k="uye.hesap.engelliNot">Bu üyelerin Topluluk'taki gönderi ve cevaplarını görmezsin.</p>
-        <div id="hs-engelli-liste" class="stack" style="gap:4px"></div>
-      </div>
-      <details class="hs-sil">
-        <summary id="hs-sil-baslik" data-k="uye.hesap.silBaslik">Hesabı sil</summary>
-        <div class="stack" style="gap:10px;padding-top:8px">
-          <p class="note" data-k="uye.hesap.silNot">Hesabın ve sunucudaki bilgilerin (görünen ad, meslek durumu, favoriler, sözlük ilerlemesi) kalıcı olarak silinir. Bu cihazdaki vaka kayıtların ve ayarların silinmez.</p>
-          <div class="admin-bar"><button class="btn uye-sil" type="button" id="hs-sil">Hesabımı kalıcı olarak sil</button></div>
-          <div class="msg" id="hs-sil-msg" role="status"></div>
-        </div>
-      </details>
-
-      <!-- Hesap yazıları (yönetici). Düğme ve mesaj yazıları buradan okunur (uye.js → M). -->
-      <details class="compose b-metinler" id="uye-metinler">
-        <summary>Hesap yazıları (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="uye.m.girisBaslik" data-m="girisBaslik">Giriş yap</p>
-          <p data-k="uye.m.kayitBaslik" data-m="kayitBaslik">Hesap oluştur</p>
-          <p data-k="uye.m.yoneticiBaslik" data-m="yoneticiBaslik">Yönetici girişi</p>
-          <p data-k="uye.m.girisLead" data-m="girisLead">Hesabınla giriş yap. Favori notların ve sözlük ilerlemen cihazların arasında eşitlenir.</p>
-          <p data-k="uye.m.kayitLead" data-m="kayitLead">Ücretsiz hesap oluştur. Üyelik isteğe bağlıdır; uygulamanın her bölümü üyeliksiz de kullanılır.</p>
-          <p data-k="uye.m.yoneticiLead" data-m="yoneticiLead">Bu sayfa yalnızca ilan, haber, ders notları ve cihaz açıklamalarını yöneten kişi içindir.</p>
-          <p data-k="uye.m.ayarGiris" data-m="ayarGiris">Giriş yap ya da hesap oluştur</p>
-          <p data-k="uye.m.ayarYonetici" data-m="ayarYonetici">Yönetici girişi</p>
-          <p data-k="uye.m.girisDugme" data-m="girisDugme">Giriş yap</p>
-          <p data-k="uye.m.kayitDugme" data-m="kayitDugme">Hesap oluştur</p>
-          <p data-k="uye.m.google" data-m="google">Google ile devam et</p>
-          <p data-k="uye.m.yaDa" data-m="yaDa">ya da e-posta ile</p>
-          <p data-k="uye.m.unuttum" data-m="unuttum">Şifremi unuttum</p>
-          <p data-k="uye.m.meslekSecilmedi" data-m="meslekSecilmedi">Belirtmek istemiyorum</p>
-          <p data-k="uye.m.meslekOgrenci" data-m="meslekOgrenci">Odyoloji öğrencisi</p>
-          <p data-k="uye.m.meslekOdyolog" data-m="meslekOdyolog">Odyolog</p>
-          <p data-k="uye.m.meslekDiger" data-m="meslekDiger">Diğer</p>
-          <!-- 2026-12-01: meslek listesi genişledi ve çalışma alanı (rozet) eklendi. Kimlikler firestore.rules'taki listelerle aynı olmalı. -->
-          <p data-k="uye.m.meslekAkademisyen" data-m="meslekAkademisyen">Akademisyen</p>
-          <p data-k="uye.m.meslekKbb" data-m="meslekKbb">KBB hekimi</p>
-          <p data-k="uye.m.meslekHekim" data-m="meslekHekim">Hekim (diğer branşlar)</p>
-          <p data-k="uye.m.meslekTipogrenci" data-m="meslekTipogrenci">Tıp öğrencisi</p>
-          <p data-k="uye.m.meslekDkt" data-m="meslekDkt">Dil ve konuşma terapisti</p>
-          <p data-k="uye.m.meslekSaglik" data-m="meslekSaglik">Diğer sağlık çalışanı</p>
-          <p data-k="uye.m.rozet_ogrenci" data-m="rozet_ogrenci">Öğrenci</p>
-          <p data-k="uye.m.rozet_odyolog" data-m="rozet_odyolog">Odyolog</p>
-          <p data-k="uye.m.rozet_akademisyen" data-m="rozet_akademisyen">Akademisyen</p>
-          <p data-k="uye.m.rozet_kbb" data-m="rozet_kbb">KBB hekimi</p>
-          <p data-k="uye.m.rozet_hekim" data-m="rozet_hekim">Hekim</p>
-          <p data-k="uye.m.rozet_tipogrenci" data-m="rozet_tipogrenci">Tıp öğrencisi</p>
-          <p data-k="uye.m.rozet_dkt" data-m="rozet_dkt">DKT</p>
-          <p data-k="uye.m.rozet_saglik" data-m="rozet_saglik">Sağlık çalışanı</p>
-          <p data-k="uye.m.alanSecilmedi" data-m="alanSecilmedi">Belirtmek istemiyorum</p>
-          <p data-k="uye.m.alan_klinik" data-m="alan_klinik">Klinik odyoloji</p>
-          <p data-k="uye.m.alan_pediatrik" data-m="alan_pediatrik">Pediatrik odyoloji</p>
-          <p data-k="uye.m.alan_cihaz" data-m="alan_cihaz">İşitme cihazları</p>
-          <p data-k="uye.m.alan_implant" data-m="alan_implant">İşitsel implantlar</p>
-          <p data-k="uye.m.alan_rehab" data-m="alan_rehab">Rehabilitasyon</p>
-          <p data-k="uye.m.alan_vestibuler" data-m="alan_vestibuler">Vestibüler</p>
-          <p data-k="uye.m.alan_tinnitus" data-m="alan_tinnitus">Tinnitus</p>
-          <p data-k="uye.m.alan_elektro" data-m="alan_elektro">Elektrofizyoloji</p>
-          <p data-k="uye.m.alan_tarama" data-m="alan_tarama">Yenidoğan taraması</p>
-          <p data-k="uye.m.alan_arastirma" data-m="alan_arastirma">Araştırma ve eğitim</p>
-          <p data-k="uye.m.adsiz" data-m="adsiz">Adsız üye</p>
-          <p data-k="uye.m.hesapAyarlari" data-m="hesapAyarlari">Hesap ayarları</p>
-          <p data-k="uye.m.cikis" data-m="cikis">Çıkış yap</p>
-          <p data-k="uye.m.kaydet" data-m="kaydet">Kaydet</p>
-          <p data-k="uye.m.kaydedildi" data-m="kaydedildi">Kaydedildi.</p>
-          <p data-k="uye.m.dogrulanmadi" data-m="dogrulanmadi">E-posta adresin henüz doğrulanmadı. Gelen kutundaki bağlantıya dokun.</p>
-          <p data-k="uye.m.dogrulaGonder" data-m="dogrulaGonder">Doğrulama e-postasını yeniden gönder</p>
-          <p data-k="uye.m.dogrulaGitti" data-m="dogrulaGitti">Doğrulama e-postası gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et.</p>
-          <p data-k="uye.m.sifreDugme" data-m="sifreDugme">Şifre sıfırlama e-postası gönder</p>
-          <p data-k="uye.m.sifreGitti" data-m="sifreGitti">Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderildi. Gelen kutunu kontrol et.</p>
-          <p data-k="uye.m.epostaYaz" data-m="epostaYaz">Önce e-posta adresini yaz.</p>
-          <p data-k="uye.m.kisaSifre" data-m="kisaSifre">Şifre en az 8 karakter olmalı.</p>
-          <p data-k="uye.m.hosgeldin" data-m="hosgeldin">Hesabın oluşturuldu. Doğrulama e-postası gönderildi.</p>
-          <p data-k="uye.m.silOnay" data-m="silOnay">Hesabın kalıcı olarak silinecek. Emin misin?</p>
-          <p data-k="uye.m.silDugme" data-m="silDugme">Hesabımı kalıcı olarak sil</p>
-          <p data-k="uye.m.silindi" data-m="silindi">Hesabın silindi.</p>
-          <p data-k="uye.m.yenidenGiris" data-m="yenidenGiris">Güvenlik için çıkış yapıp yeniden giriş yap, sonra tekrar dene.</p>
-          <p data-k="uye.m.eslemeHata" data-m="eslemeHata">Hesap bilgilerin sunucuya kaydedilemedi. İnternet bağlantını kontrol et; sorun sürerse yöneticiye bildir.</p>
-          <p data-k="uye.m.kayitKapali" data-m="kayitKapali">Yeni üye kaydı şu an kapalı.</p>
-          <p data-k="uye.m.engelKaldir" data-m="engelKaldir">Engeli kaldır</p>
-          <p data-k="uye.m.selamUye" data-m="selamUye">Merhaba, {ad}</p>
-          <p data-k="uye.m.selamMisafir" data-m="selamMisafir">Merhaba, odyolog</p>
-          <p data-k="uye.m.anaGiris" data-m="anaGiris">Giriş yap / Kaydol</p>
-          <p data-k="uye.m.onayGerekli" data-m="onayGerekli">Devam etmek için kullanım koşullarını kabul etmelisin.</p>
-          <p data-k="uye.m.googleGirisNot" data-m="googleGirisNot">Google ile ilk kez giriyorsan hesabın oluşturulur; devam ederek kullanım koşullarını kabul etmiş, KVKK aydınlatma metnini ve gizlilik politikasını okumuş olursun.</p>
-          <p data-k="uye.m.googleIpucu" data-m="googleIpucu">Açılan pencerede Google hesabını seç. Pencere açılmadıysa tarayıcının açılır pencere iznini kontrol et.</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- NOTLAR -->
-  <section id="notlar" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#kutuphane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Kütüphane</span></a>
-        <h2 data-k="notlar.baslik">Ders notları</h2>
-      </div>
-      <div class="fld"><label for="n-ara">Notlarda ara</label><input id="n-ara" type="search" placeholder="Örn. timpanometri" autocomplete="off"></div>
-      <!-- Konu grupları ve not satırları (app.js: NOT_GRUPLARI). Satıra dokununca notun kendi sayfası açılır (#not/<anahtar>). -->
-      <div class="stack not-gruplar" id="notes-list"></div>
-
-      <!-- Yönetici paneli: yalnızca yönetici girişi yapınca görünür (CSS .yonetici). Konu başlıkları ayar/notGruplari belgesinde (app.js). -->
-      <details class="compose yonetici-panel" id="not-yonetim">
-        <summary>Notları ve başlıkları yönet (yönetici)</summary>
-        <div class="yedek-ic">
-          <h3>Konu başlıkları</h3>
-          <p class="note">Başlığın adını değiştirip "Kaydet"e dokun. Silinen başlığın notları silinmez, "Diğer notlar" altına geçer. Bir notun başlığını notun kendi sayfasından değiştirebilirsin.</p>
-          <div class="stack grup-yonet" id="grup-liste"></div>
-          <div class="grup-ekle">
-            <div class="fld"><label for="grup-yeni">Yeni başlık</label><input id="grup-yeni" type="text" maxlength="60" placeholder="Örn. Vestibüler testler"></div>
-            <button class="btn" type="button" id="grup-ekle">Başlık ekle</button>
-          </div>
-          <div class="msg" id="grup-msg" role="status"></div>
-
-          <h3>Ders notu ekle</h3>
-          <form class="f" id="an-form" autocomplete="off" style="padding:0">
-            <div class="fld"><label for="an-baslik">Not adı</label><input id="an-baslik" type="text" maxlength="100" required></div>
-            <div class="fld"><label for="an-grup">Konu başlığı</label><select id="an-grup"></select></div>
-            <div class="fld"><label for="an-maddeler">Maddeler (her satıra bir madde)</label><textarea id="an-maddeler" maxlength="3000" style="min-height:140px"></textarea></div>
-            <div class="admin-bar">
-              <button class="btn primary" type="submit" id="an-send">Notu yayınla</button>
-              <button class="btn" type="button" id="an-cancel" hidden>Vazgeç</button>
-            </div>
-            <div class="msg" id="an-msg" role="status"></div>
-          </form>
-          <h3>Eklediğin notlar</h3>
-          <div class="board" id="n-admin-list"></div>
-        </div>
-      </details>
-      <p class="note" data-k="notlar.not">Bunlar kısa özetlerdir. Sınır değerler kaynağa, yaşa ve kliniğe göre değişir; kendi ders kaynağınla doğrula.</p>
-    </div>
-  </section>
-
-  <!-- VESTİBÜLER MANEVRALAR (#manevralar, 2026-11-26): Kütüphane'den açılır; her manevra #manevra/<kimlik> (not sayfası görünümü, animasyonlu). manevra/ -->
-  <section id="manevralar" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <a class="geri-ok" href="#kutuphane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Kütüphane</span></a>
-        <h2 id="mv-liste-baslik" data-k="manevralar.baslik">Vestibüler Manevralar</h2>
-      </div>
-      <p class="lead" data-k="manevralar.lead">BPPV’de kullanılan değerlendirme testleri ve kanalit repozisyon manevraları. Her birinde adım adım animasyon var.</p>
-      <div id="mv-liste-kutu" class="stack"></div>
-      <div id="mv-liste-admin"></div>
-      <p class="note" data-k="manevralar.not">Animasyonlar şematiktir. Klinik uygulamada kendi kaynağınla ve eğitimcinle doğrula.</p>
-    </div>
-  </section>
-
-  <!-- NOT SAYFASI (#not/<anahtar>): geri oku, not adı, favori yıldızı (app.js) -->
-  <section id="not-sayfa" data-tab hidden>
-    <div class="stack">
-      <div class="alt-bas">
-        <button type="button" class="geri-ok" id="not-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ders notları</span></button>
-        <h2 id="not-baslik"></h2>
-        <button type="button" class="yildiz" id="not-yildiz" aria-pressed="false" aria-label="Favorilere ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800L12 16.800l-5.200 2.800 1-5.800-4.300-4.100 5.900-.900z"/></svg></button>
-      </div>
-      <article class="card not-govde" id="not-govde"></article>
-      <p class="note" data-k="notlar.not2">Bunlar kısa özetlerdir. Sınır değerler kaynağa, yaşa ve kliniğe göre değişir; kendi ders kaynağınla doğrula.</p>
-    </div>
-  </section>
-
-  <!-- VAKALARIM -->
-  <section id="vakalarim" data-tab hidden>
-    <div class="stack">
-      <div class="stack" style="gap:6px" id="v-ust">
-        <h2 data-k="vakalarim.baslik">Vakalarım</h2>
-        <p class="lead" data-k="vakalarim.lead">Odyometri vakalarının kaydı. Kayıtlar yalnızca bu cihazda saklanır ve hiçbir yere gönderilmez.</p>
-      </div>
-
-      <!-- Liste görünümü -->
-      <div class="stack" id="v-liste-ekran">
-        <button class="btn primary" type="button" id="v-yeni">Yeni vaka ekle</button>
-        <div class="hatirlatma" id="v-hatirlatma" role="status" hidden>
-          <span id="v-hatirlatma-metin"></span>
-          <button class="linkbtn" type="button" id="v-hatirlatma-kapat">Kapat</button>
-        </div>
-        <div class="row liste-bas"><h3 data-k="vakalarim.listeBaslik">Kayıtlı vakalar</h3><span class="kicker" id="v-sayi"></span><button class="btn kucuk-btn" type="button" id="v-sec" aria-pressed="false" hidden>Seç</button></div>
-        <div class="secim-bar" id="v-secim-bar" hidden>
-          <span class="note" id="v-secim-metin" data-k="vakalarim.secimNot">OdyoBOT'a göndermek istediğin vakalara dokun.</span>
-          <div class="admin-bar">
-            <button class="btn primary" type="button" id="v-bota" disabled>OdyoBOT'a gönder</button>
-            <button class="btn" type="button" id="v-secim-vazgec">Vazgeç</button>
-          </div>
-        </div>
-        <div class="board" id="v-liste"><div class="empty">Yükleniyor…</div></div>
-
-        <details class="compose" id="v-yedek">
-          <summary data-k="vakalarim.yedekBaslik">Yedekle / Geri yükle</summary>
-          <div class="yedek-ic">
-            <p class="note" data-k="vakalarim.yedekNot">Tarayıcı verisini silersen ya da cihaz değiştirirsen kayıtlar kaybolur. Ara sıra yedek al. Yedek dosyası sağlık verisi içerir; telefondan çıkardığında (paylaşma, e-posta) korumak senin sorumluluğunda.</p>
-            <div class="btncol">
-              <button class="btn" type="button" id="v-yedek-al">Yedek al (JSON)</button>
-              <button class="btn" type="button" id="v-yedek-paylas" hidden>Yedeği paylaş</button>
-              <button class="btn" type="button" id="v-csv">Tabloyu indir (CSV)</button>
-              <button class="btn" type="button" id="v-geri-yukle">Yedekten geri yükle</button>
-              <input type="file" id="v-dosya" hidden>
-            </div>
-            <p class="note" data-k="vakalarim.iphoneNot">iPhone'da indirme çalışmazsa "Yedeği paylaş" düğmesiyle "Dosyalar'a kaydet"i seç.</p>
-            <div class="geri-sor" id="v-geri-sor" hidden>
-              <p id="v-geri-metin"></p>
-              <div class="admin-bar">
-                <button class="btn primary" type="button" id="v-birlestir">Birleştir</button>
-                <button class="btn" type="button" id="v-uzerine">Üzerine yaz</button>
-                <button class="btn" type="button" id="v-geri-vazgec">Vazgeç</button>
-              </div>
-            </div>
-            <div class="msg" id="v-yedek-msg" role="status"></div>
-          </div>
-        </details>
-      </div>
-
-      <!-- Tek vaka görünümü (form veya ayrıntı) -->
-      <div class="stack" id="v-vaka-ekran" hidden>
-        <div class="alt-bas">
-          <button type="button" class="geri-ok" id="v-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Vakalarım</span></button>
-          <h2 id="v-sayfa-ad">Yeni vaka</h2>
-        </div>
-
-        <!-- Odyogram paneli: form açıkken formun içine, ayrıntıda başlığın altına taşınır (vakalarim.js) -->
-        <div class="figure odyo-panel" id="v-grafik">
-          <div class="seg seg2" role="group" aria-label="Grafik düzeni">
-            <button type="button" id="v-tek" aria-pressed="true">Tek grafik</button>
-            <button type="button" id="v-ayri" aria-pressed="false">Ayrı grafikler</button>
-          </div>
-          <div id="v-grafik-cizim"></div>
-          <details class="lejant-ac">
-          <summary data-k="vakalarim.lejantBaslik">Sembol açıklaması</summary>
-          <div class="legend odyo-lejant">
-            <span class="lj"><i data-sembol="sag hava 0"></i><span data-k="vakalarim.lj.sagHava">Sağ hava</span></span>
-            <span class="lj"><i data-sembol="sag hava 1"></i><span data-k="vakalarim.lj.sagHavaM">Sağ hava maskeli</span></span>
-            <span class="lj"><i data-sembol="sol hava 0"></i><span data-k="vakalarim.lj.solHava">Sol hava</span></span>
-            <span class="lj"><i data-sembol="sol hava 1"></i><span data-k="vakalarim.lj.solHavaM">Sol hava maskeli</span></span>
-            <span class="lj"><i data-sembol="sag kemik 0"></i><span data-k="vakalarim.lj.sagKemik">Sağ kemik</span></span>
-            <span class="lj"><i data-sembol="sag kemik 1"></i><span data-k="vakalarim.lj.sagKemikM">Sağ kemik maskeli</span></span>
-            <span class="lj"><i data-sembol="sol kemik 0"></i><span data-k="vakalarim.lj.solKemik">Sol kemik</span></span>
-            <span class="lj"><i data-sembol="sol kemik 1"></i><span data-k="vakalarim.lj.solKemikM">Sol kemik maskeli</span></span>
-            <span class="lj"><i data-sembol="hat hava"></i><span data-k="vakalarim.lj.hatHava">Hava yolu: düz çizgi</span></span>
-            <span class="lj"><i data-sembol="hat kemik"></i><span data-k="vakalarim.lj.hatKemik">Kemik yolu: kesikli çizgi</span></span>
-            <span class="lj"><i data-sembol="nr"></i><span data-k="vakalarim.lj.nr">Yanıt yok (NR)</span></span>
-            <span class="lj"><i data-sembol="bant"></i><span data-k="vakalarim.lj.bant">Normal işitme (−10 ile 25 dB)</span></span>
-          </div>
-          </details>
-        </div>
-
-        <!-- Sonuç kartı: formda eşiklerin altına, ayrıntıda odyogramın altına taşınır (vakalarim.js) -->
-        <div class="card sonuc-panel" id="v-sonuc">
-          <h4 data-k="vakalarim.sonucBaslik">Otomatik değerlendirme</h4>
-          <div class="seg seg2" role="group" aria-label="Ortalama frekansları">
-            <button type="button" id="v-pta3" aria-pressed="true">3 frekans</button>
-            <button type="button" id="v-pta4" aria-pressed="false">4 frekans</button>
-          </div>
-          <div class="meta" id="v-pta-frek"></div>
-          <div class="sonuc-kulaklar" id="v-sonuc-icerik"></div>
-          <p class="note" data-k="vakalarim.sonucKural">Derece: hava yolu ortalamasına göre Clark sınıflaması. Tip: hava-kemik farkı (ABG) 10 dB ve üzeri anlamlı sayılır. Sınır değerler kaynağa ve kliniğe göre değişebilir.</p>
-          <p class="sonuc-uyari" data-k="vakalarim.sonucUyari">Otomatik değerlendirmedir, klinik karar odyologa aittir.</p>
-        </div>
-
-        <!-- Ayrıntı -->
-        <div class="stack" id="v-detay" hidden>
-          <!-- Çıktı paneli: ayrıntı ekranında "Sil/Düzenle" düğmelerinin üstüne taşınır (vakalarim.js), işi cikti.js yapar -->
-          <details class="compose" id="v-cikti">
-            <summary data-k="vakalarim.ciktiBaslik">Çıktı al (JPEG / PDF)</summary>
-            <div class="yedek-ic">
-              <div class="seg seg2" role="group" aria-label="Çıktı içeriği">
-                <button type="button" id="c-detayli" aria-pressed="true">Detaylı</button>
-                <button type="button" id="c-sade" aria-pressed="false">Yalnızca odyogram</button>
-              </div>
-              <div class="seg seg2" role="group" aria-label="Dosya türü">
-                <button type="button" id="c-jpeg" aria-pressed="true">JPEG</button>
-                <button type="button" id="c-pdf" aria-pressed="false">PDF</button>
-              </div>
-              <p class="note" data-k="vakalarim.ciktiAciklama">Detaylı: vaka etiketi, tarih, odyogram, lejant, ortalamalar, derece, tip, konuşma odyometrisi, girilen timpanometri, akustik refleks, OAE ve ABR sonuçları (ABR fotoğrafları dahil) ve notlar. Grafik düzeni (tek / ayrı) yukarıdaki seçime uyar.</p>
-              <div class="btncol">
-                <button class="btn primary" type="button" id="c-indir" data-k="vakalarim.ciktiIndir">İndir</button>
-                <button class="btn" type="button" id="c-paylas" hidden data-k="vakalarim.ciktiPaylas">Paylaş</button>
-              </div>
-              <p class="note" data-k="vakalarim.ciktiNot">Çıktı sağlık verisi içerir. Telefondan çıkardığında (paylaşma, e-posta) korumak senin sorumluluğunda. iPhone'da indirme çalışmazsa "Paylaş" düğmesini kullan.</p>
-              <div class="msg" id="c-msg" role="status"></div>
-            </div>
-          </details>
-        </div>
-
-        <!-- Form -->
-        <form class="stack" id="v-form" autocomplete="off" novalidate hidden>
-          <p class="note" data-k="vakalarim.gizlilik">Hasta adı-soyadı, T.C. kimlik numarası yazma. Protokol numarası da kişiyi tanımlayabilir; mümkünse baş harf veya kendi kodunu kullan.</p>
-          <div class="fieldrow">
-            <div class="fld"><label for="v-kimlik" data-k="vakalarim.kimlikEtiket">Vaka kimliği</label><input id="v-kimlik" type="text" maxlength="40" placeholder="Örn. AY-014"></div>
-            <div class="fld"><label for="v-tarih" data-k="vakalarim.tarihEtiket">Tarih</label><input id="v-tarih" type="date"></div>
-          </div>
-
-          <div class="seg seg2" role="group" aria-label="Kulak">
-            <button type="button" id="v-kulak-sag" class="kulak-sag" aria-pressed="true">Sağ kulak</button>
-            <button type="button" id="v-kulak-sol" class="kulak-sol" aria-pressed="false">Sol kulak</button>
-          </div>
-          <label class="anahtar"><input type="checkbox" id="v-ara"> <span data-k="vakalarim.araFrekans">Ara frekansları göster (750, 1500, 3000, 6000 Hz)</span></label>
-          <p class="note" data-k="vakalarim.girisNot2">Bir hücreye dokun ve dB HL değerini yaz (−10 ile 120 arasında tam sayı). Maskeli ve Yanıt yok seçili hücreye uygulanır; yanıt yoksa cihazın en yüksek düzeyini gir. Boş bıraktığın frekans hesaba ve grafiğe girmez.</p>
-
-          <!-- Eşik tablosu: kulak başına bir tablo (sütun frekans, satır hava/kemik). Hücreleri vakalarim.js çizer. -->
-          <div class="esik-blok sag" data-kulak="sag"></div>
-          <div class="esik-blok sol" data-kulak="sol" hidden></div>
-          <div class="esik-araclar">
-            <div class="esik-dugmeler">
-              <button type="button" class="btn esik-tg" id="v-maskeli" aria-pressed="false" data-k="vakalarim.maskeliDugme">Maskeli</button>
-              <button type="button" class="btn esik-tg" id="v-nr" aria-pressed="false" data-k="vakalarim.nrDugme">Yanıt yok</button>
-              <button type="button" class="btn primary" id="v-sonraki" data-k="vakalarim.sonrakiDugme">Sonraki</button>
-            </div>
-            <div class="esik-secili meta" id="v-secili" aria-live="polite"></div>
-            <div class="esik-mask" id="v-mask-kutu" hidden><label for="v-mask" data-k="vakalarim.maskDuzey">Maskeleme düzeyi (dB)</label><input class="db" id="v-mask" type="number" step="1" min="-10" max="120" placeholder="dB"></div>
-            <div class="alan-uyari" id="v-esik-uyari" role="status"></div>
-          </div>
-
-          <details class="compose ek-olcum" id="v-ek">
-            <summary data-k="vakalarim.ekBaslik">Konuşma odyometrisi</summary>
-            <div class="yedek-ic">
-              <p class="note" data-k="vakalarim.ekNot">Hepsi boş bırakılabilir. dB değerleri −10 ile 120, kelime skoru 0 ile 100 arasında tam sayı.</p>
-              <div class="ek-kulak sag" data-kulak="sag">
-                <h4 data-k="vakalarim.ekSag">Sağ kulak</h4>
-                <div class="ek-grid">
-                  <div class="fld"><label for="v-ek-srt-sag" data-k="vakalarim.ekSrt">SRT (dB)</label><input class="db" id="v-ek-srt-sag" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-ek-sds-sag" data-k="vakalarim.ekSds">SDS / WRS (%)</label><input class="db" id="v-ek-sds-sag" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-ek-sunum-sag" data-k="vakalarim.ekSunum">Sunum düzeyi (dB)</label><input class="db" id="v-ek-sunum-sag" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <label class="anahtar"><input type="checkbox" id="v-ek-km-sag"> <span data-k="vakalarim.ekMaskeli">Konuşmada maskeli</span></label>
-                  <div class="fld"><label for="v-ek-mcl-sag" data-k="vakalarim.ekMcl">MCL (dB)</label><input class="db" id="v-ek-mcl-sag" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-ek-ucl-sag" data-k="vakalarim.ekUcl">UCL (dB)</label><input class="db" id="v-ek-ucl-sag" type="number" step="1"><div class="alan-uyari"></div></div>
-                </div>
-                <div class="fld"><span class="etiket" data-k="vakalarim.ekRinneSag">Rinne (sağ)</span>
-                  <div class="seg secim seg3" id="v-ek-rinne-sag" role="group" aria-label="Rinne sağ">
-                    <button type="button" data-deger="pozitif" aria-pressed="false">Pozitif</button>
-                    <button type="button" data-deger="negatif" aria-pressed="false">Negatif</button>
-                    <button type="button" data-deger="yapilmadi" aria-pressed="false">Yapılmadı</button>
-                  </div>
-                </div>
-              </div>
-              <div class="ek-kulak sol" data-kulak="sol">
-                <h4 data-k="vakalarim.ekSol">Sol kulak</h4>
-                <div class="ek-grid">
-                  <div class="fld"><label for="v-ek-srt-sol" data-k="vakalarim.ekSrtSol">SRT (dB)</label><input class="db" id="v-ek-srt-sol" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-ek-sds-sol" data-k="vakalarim.ekSdsSol">SDS / WRS (%)</label><input class="db" id="v-ek-sds-sol" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-ek-sunum-sol" data-k="vakalarim.ekSunumSol">Sunum düzeyi (dB)</label><input class="db" id="v-ek-sunum-sol" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <label class="anahtar"><input type="checkbox" id="v-ek-km-sol"> <span data-k="vakalarim.ekMaskeliSol">Konuşmada maskeli</span></label>
-                  <div class="fld"><label for="v-ek-mcl-sol" data-k="vakalarim.ekMclSol">MCL (dB)</label><input class="db" id="v-ek-mcl-sol" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-ek-ucl-sol" data-k="vakalarim.ekUclSol">UCL (dB)</label><input class="db" id="v-ek-ucl-sol" type="number" step="1"><div class="alan-uyari"></div></div>
-                </div>
-                <div class="fld"><span class="etiket" data-k="vakalarim.ekRinneSol">Rinne (sol)</span>
-                  <div class="seg secim seg3" id="v-ek-rinne-sol" role="group" aria-label="Rinne sol">
-                    <button type="button" data-deger="pozitif" aria-pressed="false">Pozitif</button>
-                    <button type="button" data-deger="negatif" aria-pressed="false">Negatif</button>
-                    <button type="button" data-deger="yapilmadi" aria-pressed="false">Yapılmadı</button>
-                  </div>
-                </div>
-              </div>
-              <div class="fld"><span class="etiket" data-k="vakalarim.ekWeber">Weber testi</span>
-                <div class="seg secim seg4" id="v-ek-weber" role="group" aria-label="Weber">
-                  <button type="button" data-deger="orta" aria-pressed="false">Orta</button>
-                  <button type="button" data-deger="sag" aria-pressed="false">Sağ</button>
-                  <button type="button" data-deger="sol" aria-pressed="false">Sol</button>
-                  <button type="button" data-deger="yapilmadi" aria-pressed="false">Yapılmadı</button>
-                </div>
-              </div>
-              <p class="note" data-k="vakalarim.ekSecimNot">Seçili bir düğmeye yeniden dokunursan seçim kalkar.</p>
-            </div>
-          </details>
-
-          <!-- 2. adım: timpanometri (vaka-testler.js). Eğri girilen değerlerden çizilir. -->
-          <details class="compose ek-olcum" id="v-timpan">
-            <summary data-k="vakalarim.tBaslik">Timpanometri</summary>
-            <div class="yedek-ic">
-              <p class="note" data-k="vakalarim.tNot">Hepsi boş bırakılabilir. Tepe basıncı daPa (tam sayı, −600 ile 400), kompliyans ve kanal hacmi ml (ör. 0,6; 0 ile 9,99).</p>
-              <div class="ek-kulak sag" data-kulak="sag">
-                <h4 data-k="vakalarim.tSag">Sağ kulak</h4>
-                <div class="ek-grid">
-                  <div class="fld"><label for="v-t-basinc-sag" data-k="vakalarim.tBasinc">Tepe basıncı (daPa)</label><input class="t-deger" id="v-t-basinc-sag" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-t-kompliyans-sag" data-k="vakalarim.tKompliyans">Kompliyans (ml)</label><input class="t-deger" id="v-t-kompliyans-sag" type="text" inputmode="decimal" maxlength="5"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-t-hacim-sag" data-k="vakalarim.tHacim">Kanal hacmi (ml)</label><input class="t-deger" id="v-t-hacim-sag" type="text" inputmode="decimal" maxlength="5"><div class="alan-uyari"></div></div>
-                  <label class="anahtar"><input type="checkbox" id="v-t-duz-sag"> <span data-k="vakalarim.tDuz">Tepe yok (düz eğri)</span></label>
-                </div>
-              </div>
-              <div class="ek-kulak sol" data-kulak="sol">
-                <h4 data-k="vakalarim.tSol">Sol kulak</h4>
-                <div class="ek-grid">
-                  <div class="fld"><label for="v-t-basinc-sol" data-k="vakalarim.tBasincSol">Tepe basıncı (daPa)</label><input class="t-deger" id="v-t-basinc-sol" type="number" step="1"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-t-kompliyans-sol" data-k="vakalarim.tKompliyansSol">Kompliyans (ml)</label><input class="t-deger" id="v-t-kompliyans-sol" type="text" inputmode="decimal" maxlength="5"><div class="alan-uyari"></div></div>
-                  <div class="fld"><label for="v-t-hacim-sol" data-k="vakalarim.tHacimSol">Kanal hacmi (ml)</label><input class="t-deger" id="v-t-hacim-sol" type="text" inputmode="decimal" maxlength="5"><div class="alan-uyari"></div></div>
-                  <label class="anahtar"><input type="checkbox" id="v-t-duz-sol"> <span data-k="vakalarim.tDuzSol">Tepe yok (düz eğri)</span></label>
-                </div>
-              </div>
-              <div class="figure timpan-panel" id="v-timpan-grafik" hidden></div>
-            </div>
-          </details>
-
-          <!-- 2. adım: akustik refleks (vaka-testler.js tabloları çizer). Kulak adı uyaranın verildiği kulaktır. -->
-          <details class="compose ek-olcum" id="v-refleks">
-            <summary data-k="vakalarim.rBaslik">Akustik refleks</summary>
-            <div class="yedek-ic">
-              <p class="note" data-k="vakalarim.rFormNot">Her hücreden eşiği (dB, 5'er) ya da "Yok" seçeneğini seç. Kulak adı uyaranın verildiği kulaktır: sağ kontra = uyaran sağ kulakta, prob sol kulakta.</p>
-              <div class="ek-kulak sag"><h4 data-k="vakalarim.rSag">Uyaran sağ kulakta</h4><div class="r-blok" data-kulak="sag"></div></div>
-              <div class="ek-kulak sol"><h4 data-k="vakalarim.rSol">Uyaran sol kulakta</h4><div class="r-blok" data-kulak="sol"></div></div>
-            </div>
-          </details>
-
-          <!-- 2. adım: OAE (vaka-testler.js tabloları çizer). -->
-          <details class="compose ek-olcum" id="v-oae">
-            <summary data-k="vakalarim.oBaslik">OAE</summary>
-            <div class="yedek-ic">
-              <p class="note" data-k="vakalarim.oFormNot">Cihazın verdiği sinyal (DP ya da TE düzeyi) ve gürültü değerlerini dB SPL olarak yaz (ör. 8,5 ya da −6). Fark kendiliğinden hesaplanır. Ölçmediğin frekansı boş bırak.</p>
-              <div class="ek-kulak sag"><h4 data-k="vakalarim.oSag">Sağ kulak</h4><div class="o-blok" data-kulak="sag"></div></div>
-              <div class="ek-kulak sol"><h4 data-k="vakalarim.oSol">Sol kulak</h4><div class="o-blok" data-kulak="sol"></div></div>
-              <div class="figure timpan-panel" id="v-oae-grafik" hidden></div>
-            </div>
-          </details>
-
-          <!-- 2. adım: ABR (vaka-testler.js tabloları çizer). Dalga izi çizilmez. -->
-          <details class="compose ek-olcum" id="v-abr">
-            <summary data-k="vakalarim.aBaslik">ABR</summary>
-            <div class="yedek-ic">
-              <p class="note" data-k="vakalarim.aFormNot">Her satıra bir uyaran şiddeti (dB nHL) ve o şiddette okunan I, III, V dalga latanslarını (ms, ör. 5,62) yaz. Görülmeyen dalgayı boş bırak. Dalgalar arası süreler kendiliğinden hesaplanır.</p>
-              <div class="ek-kulak sag"><h4 data-k="vakalarim.aSag">Sağ kulak</h4><div class="a-blok" data-kulak="sag"></div></div>
-              <div class="ek-kulak sol"><h4 data-k="vakalarim.aSol">Sol kulak</h4><div class="a-blok" data-kulak="sol"></div></div>
-              <div class="figure timpan-panel" id="v-abr-grafik" hidden></div>
-              <div class="a-foto">
-                <h4 data-k="vakalarim.aFotoBaslik">Kayıt fotoğrafı</h4>
-                <p class="note a-foto-uyari" data-k="vakalarim.aFotoGaleri">Uygulama içinden çekilen fotoğraflar telefonun galerisine kaydedilmez; yalnızca bu uygulamanın içinde, bu cihazda saklanır. Vaka silinince fotoğraf da silinir.</p>
-                <p class="note" data-k="vakalarim.aFotoNot">Galeriden seçtiğin fotoğrafın aslı galeride kalır. Bazı Android telefonlarda kamera, çekilen fotoğrafın bir kopyasını galeriye de kaydedebilir; ilk kullanımda galerini kontrol et. Fotoğraf yedek dosyasına ve çıktıya eklenir. Çekmeden önce ekrandaki ya da kâğıttaki hasta adı, protokol numarası gibi bilgileri kapat. En çok 4 fotoğraf.</p>
-                <div class="a-foto-liste" id="v-a-foto-liste"></div>
-                <input type="file" id="v-a-foto-dosya" accept="image/*" hidden>
-                <button type="button" class="btn" id="v-a-foto-ekle" data-k="vakalarim.aFotoEkle">Fotoğraf ekle</button>
-                <div class="msg" id="v-a-foto-msg" role="status"></div>
-              </div>
-            </div>
-          </details>
-
-          <div class="fld"><label for="v-notlar" data-k="vakalarim.notlarEtiket">Notlar</label><textarea id="v-notlar" maxlength="2000"></textarea></div>
-          <div class="admin-bar">
-            <button class="btn primary" type="submit" id="v-kaydet">Kaydet</button>
-            <button class="btn" type="button" id="v-vazgec">Vazgeç</button>
-          </div>
-          <div class="msg" id="v-form-msg" role="status"></div>
-        </form>
-      </div>
-
-      <!-- Kaydetme bildirimleri (ekranın üstünde kısa süre görünür): yalnızca yöneticiye görünür, buradan düzenlenir. {n} yerine sayı gelir. -->
-      <details class="compose b-metinler" id="v-metinler">
-        <summary>Vaka kaydetme bildirimleri (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="vakalarim.b.kaydedildi" data-m="kaydedildi">Vaka kaydedildi.</p>
-          <p data-k="vakalarim.b.guncellendi" data-m="guncellendi">Değişiklikler kaydedildi.</p>
-          <p data-k="vakalarim.b.hataAlan" data-m="hataAlan">Kaydedilmedi: kırmızı alanları düzelt ({n} alan).</p>
-          <p data-k="vakalarim.b.hataKimlik" data-m="hataKimlik">Kaydedilmedi: vaka kimliği gerekli.</p>
-          <p data-k="vakalarim.b.hataDepo" data-m="hataDepo">Kaydedilemedi. Tarayıcının depolama alanı dolu ya da kapalı olabilir (örneğin gizli sekmede).</p>
-        </div>
-      </details>
-      <!-- Ek test yazıları (vaka-testler.js çizimlerde kullanır): yalnızca yöneticiye görünür, buradan düzenlenir. -->
-      <details class="compose b-metinler" id="vt-metinler">
-        <summary>Timpanometri, refleks, OAE ve ABR yazıları (yönetici)</summary>
-        <div class="yedek-ic">
-          <p data-k="vakalarim.t.baslik" data-m="baslik">Timpanogram</p>
-          <p data-k="vakalarim.t.uretilmis" data-m="uretilmis">Girilen değerlerden üretilmiş çizimdir, cihaz kaydı değildir.</p>
-          <p data-k="vakalarim.t.duz" data-m="duz">tepe yok</p>
-          <p data-k="vakalarim.t.tipKural" data-m="tipKural">Tip: A kompliyans 0,35–1,30 ml ve tepe −100 ile +50 daPa; As 0,35 ml altı; Ad 1,30 ml üstü; C tepe −100 daPa altı; B tepe yok. Tepe +50 daPa üstündeyse sınıflanmaz. Sınırlar kaynağa ve yaşa göre değişebilir; otomatik değerlendirmedir.</p>
-          <p data-k="vakalarim.r.baslik" data-m="rBaslik">Akustik refleks</p>
-          <p data-k="vakalarim.r.ipsi" data-m="rIpsi">İpsi</p>
-          <p data-k="vakalarim.r.kontra" data-m="rKontra">Kontra</p>
-          <p data-k="vakalarim.r.yok" data-m="rYok">Yok</p>
-          <p data-k="vakalarim.o.baslik" data-m="oBaslik">OAE</p>
-          <p data-k="vakalarim.o.sinyal" data-m="oSinyal">Sinyal</p>
-          <p data-k="vakalarim.o.gurultu" data-m="oGurultu">Gürültü</p>
-          <p data-k="vakalarim.o.fark" data-m="oFark">Fark</p>
-          <p data-k="vakalarim.o.repro" data-m="oRepro">TEOAE tekrarlanabilirlik (%)</p>
-          <p data-k="vakalarim.o.stab" data-m="oStab">TEOAE prob stabilitesi (%)</p>
-          <p data-k="vakalarim.o.lejant" data-m="oLejant">Düz çizgi ve renkli çubuk: emisyon (sinyal). Kesikli çizgi ve gri çubuk: gürültü. Sağ kırmızı, sol mavi. Girilen değerlerden üretilmiş çizimdir, cihaz kaydı değildir.</p>
-          <p data-k="vakalarim.o.not" data-m="oNot">Değerler dB SPL: sinyal / gürültü. ✓: fark en az 6 dB (emisyon var). Geçti: en az 3 frekansta emisyon. TEOAE'de tekrarlanabilirlik %80 ya da prob stabilitesi %90 altındaysa kayıt geçersiz sayılır. Tarama ölçütüdür; ölçütler cihaza ve protokole göre değişebilir.</p>
-          <p data-k="vakalarim.a.baslik" data-m="aBaslik">ABR</p>
-          <p data-k="vakalarim.a.fotoBaslik" data-m="aFotoBaslik">ABR kayıt fotoğrafı</p>
-          <p data-k="vakalarim.a.fotoAlt" data-m="aFotoAlt">ABR kayıt fotoğrafı</p>
-          <p data-k="vakalarim.a.fotoAc" data-m="aFotoAc">Fotoğrafı büyüt</p>
-          <p data-k="vakalarim.a.fotoKaldir" data-m="aFotoKaldir">Kaldır</p>
-          <p data-k="vakalarim.t.aAlan" data-m="tAAlan">Tip A</p>
-          <p data-k="vakalarim.a.siddet" data-m="aSiddet">dB nHL</p>
-          <p data-k="vakalarim.a.grafik" data-m="aGrafik">Latans-şiddet (V. dalga)</p>
-          <p data-k="vakalarim.a.araBaslik" data-m="aAraBaslik">Dalgalar arası (ms)</p>
-          <p data-k="vakalarim.a.not" data-m="aNot">Latanslar ms, şiddet dB nHL. Dalgalar arası süreler girilen latanslardan hesaplanır; norm karşılaştırması ve yorum yapılmaz. Dalga izi çizilmez.</p>
-          <p data-k="vakalarim.r.not" data-m="rNot">Eşikler dB. Kulak adı uyaranın verildiği kulaktır (sağ kontra: uyaran sağda, prob solda).</p>
-        </div>
-      </details>
-    </div>
-  </section>
-</div>
-
-<div class="a-sayfa" id="a-sayfa" role="dialog" aria-modal="true" aria-labelledby="a-sayfa-baslik" hidden>
-  <div class="a-sayfa-ust">
-    <button class="iconbtn" type="button" id="a-kapat" aria-label="Kapat">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <span class="kicker" id="a-sayfa-tur"></span>
-    <button class="iconbtn" type="button" id="a-paylas" aria-label="Paylaş">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.500 7.500L12 3l4.500 4.500"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
-    </button>
+<a class="atla" href="#ana-icerik" data-k="tn.atla">İçeriğe geç</a>
+
+<header class="ust" id="ust">
+  <div class="kap ust-ic">
+    <a class="marka" href="#" aria-label="OdyoBOT ana sayfa">
+      <img src="icons/odyobot-logo-seffaf.png" alt="" width="40" height="40">
+      <span>OdyoBOT</span>
+    </a>
+    <nav class="menu" aria-label="Sayfa bölümleri">
+      <a href="#ozellikler" data-k="tn.menu.ozellikler">Özellikler</a>
+      <a href="#kurulum" data-k="tn.menu.kurulum">Kurulum</a>
+      <a href="#sss" data-k="tn.menu.sss">Sorular</a>
+      <a href="#iletisim" data-k="tn.menu.iletisim">İletişim</a>
+    </nav>
+    <a class="dugme dugme-ana dugme-kucuk" href="uygulama.html" data-k="tn.menu.ac">Uygulamayı aç</a>
   </div>
-  <div class="a-sayfa-ic" id="a-sayfa-ic"></div>
-</div>
+</header>
 
+<main id="ana-icerik">
+  <!-- GİRİŞ -->
+  <section class="giris">
+    <div class="giris-zemin" aria-hidden="true"></div>
+    <div class="kap giris-ic">
+      <div class="giris-yazi">
+        <p class="rozet"><span class="nokta" aria-hidden="true"></span><span data-k="tn.giris.rozet">Odyoloji öğrencileri ve klinisyenler için</span></p>
+        <h1 data-k="tn.giris.baslik">Odyoloji bilgisi her an cebinde</h1>
+        <p class="giris-alt" data-k="tn.giris.alt">Ders notları, dokunulabilir şemalar, 3D kulak modelleri, ses benzetimleri, vaka kaydı ve maskeleme asistanı tek uygulamada. Türkçe ve ücretsiz.</p>
+        <div class="dugmeler">
+          <a class="dugme dugme-ana" href="uygulama.html"><span data-k="tn.giris.ac">Uygulamayı aç</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="dugme dugme-ikinci" href="#kurulum" data-k="tn.giris.kur">Telefona nasıl eklenir?</a>
+        </div>
+        <ul class="guven">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-k="tn.guven.1">Ücretsiz</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-k="tn.guven.2">Üyelik gerekmez</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-k="tn.guven.3">İnternetsiz çalışır</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-k="tn.guven.4">Vaka verisi cihazında kalır</span></li>
+        </ul>
+      </div>
+      <div class="giris-gorsel" aria-hidden="true">
+        <div class="telefon telefon-arka"><img src="images/tanitim/vaka-koyu.jpg" alt="" width="600" height="1298" fetchpriority="low"></div>
+        <div class="telefon telefon-on"><img src="images/tanitim/ana.jpg" alt="" width="600" height="1290" fetchpriority="high"></div>
+        <div class="yuzen yuzen-1"><b>PTA</b><span>36,7 dB HL</span></div>
+        <div class="yuzen yuzen-2"><span class="y-isaret y-sag" aria-hidden="true"></span><span class="y-isaret y-sol" aria-hidden="true"></span><span>Sağ · Sol</span></div>
+      </div>
+    </div>
+  </section>
 
-<nav class="tabs" aria-label="Bölümler">
-  <a href="#anasayfa" data-go="anasayfa">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>
-    Ana sayfa
-  </a>
-  <a href="#topluluk" data-go="topluluk">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h11.500v8.500H9l-4 3v-3H3.500z"/><path d="M15 9h5.500v8.500H19v3l-4-3h-4.500v-2"/></svg>
-    Topluluk
-  </a>
-  <a href="#odybot" data-go="odybot" class="bot" aria-label="OdyoBOT">
-    <span class="bot-logo"><img src="icons/odyobot-logo-seffaf.png" width="56" height="56" alt=""></span>
-    <span class="bot-ad">OdyoBOT</span>
-  </a>
-  <a href="#vakalarim" data-go="vakalarim">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.500" width="18" height="17" rx="2"/><path d="M3 9h2M3 14.500h2"/><circle cx="7.800" cy="8" r="1.900"/><path d="M10.300 10l3.900 3.300" stroke-linecap="butt" stroke-dasharray="1.500 1.200"/><path d="M15.200 14.200l3.200 3.200M18.400 14.200l-3.200 3.200"/></svg>
-    Vakalarım
-  </a>
-  <a href="#kutuphane" data-go="kutuphane">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M9 4v16"/><path d="M13.200 5.200l3.800-1 3.500 14.600-3.800 1z"/><path d="M3.500 20h17"/></svg>
-    Kütüphane
-  </a>
-</nav>
+  <!-- RAKAMLAR -->
+  <section class="rakamlar" aria-label="Uygulama içeriği">
+    <div class="kap rakam-izgara">
+      <div><b data-k="tn.rakam.1s">18</b><span data-k="tn.rakam.1">ders notu</span></div>
+      <div><b data-k="tn.rakam.2s">112</b><span data-k="tn.rakam.2">temel terim</span></div>
+      <div><b data-k="tn.rakam.3s">4</b><span data-k="tn.rakam.3">3D model</span></div>
+      <div><b data-k="tn.rakam.4s">13</b><span data-k="tn.rakam.4">vestibüler manevra</span></div>
+    </div>
+  </section>
 
-<script src="vendor/firebase/firebase-app-compat.js"></script>
-<script src="vendor/firebase/firebase-auth-compat.js"></script>
-<script src="vendor/firebase/firebase-firestore-compat.js"></script>
+  <!-- ÖZELLİKLER -->
+  <section class="bolum" id="ozellikler">
+    <div class="kap">
+      <div class="bolum-bas">
+        <p class="ust-yazi" data-k="tn.oz.ust">Özellikler</p>
+        <h2 data-k="tn.oz.baslik">Uygulamada neler var?</h2>
+        <p data-k="tn.oz.alt">Ders çalışırken de klinikte de işine yarayacak araçlar, tek yerde.</p>
+      </div>
+      <div class="kartlar">
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 9l4 3 3-2 5 5"/><circle cx="7" cy="9" r="1.2"/><circle cx="11" cy="12" r="1.2"/><circle cx="14" cy="10" r="1.2"/></svg></span>
+          <h3 data-k="tn.oz.1b">Vakalarım</h3>
+          <p data-k="tn.oz.1">Eşikleri tabloya gir; odyogram, saf ses ortalaması, derece ve kayıp tipi anında hazır. Timpanometri, akustik refleks, OAE ve ABR de aynı kayıtta.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9.5 15h5"/></svg></span>
+          <h3 data-k="tn.oz.2b">OdyoBOT asistanı</h3>
+          <p data-k="tn.oz.2">Vakandaki maskeleme kararlarını ve akustik refleks örüntüsünü adım adım gösterir. Kuralları sabittir, tanı koymaz.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.2l3.6-1 3 15.5-3.6 1z"/></svg></span>
+          <h3 data-k="tn.oz.3b">Kütüphane</h3>
+          <p data-k="tn.oz.3">Konulara ayrılmış ders notları; işitme yolağı, refleks arkı, yenidoğan taraması ve VOR şemaları; işitme cihazları ve implantlar.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+          <h3 data-k="tn.oz.4b">3D modeller</h3>
+          <p data-k="tn.oz.4">Dış, orta ve iç kulağı döndürerek incele. Denge sistemi, iç kulak yapıları ve ampulla kesiti de var.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h2l2-5 3 10 3-14 3 12 2-3h3"/></svg></span>
+          <h3 data-k="tn.oz.5b">Ses laboratuvarı</h3>
+          <p data-k="tn.oz.5">Sesin kulaktaki yolculuğu, Corti organı, kristallerin kanalda kayması, kırınım ve "Hasta nasıl duyar?" ses benzetimleri.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="M8.5 11a2 2 0 1 1 2.6 1.9c-.6.2-1.1.7-1.1 1.3M10 17h.01"/></svg></span>
+          <h3 data-k="tn.oz.6b">Terimler sözlüğü</h3>
+          <p data-k="tn.oz.6">Türkçe ve İngilizce temel terimler; çevrilebilen öğrenme kartları ve aralıklı tekrar.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M17 9l3 3 2-3"/></svg></span>
+          <h3 data-k="tn.oz.7b">Vestibüler manevralar</h3>
+          <p data-k="tn.oz.7">Dix-Hallpike'tan Gufoni'ye BPPV test ve tedavi manevraları, animasyonlu ve adım adım.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2.5h-6V13"/></svg></span>
+          <h3><span data-k="tn.oz.8b">Topluluk</span> <span class="yakinda" data-k="tn.oz.8r">Yakında</span></h3>
+          <p data-k="tn.oz.8">Meslektaşlarınla vaka, cihaz, ders ve kariyer üzerine konuşabileceğin bir alan.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- AYRINTILAR -->
+  <section class="bolum bolum-acik">
+    <div class="kap ayrintilar">
+      <div class="ayrinti">
+        <div class="ayrinti-yazi">
+          <p class="ust-yazi" data-k="tn.a1.ust">Vaka kaydı</p>
+          <h2 data-k="tn.a1.baslik">Odyogramın saniyeler içinde hazır</h2>
+          <p data-k="tn.a1.metin">Eşikleri frekans tablosuna gir; odyogram, ortalamalar ve kayıp tipi sen yazarken güncellenir. Kayıtların yalnızca kendi cihazında saklanır.</p>
+          <ul class="liste">
+            <li data-k="tn.a1.l1">Sağ kırmızı, sol mavi; maskeli ve yanıt yok sembolleri</li>
+            <li data-k="tn.a1.l2">Otomatik saf ses ortalaması, derece ve kayıp tipi</li>
+            <li data-k="tn.a1.l3">JPEG ya da PDF çıktı, yedekleme ve tablo dışa aktarma</li>
+          </ul>
+        </div>
+        <div class="ayrinti-gorsel"><div class="telefon"><img src="images/tanitim/vaka.jpg" alt="Vakalarım: örnek bir vakanın odyogramı" width="600" height="1298" loading="lazy" decoding="async"></div></div>
+      </div>
+      <div class="ayrinti ters">
+        <div class="ayrinti-yazi">
+          <p class="ust-yazi" data-k="tn.a2.ust">Vaka yorumlama asistanı</p>
+          <h2 data-k="tn.a2.baslik">Maskeleme kararlarında adım adım rehber</h2>
+          <p data-k="tn.a2.metin">Vakalarım'dan vakanı seç, kulaklık tipini belirt. OdyoBOT her frekans için maskelemenin gerekip gerekmediğini, başlangıç ve en çok düzeyi gösterir; plato tekniğinde sana eşlik eder.</p>
+          <ul class="liste">
+            <li data-k="tn.a2.l1">Kurallar ders kitabından, birlikte doğrulanarak yazıldı</li>
+            <li data-k="tn.a2.l2">Akustik refleks örüntüsü ve olası bölge</li>
+            <li data-k="tn.a2.l3">Aynı girdi her zaman aynı sonucu verir; tanı koymaz</li>
+          </ul>
+        </div>
+        <div class="ayrinti-gorsel"><div class="telefon"><img src="images/tanitim/bot.jpg" alt="OdyoBOT: maskeleme önerileri" width="600" height="1290" loading="lazy" decoding="async"></div></div>
+      </div>
+      <div class="ayrinti">
+        <div class="ayrinti-yazi">
+          <p class="ust-yazi" data-k="tn.a3.ust">Görerek ve duyarak öğren</p>
+          <h2 data-k="tn.a3.baslik">Kulağı döndür, hastanın duyduğunu dinle</h2>
+          <p data-k="tn.a3.metin">3D modellerde bir yapıya dokunduğunda adını ve görevini görürsün. Ses laboratuvarında koklear implantlı ya da işitme cihazı kullanan bir hastanın sesi nasıl duyabileceğini dinleyebilirsin.</p>
+          <ul class="liste">
+            <li data-k="tn.a3.l1">Periferik işitme sistemi, denge sistemi, iç kulak ve ampulla modelleri</li>
+            <li data-k="tn.a3.l2">Koklear implant, işitme cihazı, işitsel nöropati ve otitis media benzetimleri</li>
+            <li data-k="tn.a3.l3">Benzetimler yaklaşık ve eğitim amaçlıdır</li>
+          </ul>
+        </div>
+        <div class="ayrinti-gorsel ikili">
+          <div class="telefon"><img src="images/tanitim/uc.jpg" alt="3D kulak modeli" width="600" height="1298" loading="lazy" decoding="async"></div>
+          <div class="telefon"><img src="images/tanitim/duyum.jpg" alt="Ses laboratuvarı: Hasta nasıl duyar?" width="600" height="1298" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+      <div class="ayrinti ters">
+        <div class="ayrinti-yazi">
+          <p class="ust-yazi" data-k="tn.a4.ust">Kütüphane</p>
+          <h2 data-k="tn.a4.baslik">Ders notların ve şemaların tek yerde</h2>
+          <p data-k="tn.a4.metin">Şemalardaki her basamağa dokunduğunda konumunu, işlevini ve klinik notunu görürsün. Sözlükte terimleri kartlarla çalışırsın.</p>
+          <ul class="liste">
+            <li data-k="tn.a4.l1">İşitme yolağı, refleks arkı, yenidoğan taraması, işitsel hafıza ve VOR</li>
+            <li data-k="tn.a4.l2">Notlar, cihazlar ve şemalar arasında arama</li>
+            <li data-k="tn.a4.l3">Her içerikte kendi kaynağınla doğrulama hatırlatması</li>
+          </ul>
+        </div>
+        <div class="ayrinti-gorsel ikili">
+          <div class="telefon"><img src="images/tanitim/sema.jpg" alt="İşitme yolağı şeması" width="600" height="1298" loading="lazy" decoding="async"></div>
+          <div class="telefon"><img src="images/tanitim/sozluk.jpg" alt="Terimler sözlüğü öğrenme kartı" width="600" height="1298" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GİZLİLİK -->
+  <section class="gizlilik">
+    <div class="kap gizlilik-ic">
+      <div class="gizlilik-bas">
+        <span class="kilit" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v2.5"/></svg></span>
+        <h2 data-k="tn.gz.baslik">Vaka verin cihazından çıkmaz</h2>
+        <p data-k="tn.gz.metin">Vakalarım'a girdiğin eşikler ve test sonuçları yalnızca telefonunun belleğinde saklanır, sunucuya gönderilmez. Uygulamaya hasta adı, kimlik numarası gibi bilgiler girilmez.</p>
+      </div>
+      <ul class="gizlilik-liste">
+        <li><b data-k="tn.gz.1b">Sunucuya gönderilmez</b><span data-k="tn.gz.1">Vaka kayıtları yalnızca senin cihazında.</span></li>
+        <li><b data-k="tn.gz.2b">Yedek senin elinde</b><span data-k="tn.gz.2">Yedek dosyası yalnızca sen isteyince oluşur.</span></li>
+        <li><b data-k="tn.gz.3b">İnternetsiz çalışır</b><span data-k="tn.gz.3">İlk açılıştan sonra uçak modunda da açılır.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- KURULUM -->
+  <section class="bolum" id="kurulum">
+    <div class="kap">
+      <div class="bolum-bas">
+        <p class="ust-yazi" data-k="tn.kr.ust">Kurulum</p>
+        <h2 data-k="tn.kr.baslik">Uygulamayı telefonuna ekle</h2>
+        <p data-k="tn.kr.alt">OdyoBOT bir web uygulaması: mağazadan indirmen gerekmez. Ana ekrana eklediğinde kendi simgesiyle, tam ekran ve internetsiz açılır.</p>
+      </div>
+      <div class="kurulum">
+        <div class="sekmeler" role="tablist" aria-label="Cihaz seç">
+          <button type="button" role="tab" id="kr-t-ios" aria-controls="kr-ios" aria-selected="true" data-kr="ios"><span data-k="tn.kr.ios">iPhone · iPad</span></button>
+          <button type="button" role="tab" id="kr-t-android" aria-controls="kr-android" aria-selected="false" data-kr="android"><span data-k="tn.kr.android">Android</span></button>
+          <button type="button" role="tab" id="kr-t-pc" aria-controls="kr-pc" aria-selected="false" data-kr="pc"><span data-k="tn.kr.pc">Bilgisayar</span></button>
+        </div>
+        <ol class="adimlar" id="kr-ios" role="tabpanel" aria-labelledby="kr-t-ios">
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.2-3.6-8.5s1.1-6.1 3.6-8.5z"/></svg></span><b data-k="tn.kr.i1b">Safari'de aç</b><span data-k="tn.kr.i1">odyobot.com adresini Safari ile aç.</span></li>
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H17"/></svg></span><b data-k="tn.kr.i2b">Paylaş'a dokun</b><span data-k="tn.kr.i2">Ekranın altındaki Paylaş düğmesine dokun.</span></li>
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg></span><b data-k="tn.kr.i3b">Ana Ekrana Ekle</b><span data-k="tn.kr.i3">Listeden "Ana Ekrana Ekle"yi seç, sonra "Ekle"ye dokun.</span></li>
+        </ol>
+        <ol class="adimlar" id="kr-android" role="tabpanel" aria-labelledby="kr-t-android" hidden>
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8h8M9.2 13.6L5.3 6.8M14.8 13.6l-4 6.9"/></svg></span><b data-k="tn.kr.a1b">Chrome'da aç</b><span data-k="tn.kr.a1">odyobot.com adresini Chrome ile aç.</span></li>
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="18.5" r="1.4"/></svg></span><b data-k="tn.kr.a2b">Menüyü aç</b><span data-k="tn.kr.a2">Sağ üstteki üç nokta menüsüne dokun.</span></li>
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg></span><b data-k="tn.kr.a3b">Ana ekrana ekle</b><span data-k="tn.kr.a3">"Ana ekrana ekle" ya da "Uygulamayı yükle"yi seç.</span></li>
+        </ol>
+        <ol class="adimlar" id="kr-pc" role="tabpanel" aria-labelledby="kr-t-pc" hidden>
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></span><b data-k="tn.kr.p1b">Tarayıcıda aç</b><span data-k="tn.kr.p1">odyobot.com adresini Chrome ya da Edge ile aç.</span></li>
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12l3 3 3-3"/></svg></span><b data-k="tn.kr.p2b">Yükle simgesine tıkla</b><span data-k="tn.kr.p2">Adres çubuğunun sağındaki yükle simgesine tıkla.</span></li>
+          <li><span class="adim-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-k="tn.kr.p3b">Yükle'yi onayla</b><span data-k="tn.kr.p3">OdyoBOT kendi penceresinde açılır.</span></li>
+        </ol>
+        <div class="kur-hemen" id="kur-hemen" hidden>
+          <button type="button" class="dugme dugme-ana" id="kur-dugme" data-k="tn.kr.hemen">Şimdi yükle</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SSS -->
+  <section class="bolum bolum-acik" id="sss">
+    <div class="kap dar">
+      <div class="bolum-bas">
+        <p class="ust-yazi" data-k="tn.ss.ust">Sık sorulanlar</p>
+        <h2 data-k="tn.ss.baslik">Merak edilenler</h2>
+      </div>
+      <div class="sss">
+        <details><summary data-k="tn.ss.1s">OdyoBOT ücretli mi?</summary><p data-k="tn.ss.1">Hayır, ücretsiz. Kullanmak için üye olman da gerekmez.</p></details>
+        <details><summary data-k="tn.ss.2s">İnternet olmadan çalışır mı?</summary><p data-k="tn.ss.2">Evet. İlk açılışta gerekli dosyalar cihazına kaydedilir, sonra uçak modunda da açılır. 3D modeller ilk açıldıklarında bir kez indirilir.</p></details>
+        <details><summary data-k="tn.ss.3s">OdyoBOT tanı koyar mı?</summary><p data-k="tn.ss.3">Hayır. OdyoBOT eğitim ve başvuru amaçlıdır, tıbbi cihaz değildir. Asistan sabit kurallarla hesap yapar; kararı klinik değerlendirmenle birlikte sen verirsin.</p></details>
+        <details><summary data-k="tn.ss.4s">Vaka kayıtlarım nerede saklanıyor?</summary><p data-k="tn.ss.4">Yalnızca kendi cihazında. Telefon değiştirirken Vakalarım'dan yedek alıp yeni cihazda geri yükleyebilirsin.</p></details>
+        <details><summary data-k="tn.ss.5s">İçerik nereden geliyor?</summary><p data-k="tn.ss.5">Ders notlarından ve güvenilir kaynaklardan derlenir; kaynaklar ilgili sayfalarda yazar. Klinik bilgiyi her zaman kendi kaynağınla doğrula.</p></details>
+        <details><summary data-k="tn.ss.6s">iPhone'da da kullanabilir miyim?</summary><p data-k="tn.ss.6">Evet. Safari ile odyobot.com'u açıp ana ekrana eklemen yeterli.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- GERİ BİLDİRİM VE İLETİŞİM -->
+  <section class="bolum" id="iletisim">
+    <div class="kap iletisim">
+      <div class="gb-kart" id="geri-bildirim">
+        <p class="ust-yazi" data-k="tn.gb.ust">Geri bildirim</p>
+        <h2 data-k="tn.gb.baslik">Görüşünü paylaş</h2>
+        <p class="soluk" data-k="tn.gb.alt">Bir hata mı buldun, eklenmesini istediğin bir konu mu var? Yaz, okuyalım.</p>
+        <form id="gb-form" novalidate>
+          <fieldset class="tur">
+            <legend data-k="tn.gb.tur">Konu</legend>
+            <label><input type="radio" name="tur" value="oneri" checked><span data-k="tn.gb.oneri">Öneri</span></label>
+            <label><input type="radio" name="tur" value="hata"><span data-k="tn.gb.hata">Hata</span></label>
+            <label><input type="radio" name="tur" value="diger"><span data-k="tn.gb.diger">Diğer</span></label>
+          </fieldset>
+          <label class="alan"><span data-k="tn.gb.mesaj">Mesajın</span>
+            <textarea id="gb-metin" name="metin" rows="5" maxlength="2000" required></textarea>
+            <small class="sayac" id="gb-sayac" aria-live="polite">0 / 2000</small>
+          </label>
+          <label class="alan"><span data-k="tn.gb.eposta">E-posta (isteğe bağlı)</span>
+            <input type="email" id="gb-eposta" name="eposta" maxlength="120" autocomplete="email" inputmode="email">
+          </label>
+          <label class="tuzak" aria-hidden="true">Web sitesi<input type="text" id="gb-site" name="site" tabindex="-1" autocomplete="off"></label>
+          <p class="not" data-k="tn.gb.not">E-posta yazarsan yalnızca sana cevap vermek için kullanılır. Mesajına hasta bilgisi yazma.</p>
+          <button type="submit" class="dugme dugme-ana" id="gb-gonder" data-k="tn.gb.gonder">Gönder</button>
+          <p class="durum" id="gb-durum" role="status" aria-live="polite"></p>
+        </form>
+        <div hidden>
+          <span id="gb-m-tamam" data-k="tn.gb.mTamam">Teşekkürler, mesajın ulaştı.</span>
+          <span id="gb-m-kisa" data-k="tn.gb.mKisa">Mesajın en az 5 karakter olmalı.</span>
+          <span id="gb-m-eposta" data-k="tn.gb.mEposta">E-posta adresi geçerli görünmüyor.</span>
+          <span id="gb-m-bekle" data-k="tn.gb.mBekle">Az önce bir mesaj gönderdin. Bir dakika sonra yeniden deneyebilirsin.</span>
+          <span id="gb-m-hata" data-k="tn.gb.mHata">Mesaj gönderilemedi. İnternet bağlantını kontrol edip yeniden dene.</span>
+          <span id="gb-m-gonderiliyor" data-k="tn.gb.mGonderiliyor">Gönderiliyor…</span>
+        </div>
+      </div>
+      <aside class="iletisim-kart">
+        <h2 data-k="tn.il.baslik">İletişim</h2>
+        <p class="soluk" data-k="tn.il.alt">Soruların, iş birliği önerilerin ya da içerik katkıların için yazabilirsin.</p>
+        <ul class="kanallar">
+          <li>
+            <span class="kanal-simge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span>
+            <span><small data-k="tn.il.epostaAd">E-posta</small><a id="il-eposta" href="mailto:iletisim@odyobot.com" data-k="tn.il.eposta" data-etiket="İletişim e-posta adresi">iletisim@odyobot.com</a></span>
+          </li>
+          <li id="il-instagram-satir" hidden>
+            <span class="kanal-simge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></span>
+            <span><small>Instagram</small><a id="il-instagram" href="#" rel="noopener" target="_blank"></a></span>
+          </li>
+          <li>
+            <span class="kanal-simge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.2-3.6-8.5s1.1-6.1 3.6-8.5z"/></svg></span>
+            <span><small data-k="tn.il.webAd">Web</small><a href="uygulama.html">odyobot.com</a></span>
+          </li>
+        </ul>
+        <span hidden id="il-instagram-ad" data-k="tn.il.instagram" data-etiket="Instagram kullanıcı adı (@ olmadan; boşsa gösterilmez)"></span>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SON ÇAĞRI -->
+  <section class="son-cagri">
+    <div class="kap son-ic">
+      <img src="icons/odyobot-logo-seffaf.png" alt="" width="72" height="72" loading="lazy">
+      <h2 data-k="tn.son.baslik">Hemen kullanmaya başla</h2>
+      <p data-k="tn.son.alt">Kurulum, üyelik ya da ücret yok. Tarayıcında aç, istersen ana ekranına ekle.</p>
+      <a class="dugme dugme-beyaz" href="uygulama.html"><span data-k="tn.son.ac">Uygulamayı aç</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer class="alt">
+  <div class="kap alt-ic">
+    <div class="alt-marka">
+      <a class="marka" href="#"><img src="icons/odyobot-logo-seffaf.png" alt="" width="32" height="32" loading="lazy"><span>OdyoBOT</span></a>
+      <p data-k="tn.alt.uyari">OdyoBOT eğitim ve başvuru amaçlıdır; tıbbi cihaz değildir ve tanı koymaz. Klinik kararlar uzman değerlendirmesiyle verilir.</p>
+    </div>
+    <nav class="alt-baglantilar" aria-label="Yasal bilgiler">
+      <a href="uygulama.html#yasal/uyari" data-k="tn.alt.l1">Tıbbi uyarı</a>
+      <a href="uygulama.html#yasal/kosullar" data-k="tn.alt.l2">Kullanım koşulları</a>
+      <a href="uygulama.html#yasal/kvkk" data-k="tn.alt.l3">KVKK aydınlatma metni</a>
+      <a href="uygulama.html#yasal/gizlilik" data-k="tn.alt.l4">Gizlilik politikası</a>
+    </nav>
+    <p class="telif"><span>© 2026 OdyoBOT</span> · <span data-k="tn.alt.telif">Türkiye'de odyoloji için hazırlandı.</span></p>
+  </div>
+</footer>
+
 <script src="firebase-config.js"></script>
-<script src="gorsel3d/gorsel3d-veri.js"></script>
-<script src="gorsel3d/gorsel3d.js"></script>
-<script src="seslab/seslab-veri.js"></script>
-<script src="seslab/ipucu.js"></script>
-<script src="korti/korti-veri.js"></script>
-<script src="korti/korti.js"></script>
-<script src="korti/denge3d-veri.js"></script>
-<script src="korti/denge3d.js"></script>
-<script src="korti/ampulla3d-veri.js"></script>
-<script src="korti/ampulla3d.js"></script>
-<script src="seslab/denge.js"></script>
-<script src="seslab/dagilma.js"></script>
-<script src="seslab/duyum.js"></script>
-<script src="seslab/seslab.js"></script>
-<script src="manevra/manevra-veri.js"></script>
-<script src="manevra/manevra-hesap.js"></script>
-<script src="manevra/manevra.js"></script>
-<script src="goruntuleyici.js"></script>
-<script src="app.js"></script>
-<script src="akis.js"></script>
-<script src="sozluk-veri.js"></script>
-<script src="sozluk.js"></script>
-<script src="uye.js"></script>
-<script src="moderasyon.js"></script>
-<script src="forum.js"></script>
-<script src="zil.js"></script>
-<script src="yonetim.js"></script>
-<script src="yasal.js"></script>
-<script src="odyo-hesap.js"></script>
-<script src="vaka-testler.js"></script>
-<script src="vakalarim.js"></script>
-<script src="cikti.js"></script>
-<script src="maskeleme-kural.js"></script>
-<script src="refleks-kural.js"></script>
-<script src="odybot.js"></script>
-
+<script src="tanitim.js"></script>
 </body>
 </html>

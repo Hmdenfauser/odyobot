@@ -135,6 +135,25 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Geri bildirim (2026-12-03): tanıtım sayfasındaki formdan, giriş gerekmeden (Firestore REST ile) yazılır.
+    // Herkes yalnızca yeni mesaj ekleyebilir; okuma, "okundu" işareti ve silme yalnızca yönetici.
+    // Alanlar: tur (oneri|hata|diger), metin (5–2000), eposta (isteğe bağlı, ≤120, e-posta biçimi), olusturma (= sunucu zamanı), okundu (false).
+    match /geribildirim/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['tur', 'metin', 'eposta', 'olusturma', 'okundu'])
+        && request.resource.data.keys().hasAll(['tur', 'metin', 'olusturma', 'okundu'])
+        && request.resource.data.tur in ['oneri', 'hata', 'diger']
+        && request.resource.data.metin is string
+        && request.resource.data.metin.size() >= 5 && request.resource.data.metin.size() <= 2000
+        && (!('eposta' in request.resource.data) || (request.resource.data.eposta is string
+            && request.resource.data.eposta.size() <= 120
+            && request.resource.data.eposta.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')))
+        && request.resource.data.olusturma == request.time
+        && request.resource.data.okundu == false;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['okundu'])
+        && request.resource.data.okundu is bool;
+    }
+
     // ---- Topluluk (forum), 4. adım, 2026-11-21; moderasyon 2026-12-01 ----
     // Herkes okur. Yazmak için giriş yapmış ve e-postası doğrulanmış üye; üyelik anahtarı (ayar/uyelik.kayitAcik) açık olmalı
     // (yönetici her zaman). Yazar yalnızca kendi adına yazar ve yalnızca kendi yazısını düzenler. Fotoğraf yok.

@@ -11,7 +11,9 @@
 var VERSION = 'odyobot-v56';
 var ASSETS = [
   './',
-  './index.html',
+  './index.html',      // tanıtım sayfası (2026-12-03)
+  './tanitim.css', './tanitim.js', './tanitim-yonlen.js',
+  './uygulama.html',   // uygulamanın kendisi (önceden index.html)
   './styles.css',
   './gorunum.js',
   './app.js',
@@ -104,12 +106,15 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   // Sayfanın kendisi: önce internet (güncel sürüm), yoksa kayıtlı kopya.
+  // 2026-12-03: kök (/) ve index.html tanıtım sayfası, uygulama uygulama.html. Her biri kendi adıyla saklanır;
+  // bilinmeyen bir sayfa internetsizken uygulamayı açar.
   if (req.mode === 'navigate') {
+    var sayfa = /\/uygulama(\.html)?$/.test(new URL(req.url).pathname) ? './uygulama.html' : './index.html';
     e.respondWith(fetch(req).then(function (res) {
-      if (res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put('./index.html', copy); }); }
+      if (res.ok && !res.redirected) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(sayfa, copy); }); }
       return res;
     }).catch(function () {
-      return caches.match('./index.html');
+      return caches.match(sayfa).then(function (r) { return r || caches.match('./uygulama.html'); });
     }));
     return;
   }

@@ -52,6 +52,7 @@
   var db = null, yonetici = false, sekme = 'ozet', basladi = false;
   var uyeler = {}, uyelerHazir = false, yasaklar = {}, hiz = {}, forum = [], forumHazir = false, sikayetler = [], sikayetHazir = false;
   var ayarMod = { kufurler: null, esik: MOD.ESIK_VARSAYILAN }, kuralEksik = {}, dinleyiciler = [];
+  var geriBildirim = [], gbHazir = false;   // tanıtım sayfasındaki formdan gelen mesajlar (2026-12-03)
   var hedefDurum = {};   // şikâyet edilen yazının güncel hâli: { var, gizli, sikayetSayisi, yazarId }
   var ui = { ara: '', suzgec: 'tumu', meslek: '', sira: 'kayit', goster: 50, acik: {}, icAra: '', icSuzgec: 'tumu', icAcik: {} };
 
@@ -80,6 +81,9 @@
     });
     dinle(db.collection('sikayetler').orderBy('olusturma', 'desc').limit(500), 'sikayetler', function (s) {
       sikayetler = s.docs.map(function (d) { var v = d.data() || {}; v.id = d.id; return v; }); sikayetHazir = true; hedefDurum = {};
+    });
+    dinle(db.collection('geribildirim').orderBy('olusturma', 'desc').limit(300), 'geribildirim', function (s) {
+      geriBildirim = s.docs.map(function (d) { var v = d.data() || {}; v.id = d.id; return v; }); gbHazir = true;
     });
     dinle(db.collection('ayar').doc('moderasyon'), 'moderasyon', function (s) {
       var v = s.exists ? (s.data() || {}) : {};
@@ -204,6 +208,7 @@
       sayi(Object.keys(yasaklar).length, 'Askıdaki üye', '', '#yonetim/uyeler'),
       sayi(uyelerHazir ? liste.filter(function (u) { return !u.dogrulandi; }).length : '…', 'Doğrulanmamış', 'e-posta', '#yonetim/uyeler'),
       sayi(forumHazir ? forum.length : '…', 'Gönderi', forumHazir ? incForum + ' incelemede · ' + gizli + ' gizli' : '', '#yonetim/topluluk', incForum > 0),
+      sayi(gbHazir ? geriBildirim.filter(function (m) { return !m.okundu; }).length : '…', 'Yeni mesaj', gbHazir ? geriBildirim.length + ' geri bildirim' : '', '#yonetim/mesajlar', gbHazir && geriBildirim.some(function (m) { return !m.okundu; })),
       sayi(O.degisiklikSayisi ? O.degisiklikSayisi() : 0, 'Değiştirilmiş yazı', 'koddaki metinden farklı', '#yonetim/icerik')
     ]);
     var acik = window.OdyoUye && window.OdyoUye.kayitAcik();
@@ -434,6 +439,39 @@
   }
 
   /* ---------- İÇERİK ---------- */
+  /* ---------- Mesajlar: tanıtım sayfasındaki geri bildirim formu (geribildirim/{id}: tur, metin, eposta?, olusturma, okundu) ---------- */
+  var GB_TUR = { oneri: 'Öneri', hata: 'Hata', diger: 'Diğer' };
+  function cizMesajlar() {
+    var suz = ui.gbSuz || 'yeni';
+    var yeni = geriBildirim.filter(function (m) { return !m.okundu; });
+    var liste = suz === 'yeni' ? yeni : geriBildirim;
+    var ust = kart('', [
+      h('h3', { text: 'Geri bildirimler' }),
+      h('p', { 'class': 'note', text: 'Tanıtım sayfasındaki formdan gelir (odyobot.com). Giriş gerektirmeyen bir form olduğu için gereksiz mesaj gelebilir; silebilirsin. E-posta yalnızca yazan kişi isterse vardır ve yalnızca cevap vermek için kullanılır.' }),
+      cipler([{ id: 'yeni', ad: 'Okunmamış', n: yeni.length }, { id: 'tumu', ad: 'Tümü', n: geriBildirim.length }], suz, function (id) { ui.gbSuz = id; ciz(); }, 'Mesaj süzgeci')
+    ]);
+    if (!gbHazir) return [kuralUyari(), ust, h('p', { 'class': 'note', text: kuralEksik.geribildirim ? 'Okunamadı.' : 'Yükleniyor…' })];
+    if (!liste.length) return [kuralUyari(), ust, h('p', { 'class': 'note', text: suz === 'yeni' ? 'Okunmamış mesaj yok.' : 'Henüz mesaj yok.' })];
+    return [kuralUyari(), ust].concat(liste.slice(0, 100).map(function (m) {
+      var ref = db.collection('geribildirim').doc(m.id);
+      var islemler = h('div', { 'class': 'yp-islemler' }, [
+        btn('btn', m.okundu ? 'Okunmadı yap' : 'Okundu', function () {
+          ref.update({ okundu: !m.okundu }).catch(function (e) { bildirim(hataYaz(e), true); });
+        }),
+        m.eposta ? h('a', { 'class': 'btn', href: 'mailto:' + encodeURIComponent(m.eposta).replace(/%40/g, '@') + '?subject=' + encodeURIComponent('OdyoBOT geri bildirimin'), text: 'Cevap yaz' }) : null,
+        btn('btn yp-tehlike', 'Sil', function () {
+          if (!confirm('Bu mesaj kalıcı olarak silinsin mi?')) return;
+          ref.delete().then(function () { bildirim('Mesaj silindi.'); }, function (e) { bildirim(hataYaz(e), true); });
+        })
+      ]);
+      return kart(m.okundu ? 'yp-gb-soluk' : '', [
+        h('div', { 'class': 'yp-gb-ust' }, [rozet(GB_TUR[m.tur] || 'Mesaj', m.tur === 'hata' ? 'uyari' : 'bilgi'), m.okundu ? null : rozet('Yeni', 'iyi'), h('small', { 'class': 'note', text: once(ms(m.olusturma)) })]),
+        h('p', { 'class': 'yp-gb-metin', text: m.metin || '' }),
+        m.eposta ? h('small', { 'class': 'note', text: m.eposta }) : null,
+        islemler
+      ]);
+    }));
+  }
   function cizIcerik() {
     var O = window.OdyoUI || {};
     var tum = O.metinler ? O.metinler() : [];
@@ -493,7 +531,7 @@
   function sekmeAl() {
     var p = (location.hash || '').replace('#', '').split('/');
     if (p[0] !== 'yonetim') return null;
-    return ['ozet', 'uyeler', 'topluluk', 'icerik', 'ayarlar'].indexOf(p[1]) >= 0 ? p[1] : 'ozet';
+    return ['ozet', 'uyeler', 'topluluk', 'mesajlar', 'icerik', 'ayarlar'].indexOf(p[1]) >= 0 ? p[1] : 'ozet';
   }
   var cizZ = null;
   function ciz() { clearTimeout(cizZ); cizZ = setTimeout(cizHemen, 30); }
@@ -509,14 +547,16 @@
     document.querySelectorAll('[data-yp-bolum]').forEach(function (b) { b.hidden = b.getAttribute('data-yp-bolum') !== sekme; });
     var gr = sikayetHazir ? gruplar().length : 0, rz = $('yp-rozet-top');
     rz.hidden = !gr; rz.textContent = String(gr);
+    var okunmamis = geriBildirim.filter(function (m) { return !m.okundu; }).length, rm = $('yp-rozet-mes');
+    rm.hidden = !okunmamis; rm.textContent = String(okunmamis);
     var O = window.OdyoUI || {}; $('yp-duzen').checked = !!(O.duzenModu && O.duzenModu());
-    var kap = sekme === 'ozet' ? $('yp-ozet') : sekme === 'uyeler' ? $('yp-uyeler') : sekme === 'topluluk' ? $('yp-topluluk') : sekme === 'icerik' ? $('yp-icerik') : null;
+    var kap = sekme === 'ozet' ? $('yp-ozet') : sekme === 'uyeler' ? $('yp-uyeler') : sekme === 'topluluk' ? $('yp-topluluk') : sekme === 'mesajlar' ? $('yp-mesajlar') : sekme === 'icerik' ? $('yp-icerik') : null;
     if (!kap) return;
     // Yazılmakta olan alanlar (arama, küfür listesi) yeniden çizimde kaybolmasın
     var odak = document.activeElement, odakId = odak && kap.contains(odak) ? odak.id : '', secim = null;
     if (odakId === 'yp-kufur' || odakId === 'yp-kufur-dene' || odakId === 'yp-esik') return;   // düzenlerken arka plan güncellemesi formu silmesin
     try { if (odakId && odak.selectionStart != null) secim = [odak.selectionStart, odak.selectionEnd]; } catch (e) {}
-    var parca = sekme === 'ozet' ? cizOzet() : sekme === 'uyeler' ? cizUyeler() : sekme === 'topluluk' ? cizTopluluk() : cizIcerik();
+    var parca = sekme === 'ozet' ? cizOzet() : sekme === 'uyeler' ? cizUyeler() : sekme === 'topluluk' ? cizTopluluk() : sekme === 'mesajlar' ? cizMesajlar() : cizIcerik();
     kap.replaceChildren.apply(kap, parca.filter(Boolean));
     if (odakId) { var y = $(odakId); if (y) { y.focus(); try { if (secim) y.setSelectionRange(secim[0], secim[1]); } catch (e) {} } }
   }
