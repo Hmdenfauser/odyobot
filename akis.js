@@ -94,6 +94,7 @@
       id: id, tur: yazi(o.tur), baslik: yazi(o.baslik), kurum: yazi(o.kurum), tarih: yazi(o.tarih),
       baslangic: yazi(o.baslangic), bitis: yazi(o.bitis), yer: yazi(o.yer), metin: yazi(o.metin) || yazi(o.not),
       link: U.safeLink(o.link), gorselId: /^[A-Za-z0-9_-]{1,40}$/.test(o.gorselId || '') ? o.gorselId : '',
+      sponsor: yazi(o.sponsor).trim().slice(0, 80),
       olusturma: typeof o.olusturma === 'number' ? o.olusturma : 0
     };
     // Eski sempozyum/kongre duyurusu: tur "haber", metin alanı yok. Eski formda tarih = etkinlik tarihi, kurum = "kurum veya yer".
@@ -197,6 +198,8 @@
   }
 
   /* ---------- kartlar ---------- */
+  // Sponsorlu paylaşım etiketi (2026-12-04): reklam olduğu açıkça görünsün diye her kartta ve ayrıntı sayfasında.
+  function sponsorEtiket(d) { return d.sponsor ? h('span', { 'class': 'sponsor-etiket', text: M('sponsorlu') }) : null; }
   function karta(el, id) {
     el.addEventListener('click', function (e) {
       if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey) return;
@@ -207,6 +210,7 @@
     var g = gecti(d);
     var kutu = gorselKutu(d.gorselId, 'a-gorsel-afis', '', afisYerTutucu(d));
     if (g) kutu.appendChild(h('span', { 'class': 'tag a-gecti', text: M('gecti') }));
+    if (d.sponsor) kutu.appendChild(h('span', { 'class': 'dk-cipler' }, [sponsorEtiket(d)]));
     var a = h('a', { 'class': 'a-afis' + (g ? ' gecmis' : ''), href: '#duyuru/' + d.id }, [
       kutu,
       h('span', { 'class': 'a-afis-baslik', text: d.baslik }),
@@ -219,6 +223,7 @@
   function ilanKart(d) {
     var g = gecti(d);
     var metin = h('div', { 'class': 'a-ilan-metin' }, [
+      sponsorEtiket(d),
       d.kurum ? h('span', { 'class': 'kicker', text: d.kurum }) : null,
       h('span', { 'class': 'item-title', text: d.baslik }),
       d.tarih ? h('span', { 'class': 'meta', text: M('sonBasvuru') + ': ' + tarihYaz(d.tarih) }) : null,
@@ -232,6 +237,7 @@
     return h('div', { 'class': 'a-haber-ust' }, [
       h('img', { 'class': 'a-avatar', src: 'icons/logo.png', alt: '', width: '40', height: '40' }),
       h('span', { 'class': 'a-haber-ad', text: 'OdyoBOT' }),
+      sponsorEtiket(d),
       h('span', { 'class': 'a-haber-zaman', 'data-zaman': String(d.olusturma), text: kacOnce(d.olusturma) })
     ]);
   }
@@ -317,7 +323,7 @@
     var a = h('a', { 'class': 'ds-satir', href: '#duyuru/' + d.id }, [
       kutu,
       h('span', { 'class': 'ds-yazi' }, [
-        h('span', { 'class': 'ds-ust' }, [h('span', { 'class': 'tur-etiket tur-' + d.tur, text: M(TUR_METIN[d.tur]) }), yeni ? h('span', { 'class': 'yeni-rozet', text: M('yeni') }) : null]),
+        h('span', { 'class': 'ds-ust' }, [h('span', { 'class': 'tur-etiket tur-' + d.tur, text: M(TUR_METIN[d.tur]) }), sponsorEtiket(d), yeni ? h('span', { 'class': 'yeni-rozet', text: M('yeni') }) : null]),
         h('span', { 'class': 'ds-baslik', text: baslik }),
         alt ? h('span', d.tur === 'haber' ? { 'class': 'ds-alt', text: alt, 'data-zaman': String(d.olusturma) } : { 'class': 'ds-alt', text: alt }) : null
       ])
@@ -335,7 +341,7 @@
       : d.tur === 'ilan' ? [d.kurum, d.tarih ? M('sonBasvuru') + ': ' + tarihYaz(d.tarih) : ''].filter(Boolean).join(' · ')
       : kacOnce(d.olusturma);
     var yeni = SON_ZIYARET && d.olusturma > SON_ZIYARET;
-    kutu.appendChild(h('span', { 'class': 'dk-cipler' }, [h('span', { 'class': 'tur-etiket tur-' + d.tur, text: M(TUR_METIN[d.tur]) }), yeni ? h('span', { 'class': 'yeni-rozet', text: M('yeni') }) : null]));
+    kutu.appendChild(h('span', { 'class': 'dk-cipler' }, [h('span', { 'class': 'tur-etiket tur-' + d.tur, text: M(TUR_METIN[d.tur]) }), sponsorEtiket(d), yeni ? h('span', { 'class': 'yeni-rozet', text: M('yeni') }) : null]));
     var a = h('a', { 'class': 'dk', href: '#duyuru/' + d.id }, [
       kutu,
       h('span', { 'class': 'dk-yazi' }, [
@@ -417,6 +423,7 @@
     }
     $('a-sayfa-tur').textContent = TUR_AD[d.tur];
     var parcalar = [];
+    if (d.sponsor) parcalar.push(h('p', { 'class': 'a-sponsor-not' }, [h('span', { 'class': 'sponsor-etiket', text: M('sponsorlu') + ' · ' + d.sponsor }), h('span', { text: M('sponsorNot') })]));
     if (d.tur === 'haber') {
       parcalar.push(haberUst(d));
       parcalar.push(h('p', { id: 'a-sayfa-baslik', 'class': 'a-haber-metin buyuk' }, [linkli(d.metin)]));
@@ -558,8 +565,10 @@
     });
   }
 
+  function sponsorGoster() { $('a-sponsor-kutu').hidden = !$('a-sponsorlu').checked; }
+  $('a-sponsorlu').addEventListener('change', sponsorGoster);
   function formSifirla() {
-    duzenlenen = null; form.reset(); foto = { durum: 'yok', veri: '' }; fotoGoster();
+    duzenlenen = null; form.reset(); foto = { durum: 'yok', veri: '' }; fotoGoster(); sponsorGoster();
     $('a-gonder').textContent = 'Yayınla'; $('a-vazgec').hidden = true; $('a-form-ozet').textContent = 'Yeni paylaşım';
     turSec(formTur);
   }
@@ -569,6 +578,7 @@
     $('a-baslik').value = d.baslik; $('a-kurum').value = d.kurum; $('a-tarih').value = d.tarih;
     $('a-baslangic').value = d.baslangic; $('a-bitis').value = d.bitis; $('a-yer').value = d.yer;
     $('a-metin').value = d.metin.slice(0, $('a-metin').maxLength); $('a-link').value = d.link;
+    $('a-sponsorlu').checked = !!d.sponsor; $('a-sponsor').value = d.sponsor; sponsorGoster();
     sayac();
     foto = d.gorselId ? { durum: 'mevcut', veri: '' } : { durum: 'yok', veri: '' };
     fotoGoster();
@@ -609,6 +619,11 @@
         if (al('a-kurum')) v.kurum = al('a-kurum');
         if (al('a-tarih')) v.tarih = al('a-tarih');
       }
+    }
+    if ($('a-sponsorlu').checked) {
+      var sp = al('a-sponsor');
+      if (!sp) { hata('Sponsor adı gerekli.'); return; }
+      v.sponsor = sp.slice(0, 80);
     }
     var simdi = Date.now();
     v.olusturma = duzenlenen && duzenlenen.olusturma ? duzenlenen.olusturma : simdi;

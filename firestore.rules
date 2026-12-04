@@ -47,7 +47,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['tur', 'baslik', 'kurum', 'tarih', 'baslangic', 'bitis',
-             'yer', 'metin', 'link', 'gorselId', 'olusturma', 'guncelleme'])
+             'yer', 'metin', 'link', 'gorselId', 'sponsor', 'olusturma', 'guncelleme'])
         && request.resource.data.tur in ['etkinlik', 'ilan', 'haber']
         && request.resource.data.olusturma is number
         && shortString('baslik', 140)
@@ -55,6 +55,7 @@ service cloud.firestore {
         && shortString('yer', 120)
         && shortString('link', 300)
         && shortString('gorselId', 40)
+        && shortString('sponsor', 80)
         && dateField('tarih')
         && dateField('baslangic')
         && dateField('bitis')

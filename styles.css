@@ -845,6 +845,11 @@ html.bas-renkli[data-theme="dark"] .alt-bas .geri-ok { color: var(--bas-k2); }
 .tur-ilan { background: var(--tur-ilan-zemin); color: var(--tur-ilan-yazi); }
 .tur-haber { background: var(--tur-haber-zemin); color: var(--tur-haber-yazi); }
 .yeni-rozet { background: var(--yeni-zemin); color: var(--yeni-yazi); border-radius: 999px; }
+/* Sponsorlu paylaşım etiketi (2026-12-04): tür renklerinden ayrı, sade çerçeveli */
+.sponsor-etiket { font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--muted); color: var(--muted); background: var(--surface); white-space: nowrap; align-self: flex-start; }
+.a-ilan-metin .sponsor-etiket { margin-bottom: 2px; }
+.a-haber-ust .sponsor-etiket { align-self: center; }
+.a-sponsor-not { display: flex; flex-direction: column; gap: 6px; margin: 0 0 4px; font-size: 13px; color: var(--muted); }
 .ds-baslik { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ds-alt { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
 
