@@ -13,7 +13,7 @@ create table if not exists public.ayar (
   deger   jsonb not null
 );
 insert into public.ayar (anahtar, deger) values
-  ('okuma', '{"saglayici": "openai", "model": "gpt-6.2-sol", "kisiGunluk": 5, "toplamGunluk": 100, "yeniHesapSaat": 24, "acik": true}')
+  ('okuma', '{"saglayici": "openai", "model": "gpt-6.2-sol", "kisiGunluk": 3, "toplamGunluk": 100, "yeniHesapSaat": 24, "acik": true}')
 on conflict (anahtar) do nothing;
 
 -- 2) Günlük kullanım sayaçları. "kim" = Firebase üye kimliğinin özeti (SHA-256), kimliğin kendisi değil.
