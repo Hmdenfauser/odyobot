@@ -1,5 +1,9 @@
--- OdyoBOT · Odyo-DETECT · Supabase kurulumu (Aşama 1)
--- Supabase panelinde SQL Editor'e yapıştırılıp bir kez çalıştırılır. Yeniden çalıştırmak zararsızdır.
+-- OdyoBOT · Odyo-DETECT · Supabase kuralları ve tabloları (firestore.rules'un Supabase karşılığı)
+-- BU DOSYA SUPABASE'DE ŞU AN GEÇERLİ OLAN HÂLDİR. Supabase'de bir şey değişirse önce bu dosya güncellenir.
+-- Kullanım: Supabase → SQL Editor → bu dosyanın tamamını yapıştır → Run. Yeniden çalıştırmak zararsızdır:
+-- tablolar ve veriler silinmez; fonksiyonlar ve güvenlik ayarları bu dosyadaki hâline döner.
+-- Not: 'ayar' tablosundaki mevcut değerler (günlük sınır vb.) yeniden çalıştırınca değişmez; panelden düzenlenir.
+-- Geçmiş: 2026-12-04 ilk kurulum (Aşama 1), proje sahibi çalıştırdı.
 --
 -- İlke: tarayıcıdan (anon / authenticated) hiçbir tabloya, fonksiyona ya da dosyaya doğrudan erişim YOK.
 -- Her şey Edge Function üzerinden geçer; o da isteği yapan kişinin gerçek bir OdyoBOT üyesi olduğunu
