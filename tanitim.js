@@ -99,6 +99,10 @@
   });
   window.addEventListener('appinstalled', function () { $('kur-hemen').hidden = true; });
 
+  /* ---------- görseller sürüklenmez, sağ tık / uzun basma menüsü açılmaz ---------- */
+  document.addEventListener('dragstart', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+  document.addEventListener('contextmenu', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+
   /* ---------- geri bildirim ---------- */
   var form = $('gb-form'), metin = $('gb-metin'), eposta = $('gb-eposta'), durum = $('gb-durum'), gonder = $('gb-gonder');
   function m(id) { return ($(id).textContent || '').trim(); }

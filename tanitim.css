@@ -61,7 +61,8 @@
 html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--t-zemin); color: var(--t-yazi); font-family: var(--font-metin); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; display: block; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.telefon img { pointer-events: none; }
 a { color: var(--t-ana); }
 h1, h2, h3 { font-family: var(--font-baslik); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
 p { margin: 0; }
@@ -224,7 +225,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .sekmeler button { font: inherit; font-weight: 600; font-size: 15px; min-height: 44px; border: none; border-radius: 999px; background: none; color: var(--t-soluk); cursor: pointer; padding: 0 6px; }
 .sekmeler button[aria-selected="true"] { background: var(--t-ana); color: var(--t-ana-yazi); }
 .adimlar { list-style: none; counter-reset: adim; margin: 0; padding: 0; display: grid; gap: 14px; }
-@media (min-width: 760px) { .adimlar { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 760px) { .adimlar { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .adimlar { grid-template-columns: repeat(4, 1fr); } }
+.adim-bag { align-self: flex-start; margin-top: 10px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--t-ana); color: var(--t-ana-yazi); font-weight: 600; font-size: 15px; text-decoration: none; }
+.adim-bag:hover { filter: brightness(1.08); }
 .adimlar li { counter-increment: adim; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 24px 22px 22px; border-radius: 18px; background: var(--t-yuzey); border: 1px solid var(--t-cizgi); box-shadow: var(--t-golge); }
 .adimlar li::before { content: counter(adim); position: absolute; top: 18px; right: 20px; font-family: var(--font-baslik); font-weight: 700; font-size: 30px; line-height: 1; color: var(--t-yuzey-2); }
 .adim-simge { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--t-ana); color: var(--t-ana-yazi); margin-bottom: 12px; }
