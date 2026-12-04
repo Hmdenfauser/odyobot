@@ -1514,3 +1514,56 @@ nav.tabs a.bot.nefes .bot-logo { animation: hp-nefes 1.4s ease-in-out 3; }
 @keyframes fr-parilti { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @keyframes fr-vurgu { 0% { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); border-color: var(--accent); } 100% { background: var(--surface); border-color: var(--line); } }
 @media (prefers-reduced-motion: reduce) { .fr-gir, .fr-yeni-cevap .fr-cevap-ic, .fr-iskelet .fr-av, .fr-iskelet-ic i { animation: none; } .fr-sira-d::after, .fr-yeni svg, .fr-cip { transition: none; } }
+
+/* OdyoBOT sayfası (2026-12-04 yeniden tasarım): kimlik şeridi, adım göstergesi, kayan balonlar, altta sabit seçenek paneli */
+.bt-stack { gap: 14px; }
+.bt-bas { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--kart-golge); }
+.bt-av { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), color-mix(in srgb, var(--bot) 18%, var(--surface))); }
+.bt-av img { width: 44px; height: 44px; }
+.bt-cevrim { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--akis-gecti); border: 3px solid var(--surface); }
+.bt-cevrim::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--akis-gecti); animation: bt-nabiz 2.4s ease-out infinite; }
+.bt-kim { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.bt-kim h2 { font-size: 20px; letter-spacing: -.01em; }
+.bt-kim small { font-size: 13px; color: var(--muted); }
+.bt-adimlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; counter-reset: none; }
+.bt-adimlar li { position: relative; display: flex; align-items: center; gap: 7px; padding: 8px 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.bt-adimlar li::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 3px; background: var(--line); }
+.bt-adimlar li::before { content: ""; position: absolute; left: 8px; bottom: 0; height: 3px; border-radius: 3px; width: 0; background: var(--accent); z-index: 1; transition: width .45s ease; }
+.bt-adimlar li.simdi::before, .bt-adimlar li.tamam::before { width: calc(100% - 16px); }
+.bt-adimlar li.simdi { color: var(--ink); }
+.bt-adim-no { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-family: var(--font-mono); font-size: 12px; background: var(--bg); border: 1.5px solid var(--line); transition: background .3s ease, color .3s ease, border-color .3s ease; }
+.bt-adimlar li.simdi .bt-adim-no { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.bt-adimlar li.tamam .bt-adim-no { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: transparent; color: var(--accent); font-size: 0; }
+.bt-adimlar li.tamam .bt-adim-no::after { content: "✓"; font-size: 12px; }
+.bt-tanitim .lead { margin: 0; font-size: 14.5px; line-height: 1.55; }
+/* Balonlar: bot solda (logo rengi kenar), kullanıcı sağda; yeni balon kayarak gelir */
+#odybot .sohbet { gap: 12px; }
+#odybot .balon { border-radius: 18px; box-shadow: var(--kart-golge); animation: bt-balon .32s cubic-bezier(.2, .8, .3, 1) both; }
+#odybot .balon.bot { border-left: 1px solid var(--line); border-top-left-radius: 6px; position: relative; padding-left: 16px; }
+#odybot .balon.bot::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(var(--accent), var(--bot)); }
+#odybot .balon.ben { border-top-right-radius: 6px; animation-name: bt-balon-sag; }
+/* Seçenekler: ekranın altında, alt çubuğun hemen üstünde sabit panel */
+#odybot .b-secenek { position: sticky; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 6; margin: 4px -6px 0; padding: 10px; border-radius: 20px; background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--line); box-shadow: var(--ara-golge); max-height: 52vh; overflow-y: auto; animation: bt-panel .3s ease both; }
+#odybot .b-secenek .btn { min-height: 46px; border-radius: 14px; }
+.b-vaka-liste { display: flex; flex-direction: column; gap: 8px; }
+#odybot .b-vaka { display: flex; align-items: center; gap: 10px; padding: 8px 10px; text-align: left; border-radius: 14px; }
+#odybot .b-vaka .vmini { flex: none; width: 74px; }
+.b-vaka-yazi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#odybot .b-vaka-ad { font-weight: 600; }
+.b-vaka-tarih { font-size: 12.5px; color: var(--muted); }
+.b-vaka-ozet { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#odybot .b-vaka[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+#odybot .b-vaka[aria-pressed="true"] .b-vaka-kutu { background: var(--accent); border-color: var(--accent); }
+#odybot .b-vaka[aria-pressed="true"] .b-vaka-kutu::after { content: "✓"; display: block; color: var(--accent-ink); font-size: 13px; line-height: 16px; text-align: center; font-weight: 700; }
+/* Görev kartları */
+.b-secenek.kartli { gap: 10px; }
+#odybot .b-gorev { display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; border-radius: 16px; }
+.b-gorev-ik { flex: none; width: 44px; height: 44px; padding: 10px; border-radius: 12px; fill: none; stroke: var(--accent); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.b-gorev-yazi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.b-gorev-yazi b { font-size: 15.5px; }
+.b-gorev-yazi small { font-size: 12.5px; color: var(--muted); font-weight: 400; line-height: 1.35; }
+@keyframes bt-balon { from { opacity: 0; transform: translate(-8px, 6px); } to { opacity: 1; transform: none; } }
+@keyframes bt-balon-sag { from { opacity: 0; transform: translate(8px, 6px); } to { opacity: 1; transform: none; } }
+@keyframes bt-panel { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes bt-nabiz { 0% { opacity: .7; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.8); } }
+@media (prefers-reduced-motion: reduce) { #odybot .balon, #odybot .b-secenek, .bt-cevrim::after { animation: none; } .bt-adimlar li::before, .bt-adim-no { transition: none; } }

@@ -37,11 +37,24 @@
   }
   function ben(metin) { $('b-sohbet').appendChild(h('div', { 'class': 'balon ben' }, [h('p', { text: metin })])); }
   function temizle() { $('b-sohbet').replaceChildren(); $('b-secenek').replaceChildren(); }
-  // secenekler: [{ metin, fn, ana (vurgulu), yazma (kullanıcı balonu yazılmasın) }]
+  // Üstteki 3 adım göstergesi: 1 vaka seç, 2 görev seç, 3 sonuç. Önceki adımlar tamamlandı (✓) görünür.
+  function adim(n) {
+    document.querySelectorAll('#b-adimlar li').forEach(function (li) {
+      var a = +li.getAttribute('data-adim');
+      li.className = a < n ? 'tamam' : a === n ? 'simdi' : '';
+      if (a === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+  }
+  // secenekler: [{ metin, fn, ana (vurgulu), yazma (kullanıcı balonu yazılmasın), alt (açıklama), ikon (svg yolları) }]
   function secenek(liste) {
     var kap = $('b-secenek');
+    kap.classList.toggle('kartli', liste.some(function (x) { return x.alt; }));
     kap.replaceChildren.apply(kap, liste.map(function (x) {
-      var b = h('button', { 'class': 'btn' + (x.ana ? ' primary' : ''), type: 'button', text: x.metin });
+      var b = x.alt
+        ? h('button', { 'class': 'btn b-gorev', type: 'button' }, [
+            x.ikon ? ikonSvg(x.ikon) : null,
+            h('span', { 'class': 'b-gorev-yazi' }, [h('b', { text: x.metin }), h('small', { text: x.alt })])])
+        : h('button', { 'class': 'btn' + (x.ana ? ' primary' : ''), type: 'button', text: x.metin });
       if (x.kapali) b.disabled = true;
       b.addEventListener('click', function () {
         if (!x.yazma) ben(x.metin);
@@ -53,11 +66,18 @@
     asagi();
   }
 
+  function ikonSvg(yollar) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'b-gorev-ik');
+    yollar.forEach(function (d) { var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.appendChild(p); });
+    return s;
+  }
+
   /* ---------- akış ---------- */
   var durum = { kuyruk: [], i: 0, kulaklik: null, gorev: null };   // gorev: 'maskeleme' | 'refleks'
 
   function basla() {
-    temizle();
+    temizle(); adim(1);
     bot(m('merhaba'));
     V.hepsi().then(function (l) {
       if (!l.length) {
@@ -71,6 +91,7 @@
 
   // Sohbet içinde vaka seçimi: her vaka bir aç/kapa düğmesi.
   function secimEkrani() {
+    adim(1);
     V.hepsi().then(function (l) {
       bot(m('secim'));
       var secilen = [];
@@ -81,10 +102,14 @@
         baslat.textContent = 'Seçilenlerle başla' + (secilen.length ? ' (' + secilen.length + ')' : '');
       }
       var dugmeler = l.map(function (v) {
+        // Vaka kartı: küçük odyogram + ad, tarih ve kısa özet (Vakalarım listesindekiyle aynı)
         var b = h('button', { 'class': 'btn b-vaka', type: 'button', 'aria-pressed': 'false' }, [
           h('span', { 'class': 'b-vaka-kutu', 'aria-hidden': 'true' }),
-          h('span', { 'class': 'b-vaka-ad', text: v.kimlik }),
-          h('span', { 'class': 'tag', text: U.fmtDate(v.tarih) || 'tarihsiz' })
+          V.kucukGrafik(v),
+          h('span', { 'class': 'b-vaka-yazi' }, [
+            h('span', { 'class': 'b-vaka-ad', text: v.kimlik }),
+            h('span', { 'class': 'b-vaka-tarih', text: U.fmtDate(v.tarih) || 'tarihsiz' }),
+            h('span', { 'class': 'b-vaka-ozet', text: V.ozetMetni(v) })])
         ]);
         b.addEventListener('click', function () {
           var i = secilen.indexOf(v.id);
@@ -101,7 +126,8 @@
         // Liste sırası korunur (en yeni vaka önce).
         vakalarGeldi(l.filter(function (v) { return secilen.indexOf(v.id) !== -1; }).map(function (v) { return v.id; }), true);
       });
-      kap.replaceChildren.apply(kap, dugmeler.concat([baslat]));
+      kap.classList.remove('kartli');
+      kap.replaceChildren.apply(kap, [h('div', { 'class': 'b-vaka-liste' }, dugmeler), baslat]);
       asagi();
     });
   }
@@ -117,10 +143,15 @@
     { id: 'maskeleme', metin: function () { return m('gorevMaskeleme') || 'Maskeleme kararları'; } },
     { id: 'refleks', metin: function () { return m('gorevRefleks') || 'Akustik refleks yorumu'; } }
   ];
+  var GOREV_IKON = {
+    maskeleme: ['M3 12h3l2-5 3 10 2-6 2 3h6', 'M17 5v4M19 7h-4'],
+    refleks: ['M4 17c2-6 4-9 8-9s6 3 8 9', 'M8 13l-2 4M16 13l2 4', 'M12 8V4']
+  };
   function gorevSor(v) {
+    adim(2);
     bot(m('gorev'));
     secenek(GOREVLER.map(function (g) {
-      return { metin: g.metin(), fn: function () { gorevBaslat(g.id, v); } };
+      return { metin: g.metin(), alt: m(g.id === 'maskeleme' ? 'gorevMaskelemeAlt' : 'gorevRefleksAlt'), ikon: GOREV_IKON[g.id], fn: function () { gorevBaslat(g.id, v); } };
     }));
   }
   // v verilirse aynı vakada görev değişir; verilmezse kuyruktaki vaka gösterilir.
@@ -135,6 +166,7 @@
     devam();
   }
   function gorevCalistir(v) {
+    adim(3);
     if (durum.gorev === 'refleks') { refleksGoster(v); return; }   // refleksGoster seçenekleri kendisi çizer
     sonucGoster(v);
     sonrakiSecenekler(v);
@@ -554,5 +586,6 @@
   });
 
   var ilk = gonderileniAl();   // sayfa yenilendiyse bekleyen gönderim
+  $('b-yeniden').addEventListener('click', function () { basla(); });
   if (ilk.length) vakalarGeldi(ilk, false); else basla();
 })();

@@ -775,9 +775,22 @@
 
   <!-- ODYOBOT -->
   <section id="odybot" data-tab hidden>
-    <div class="stack">
-      <div class="stack" style="gap:6px">
-        <h2 data-k="odybot.baslik">OdyoBOT</h2>
+    <!-- 2026-12-04 yeniden tasarım: sohbet uygulaması düzeni. Üstte kimlik şeridi + 3 adım göstergesi (odybot.js → adim()),
+         balonlar kayarak gelir, seçenekler ekranın altında sabit panelde. -->
+    <div class="stack bt-stack">
+      <header class="bt-bas">
+        <span class="bt-av"><img src="icons/odyobot-logo-seffaf.png" width="44" height="44" alt=""><i class="bt-cevrim" aria-hidden="true"></i></span>
+        <span class="bt-kim"><h2 data-k="odybot.baslik">OdyoBOT</h2><small data-k="odybot.altBaslik">Vaka yorumlama asistanı · kural tabanlı</small></span>
+        <button class="iconbtn" type="button" id="b-yeniden" aria-label="Baştan başla" title="Baştan başla">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+        </button>
+      </header>
+      <ol class="bt-adimlar" id="b-adimlar" aria-label="İlerleme">
+        <li data-adim="1"><span class="bt-adim-no">1</span><span data-k="odybot.adim1">Vaka seç</span></li>
+        <li data-adim="2"><span class="bt-adim-no">2</span><span data-k="odybot.adim2">Görev seç</span></li>
+        <li data-adim="3"><span class="bt-adim-no">3</span><span data-k="odybot.adim3">Sonuç</span></li>
+      </ol>
+      <div class="bt-tanitim" id="b-tanitim" hidden><!-- karşılama balonuyla aynı bilgi: görünmez, yazı yönetim panelinden düzenlenebilir kalır -->
         <p class="lead" data-k="odybot.lead2">Vaka yorumlama asistanı. Vakalarım'daki vakaları alır; maskeleme kararlarını (hangi kulağa, ne zaman, ne kadar) ve akustik refleks örüntüsünü adım adım gösterir. Kuralları sabittir, tanı koymaz.</p>
       </div>
 
@@ -796,6 +809,8 @@
           <p data-k="odybot.m.gorev" data-m="gorev">Ne yapalım?</p>
           <p data-k="odybot.m.gorevMaskeleme" data-m="gorevMaskeleme">Maskeleme kararları</p>
           <p data-k="odybot.m.gorevRefleks" data-m="gorevRefleks">Akustik refleks yorumu</p>
+          <p data-k="odybot.m.gorevMaskelemeAlt" data-m="gorevMaskelemeAlt">Hangi kulağa, hangi frekansta, ne kadar maske; plato rehberi</p>
+          <p data-k="odybot.m.gorevRefleksAlt" data-m="gorevRefleksAlt">Jerger örüntüsü ve refleks arkında olası bölge</p>
           <p data-k="odybot.m.gecRefleks" data-m="gecRefleks">Bu vakada refleks yorumu</p>
           <p data-k="odybot.m.gecMaskeleme" data-m="gecMaskeleme">Bu vakada maskeleme</p>
           <p data-k="odybot.m.kulaklik" data-m="kulaklik">Ölçümde hangi kulaklığı kullandın? Interaural attenüasyon (sesin bir kulaktan kafatası üzerinden öbür kulağa geçerken zayıflaması) değeri buna göre seçilir.</p>
