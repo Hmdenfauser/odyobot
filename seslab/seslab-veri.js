@@ -68,6 +68,10 @@ window.SESLAB_VERI = {
   // İUP uyaranları sunumu sl. 8–18) ve Odyolojide Enstrümantasyon ABR-1 (sl. 26–29). Klik için "2–4 kHz" proje sahibinin seçimi (2026-12-04).
   abr: {
     frekansBasligi: 'Tone burst frekansı',
+    sarmalBaslik: 'Koklea: uyarılan bölge',
+    ovalPencere: 'Oval pencere (taban)',
+    sesGiriyor: 'Ses giriyor',
+    sarmalNot: 'Taban dışta, tepe ortada. Parlayan yer: o an uyarılan bölge.',
     etiketUyaran: 'Uyaran',
     etiketKoklea: 'Baziler membran (açılmış koklea)',
     etiketAtesleme: 'Sinir liflerinin ateşlenme zamanı',

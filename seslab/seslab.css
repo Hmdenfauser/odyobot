@@ -164,6 +164,8 @@
 .sl-a-sekmeler { grid-template-columns: repeat(4, 1fr); }
 .sl-a-sekmeler .sl-g-stus { font-size: 14px; }
 .sl-a-frek { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sl-a-sarmal { display: block; width: 100%; aspect-ratio: 360 / 230; touch-action: pan-y; }
+.sl-a-ayrac { height: 1px; background: var(--line); margin: 0 12px; }
 .sl-a-tuval { display: block; width: 100%; aspect-ratio: 360 / 404; touch-action: pan-y; }
 .sl-abr .g3d-baslik { margin: 4px 0 0; }
 

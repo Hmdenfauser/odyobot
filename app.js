@@ -1996,7 +1996,7 @@
     { f: 'neDuyarsin', ad: '"Ne duyarsın?" başlığı' }, { f: 'uyari', ad: 'Uyarı', cok: true }, { f: 'kaynakNot', ad: 'Kaynak', cok: true }];
   var SL_DUY_DURUM = [{ f: 'baslik', ad: 'Başlık' }, { f: 'ayarAdi', ad: 'Kaydırıcının adı' }, { f: 'aciklama', ad: 'Açıklama', cok: true }, { f: 'duyulan', ad: 'Benzetimde ne duyulur', cok: true }, { f: 'not', ad: 'Not ve kaynak ({odyogram}: örnek odyogram)', cok: true }];
   // ABR uyaranları (#seslab/abr, seslab/abr.js): ortak yazılar icerik/sl.abr, sekmeler sl.abr.<klik|tb|chirp|karsilastir>
-  var SL_ABR_ORTAK = [{ f: 'frekansBasligi', ad: 'Tone burst frekansı başlığı' }, { f: 'etiketUyaran', ad: 'Çizimde: uyaran' }, { f: 'etiketKoklea', ad: 'Çizimde: baziler membran' },
+  var SL_ABR_ORTAK = [{ f: 'frekansBasligi', ad: 'Tone burst frekansı başlığı' }, { f: 'sarmalBaslik', ad: 'Sarmal koklea başlığı' }, { f: 'ovalPencere', ad: 'Sarmalda: oval pencere' }, { f: 'sesGiriyor', ad: 'Sarmalda: ses giriyor' }, { f: 'sarmalNot', ad: 'Karşılaştırmada sarmalın altındaki not', cok: true }, { f: 'etiketUyaran', ad: 'Çizimde: uyaran' }, { f: 'etiketKoklea', ad: 'Çizimde: baziler membran' },
     { f: 'etiketAtesleme', ad: 'Çizimde: ateşlenme zamanı' }, { f: 'etiketToplam', ad: 'Çizimde: toplam yanıt' }, { f: 'toplamKisa', ad: 'Karşılaştırmada: yanıt' },
     { f: 'taban', ad: 'Çizimde: taban' }, { f: 'tepe', ad: 'Çizimde: tepe' }, { f: 'zaman', ad: 'Çizimde: zaman' },
     { f: 'baslikKoklea', ad: '"Kokleada ne olur?" başlığı' }, { f: 'baslikKlinik', ad: '"Klinikte" başlığı' },

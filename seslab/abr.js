@@ -82,6 +82,10 @@
   var W = 360, H = 404, L = 40, R = 350;   // mantıksal çizim alanı; zaman ekseni L…R
   var HIZ = 3.2, BEKLE = 1.6;              // model ms / gerçek sn (yavaşlatılmış); sonda bekleme (sn)
   var TURLER = ['klik', 'tb', 'chirp'];
+  // Sarmal koklea (2026-12-04, proje sahibinin isteği): kıvrık koklea üstten; taban dışta (oval pencere), tepe ortada.
+  // Yer x (0 taban … 1 tepe) sarmal boyunca 2,5 tura yayılır; yarıçap tabandan tepeye 1 → 0,2 (logaritmik sarmal, şematik).
+  var SW = 360, SH = 230, TUR = 2.5, TMAX = TUR * 2 * Math.PI, SK = Math.log(5) / TMAX, FI0 = 0.3 * Math.PI;
+  function sarmal(x, cx, cy, Rb) { var th = x * TMAX, r = Rb * Math.exp(-SK * th), fi = FI0 - th; return [cx + r * Math.cos(fi), cy + r * Math.sin(fi), r]; }
   function tx(t) { return L + (R - L) * t / T; }
   function px(x) { return L + (R - L) * x; }
 
@@ -100,9 +104,9 @@
     var kap = el('div', { 'class': 'sl sl-abr' });
     var sekmeler = el('div', { 'class': 'sl-g-sahneler sl-a-sekmeler', role: 'group' });
     var frBaslik = el('h3', { 'class': 'g3d-baslik' }), frTus = el('div', { 'class': 'sl-a-frek', role: 'group' });
-    var cv = el('canvas', { 'class': 'sl-a-tuval', role: 'img' });
+    var cv = el('canvas', { 'class': 'sl-a-tuval', role: 'img' }), cvS = el('canvas', { 'class': 'sl-a-sarmal', role: 'img' });
     var IP = window.SesLabIpucu, oynat = el('button', { type: 'button', 'class': 'sl-yuv' }), buyBtn = el('button', { type: 'button', 'class': 'sl-yuv' });
-    var cerceve = el('div', { 'class': 'sl-g-sahne' }, [cv, el('div', { 'class': 'sl-sag-alt' }, [buyBtn, oynat])]);
+    var cerceve = el('div', { 'class': 'sl-g-sahne' }, [cvS, el('div', { 'class': 'sl-a-ayrac' }), cv, el('div', { 'class': 'sl-sag-alt' }, [buyBtn, oynat])]);
     if (IP) IP.buyutec(buyBtn, { yakinMi: function () { return yakin; }, degistir: function () { yakin = !yakin; ciz(); },
       yakinlastir: function () { return veri.metinler.yakinlastir || 'Yakınlaştır'; }, uzaklastir: function () { return veri.metinler.basiGoster || 'Uzaklaştır'; } });
     else { buyBtn.textContent = '⌕'; buyBtn.addEventListener('click', function () { yakin = !yakin; ciz(); }); }
@@ -187,9 +191,84 @@
       x.globalAlpha = 1;
     }
 
+    // Tek sarmal: gri kanal, o ana kadarki iz (silik), o anki uyarılma (parlak, kalın), ateşleyen sinir lifleri (modiolusa doğru çizgiler)
+    function sarmalTek(x, tur, t, cx, cy, Rb, etiketli) {
+      var b = veriler[tur].b, n = b.length, kal = Rb * 0.16, ALT = 4, M = (n - 1) * ALT;
+      // İnce örnekleme: her bölge arası ALT parçaya bölünür; kanal kenarları (iç/dış) önceden hesaplanır, dörtgen şeritle boyanır
+      var kn = [];
+      for (var m = 0; m <= M; m++) {
+        var xx = m / M, h = 0.0004, p0 = sarmal(xx, cx, cy, Rb), p1 = sarmal(Math.min(1, xx + h), cx, cy, Rb), p2 = sarmal(Math.max(0, xx - h), cx, cy, Rb);
+        var tx_ = p1[0] - p2[0], ty_ = p1[1] - p2[1], l = Math.sqrt(tx_ * tx_ + ty_ * ty_) || 1, nx = -ty_ / l, ny = tx_ / l, w = kal * (1 - 0.55 * xx) / 2;
+        kn.push({ p: p0, nx: nx, ny: ny, w: w, i: Math.min(n - 1, Math.floor(m / ALT)) });
+      }
+      function serit(m0, m1, kalin, renkS, alfa) {
+        var A_ = kn[m0], B_ = kn[m1], wa = A_.w * kalin, wb = B_.w * kalin;
+        x.fillStyle = renkS; x.globalAlpha = alfa; x.beginPath();
+        x.moveTo(A_.p[0] + A_.nx * wa, A_.p[1] + A_.ny * wa); x.lineTo(B_.p[0] + B_.nx * wb, B_.p[1] + B_.ny * wb);
+        x.lineTo(B_.p[0] - B_.nx * wb, B_.p[1] - B_.ny * wb); x.lineTo(A_.p[0] - A_.nx * wa, A_.p[1] - A_.ny * wa); x.closePath(); x.fill();
+      }
+      // kanal: tek parça şerit (iç ve dış kenar)
+      x.fillStyle = renk.bm; x.globalAlpha = 0.35; x.beginPath();
+      kn.forEach(function (k, j) { var px_ = k.p[0] + k.nx * k.w, py_ = k.p[1] + k.ny * k.w; if (j === 0) x.moveTo(px_, py_); else x.lineTo(px_, py_); });
+      for (var r = kn.length - 1; r >= 0; r--) x.lineTo(kn[r].p[0] - kn[r].nx * kn[r].w, kn[r].p[1] - kn[r].ny * kn[r].w);
+      x.closePath(); x.fill(); x.globalAlpha = 1;
+      // sinir lifleri: kanaldan merkeze (modiolus) doğru; bölge ateşlerken yanar
+      for (var j = 0; j < n; j += 2) {
+        var o = b[j], d = t - o.t, at = o.w * o.n * Math.exp(-d * d / (2 * 0.35 * 0.35));
+        if (at < 0.05) continue;
+        var q = sarmal(o.x, cx, cy, Rb), ic = 0.45; x.strokeStyle = renk[tur]; x.globalAlpha = Math.min(1, at * 1.2); x.lineWidth = 1.4; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(q[0], q[1]); x.lineTo(q[0] + (cx - q[0]) * ic, q[1] + (cy - q[1]) * ic); x.stroke();
+      }
+      // iz (silik) ve o anki uyarılma (parlak, kalınlaşır)
+      for (var k2 = 0; k2 < M; k2++) {
+        var bo = b[kn[k2].i], dd = t - bo.t, e = bo.w * Math.exp(-dd * dd / (2 * bo.s * bo.s)), dz = Math.min(0, dd), iz = bo.w * Math.exp(-dz * dz / (2 * bo.s * bo.s));
+        if (iz > 0.03) serit(k2, k2 + 1, 1, renk[tur], 0.25 * iz);
+        if (e > 0.03) serit(k2, k2 + 1, 1 + 0.8 * e, renk[tur], Math.min(1, e));
+      }
+      x.globalAlpha = 1;
+      // oval pencere (taban) ve ses girişi: uyaran çalarken nabız gibi atar
+      var tb0 = sarmal(0, cx, cy, Rb), ses = Math.abs(uyaran(tur, F, t)) > 0.02 || (tur === 'klik' && t >= T0 && t < T0 + 0.6);
+      x.fillStyle = ses ? renk[tur] : renk.soluk; x.beginPath(); x.arc(tb0[0] + kal * 0.9, tb0[1], kal * (ses ? 0.55 : 0.4), 0, 2 * Math.PI); x.fill();
+      x.fillStyle = renk.soluk; x.beginPath(); x.arc(cx, cy, Rb * 0.07, 0, 2 * Math.PI); x.fill();
+      if (!etiketli) return;
+      x.font = '500 11px "IBM Plex Sans", sans-serif'; x.fillStyle = renk.yazi;
+      x.textAlign = 'left'; yazi(x, O.ovalPencere, tb0[0] + kal * 1.7, tb0[1]);
+      if (ses) { x.fillStyle = renk[tur]; yazi(x, O.sesGiriyor, tb0[0] + kal * 1.7, tb0[1] + 14); }
+      // frekans yerleri: sarmalın dışına küçük yazı
+      x.fillStyle = renk.soluk;
+      [8000, 2000, 500, 250].forEach(function (f) {
+        var xx = yer(f), q2 = sarmal(xx, cx, cy, Rb), ux = (q2[0] - cx) / (q2[2] || 1), uy = (q2[1] - cy) / (q2[2] || 1), u = f === 250 ? -1.4 : 1;
+        x.textAlign = 'center'; yazi(x, f >= 1000 ? (f / 1000) + ' kHz' : f + ' Hz', q2[0] + ux * kal * 1.6 * u, q2[1] + uy * kal * 1.6 * u);
+      });
+    }
+    function sarmalCiz() {
+      var gen = cvS.clientWidth || SW, dpr = Math.min(window.devicePixelRatio || 1, 2), olc = gen / SW;
+      if (cvS.width !== Math.round(gen * dpr)) { cvS.width = Math.round(gen * dpr); cvS.height = Math.round(gen * SH / SW * dpr); }
+      var x = cvS.getContext('2d'), t = an();
+      x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = renk.zemin; x.fillRect(0, 0, cvS.width, cvS.height);
+      var Z = yakin && sekme !== 'karsilastir' ? 1.5 : 1, oz = { x: 170, y: 120 };
+      var ox = Math.min(0, Math.max(SW - SW * Z, SW / 2 - oz.x * Z)), oy = Math.min(0, Math.max(SH - SH * Z, SH / 2 - oz.y * Z));
+      x.setTransform(olc * dpr * Z, 0, 0, olc * dpr * Z, ox * olc * dpr, oy * olc * dpr);
+      x.textBaseline = 'middle';
+      if (sekme !== 'karsilastir') {
+        etiket(x, O.sarmalBaslik, 6, 12);
+        sarmalTek(x, sekme, t, 160, 124, 96, true);
+      } else {
+        TURLER.forEach(function (tur, k) {
+          var cx = 62 + k * 118;
+          x.font = '700 12px "IBM Plex Sans", sans-serif'; x.fillStyle = renk[tur]; x.textAlign = 'center';
+          yazi(x, O[tur].baslik + (tur === 'tb' ? ' · ' + frYaz(F) : ''), cx, 14);
+          sarmalTek(x, tur, t, cx - 4, 122, 54, false);
+        });
+        x.font = '500 11px "IBM Plex Sans", sans-serif'; x.fillStyle = renk.soluk; x.textAlign = 'center'; yazi(x, O.sarmalNot, SW / 2, SH - 10);
+      }
+      cvS.setAttribute('aria-label', O.sarmalBaslik + '. ' + O[sekme].ozet);
+    }
+
     function ciz() {
       if (!renk) renkOku();
       if (!veriler) hazirla();
+      sarmalCiz();
       var gen = cv.clientWidth || W, dpr = Math.min(window.devicePixelRatio || 1, 2), olc = gen / W;
       if (cv.width !== Math.round(gen * dpr)) { cv.width = Math.round(gen * dpr); cv.height = Math.round(gen * H / W * dpr); }
       var x = cv.getContext('2d'), t = an();
