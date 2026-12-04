@@ -1596,3 +1596,26 @@ html.reklam-var .reklam-yok { display: none; }
 .cerez-onay-d { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cerez-onay-d .btn { min-height: 46px; border-radius: 14px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .cerez-onay { animation: none; } }
+
+/* ---------- Odyo-DETECT (#odyodetect, 2026-12-04, odyodetect.js) ---------- */
+#odyodetect { --od-golge: rgba(10, 20, 35, .55); --od-cerceve: #FFFFFF; --od-kaldirilan: #E8590C; }
+.od-adimlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; counter-reset: od; }
+.od-adimlar li { counter-increment: od; font-size: 12.5px; color: var(--muted); text-align: center; padding-top: 8px; border-top: 3px solid var(--line); min-width: 0; }
+.od-adimlar li::before { content: counter(od) ". "; }
+.od-adimlar li.bitti { border-top-color: var(--accent); }
+.od-adimlar li.etkin { border-top-color: var(--accent); color: var(--ink); font-weight: 600; }
+label.btn.od-dosya-btn { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; font-weight: 500; min-height: 48px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+label.btn.od-dosya-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+label.btn.od-dosya-btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.od-ipucu ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.od-ipucu h3 { margin: 0; font-size: 15px; }
+.od-tuval-kap { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.od-tuval { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.od-durum { min-height: 1.4em; }
+.od-durum.od-uyari { color: var(--danger); }
+.od-alt { justify-content: space-between; }
+.od-alt .btn { flex: 1 1 0; }
+.od-pdf { align-items: center; }
+.od-onay { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; min-height: 44px; cursor: pointer; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.od-onay input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--accent); }
+a.btn.od-giris { align-self: stretch; }

@@ -1,0 +1,1 @@
+pdfjs-dist 6.5.438 (Apache-2.0), build/pdf.min.mjs + pdf.worker.min.mjs. Odyo-DETECT PDF → görüntü (2026-12-04).

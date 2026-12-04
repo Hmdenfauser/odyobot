@@ -1353,6 +1353,105 @@
   </section>
 
   <!-- VAKALARIM -->
+  <!-- Odyo-DETECT (#odyodetect, 2026-12-04, Aşama 2: yükleme ve kişisel veri temizleme; odyodetect.js + odyodetect-kural.js).
+       Hepsi telefonda: görsel/PDF → kırpma → yazı taraması ile karartma + parmakla kapatma → onay. Bu aşamada hiçbir şey gönderilmez.
+       Şimdilik giriş düğmesi yalnızca yöneticiye görünür (okuma Aşama 3'te gelecek). -->
+  <section id="odyodetect" data-tab hidden>
+    <div class="stack od">
+      <div class="alt-bas">
+        <button type="button" class="geri-ok" id="od-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Vakalarım</span></button>
+        <h2 data-k="od.baslik" data-etiket="Odyo-DETECT: sayfa başlığı">Odyo-DETECT</h2>
+      </div>
+      <ol class="od-adimlar" aria-label="Adımlar">
+        <li data-k="od.adim1">Görsel</li><li data-k="od.adim2">Kırp</li><li data-k="od.adim3">Temizle</li><li data-k="od.adim4">Onay</li>
+      </ol>
+
+      <div class="stack" id="od-a1">
+        <p class="lead" data-k="od.giris">Odyogramın fotoğrafını çek ya da görselini (JPG, PNG) veya PDF'ini seç. Kişisel bilgiler gönderilmeden önce bu telefonda temizlenir.</p>
+        <div class="btncol">
+          <label class="btn primary od-dosya-btn"><input type="file" id="od-kamera" accept="image/*" capture="environment" hidden><span data-k="od.fotoCek">Fotoğraf çek</span></label>
+          <label class="btn od-dosya-btn"><input type="file" id="od-dosya" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" hidden><span data-k="od.dosyaSec">Görsel ya da PDF seç</span></label>
+        </div>
+        <p class="note" id="od-yukleniyor" role="status" hidden data-k="od.pdfAciliyor">PDF açılıyor…</p>
+        <div class="card od-ipucu">
+          <h3 data-k="od.ipucuBaslik">İyi bir fotoğraf için</h3>
+          <ul>
+            <li data-k="od.ipucu1">Kâğıdı düz bir yere koy, tepeden ve gölgesiz çek.</li>
+            <li data-k="od.ipucu2">Grafiğin tamamı görünsün; parlama olmasın.</li>
+            <li data-k="od.ipucu3">Ad, kimlik numarası ve doğum tarihi gibi alanları istersen çekmeden önce kapat.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stack" id="od-a2" hidden>
+        <div class="row od-pdf" id="od-pdf" hidden>
+          <button class="btn kucuk-btn" type="button" id="od-pdf-geri" data-k="od.oncekiSayfa">Önceki sayfa</button>
+          <span class="kicker" id="od-pdf-no">1 / 1</span>
+          <button class="btn kucuk-btn" type="button" id="od-pdf-ileri" data-k="od.sonrakiSayfa">Sonraki sayfa</button>
+        </div>
+        <p class="note od-durum" id="od-kirp-bilgi" role="status"></p>
+        <div class="od-tuval-kap"><canvas id="od-kirp-tuval" class="od-tuval" aria-label="Kırpma alanı: köşeleri sürükleyerek grafiğin çevresine oturt"></canvas></div>
+        <div class="admin-bar">
+          <button class="btn" type="button" id="od-dondur" data-k="od.dondur">Döndür</button>
+          <button class="btn" type="button" id="od-tamami" data-k="od.tamami">Tamamını seç</button>
+        </div>
+        <div class="admin-bar od-alt">
+          <button class="btn" type="button" data-od-geri="1" data-k="od.geri">Geri</button>
+          <button class="btn primary" type="button" id="od-kirp-dev" data-k="od.kirp">Kırp ve devam et</button>
+        </div>
+      </div>
+
+      <div class="stack" id="od-a3" hidden>
+        <p class="note od-durum" id="od-tarama-bilgi" role="status"></p>
+        <p class="note" data-k="od.temizNot">Karartılmamış bir ad, numara ya da tarih görürsen parmağınla üstünü boya. Gereksiz bir karartmayı kaldırmak için "Karartmayı kaldır"ı seçip ona dokun.</p>
+        <div class="seg seg2" role="group" aria-label="Fırça">
+          <button type="button" id="od-kip-boya" aria-pressed="true" data-k="od.boya">Boyayarak kapat</button>
+          <button type="button" id="od-kip-kaldir" aria-pressed="false" data-k="od.kaldir">Karartmayı kaldır</button>
+        </div>
+        <div class="od-tuval-kap"><canvas id="od-temiz-tuval" class="od-tuval" aria-label="Temizleme alanı"></canvas></div>
+        <div class="admin-bar">
+          <button class="btn" type="button" id="od-geri-al" data-k="od.geriAl">Son boyamayı geri al</button>
+        </div>
+        <div class="admin-bar od-alt">
+          <button class="btn" type="button" data-od-geri="2" data-k="od.geri">Geri</button>
+          <button class="btn primary" type="button" id="od-temiz-dev" data-k="od.devam">Devam et</button>
+        </div>
+      </div>
+
+      <div class="stack" id="od-a4" hidden>
+        <p class="lead" data-k="od.onizlemeNot">Gönderilecek görsel yalnızca bu. Dikkatlice bak: ad, kimlik numarası, doğum tarihi, kurum adı ya da başka bir kişisel bilgi kalmamalı.</p>
+        <div class="od-tuval-kap"><img id="od-onizleme" class="od-tuval" alt="Temizlenmiş odyogram görseli"></div>
+        <label class="od-onay"><input type="checkbox" id="od-onay"><span data-k="od.onay">Bu görselin kişisel bilgi içermediğini onaylıyorum.</span></label>
+        <div class="admin-bar od-alt">
+          <button class="btn" type="button" data-od-geri="3" data-k="od.geri">Geri</button>
+          <button class="btn primary" type="button" id="od-onay-dev" disabled data-k="od.onayDevam">Onayla</button>
+        </div>
+      </div>
+
+      <div class="stack" id="od-a5" hidden>
+        <div class="card">
+          <h3 data-k="od.hazirBaslik">Görsel hazır</h3>
+          <p data-k="od.hazirMetin">Temizlenmiş görsel hazırlandı. Okuma bölümü yakında eklenecek; şimdilik hiçbir yere gönderilmedi.</p>
+          <p class="note"><span data-k="od.boyut">Boyut:</span> <span id="od-hazir-boyut"></span></p>
+        </div>
+        <button class="btn" type="button" id="od-yeniden" data-k="od.yeniden">Başka bir görselle başla</button>
+      </div>
+
+      <div hidden>
+        <span data-k="od.m.buyuk">Dosya çok büyük (en çok 25 MB).</span>
+        <span data-k="od.m.acilamadi">Görsel açılamadı. Başka bir dosya dene.</span>
+        <span data-k="od.m.pdfHata">PDF açılamadı. Şifreli olabilir ya da internet bağlantısı gerekebilir.</span>
+        <span data-k="od.m.araniyor">Grafik aranıyor…</span>
+        <span data-k="od.m.bulundu">Grafik bulundu. Gerekirse köşeleri sürükleyerek düzelt.</span>
+        <span data-k="od.m.bulunamadi">Grafiği kendiliğinden bulamadım. Köşeleri sürükleyerek çerçeveyi grafiğin çevresine oturt.</span>
+        <span data-k="od.m.taraniyor">Yazılar taranıyor (ilk seferde dil dosyası iner, biraz sürebilir)…</span>
+        <span data-k="od.m.karartildi">{n} yazı karartıldı. Yine de görseli dikkatlice kontrol et.</span>
+        <span data-k="od.m.yaziYok">Karartılacak yazı bulunmadı. Yine de görseli dikkatlice kontrol et.</span>
+        <span data-k="od.m.taramaHata">Yazı taraması yapılamadı (internet gerekebilir). Kişisel bilgileri parmağınla boyayarak kapat.</span>
+      </div>
+    </div>
+  </section>
+
   <section id="vakalarim" data-tab hidden>
     <div class="stack">
       <div class="stack" style="gap:6px" id="v-ust">
@@ -1363,6 +1462,7 @@
       <!-- Liste görünümü -->
       <div class="stack" id="v-liste-ekran">
         <button class="btn primary" type="button" id="v-yeni">Yeni vaka ekle</button>
+        <a class="btn yonetici-yalniz od-giris" href="#odyodetect" data-k="vakalarim.odyodetect">Odyogramdan oku (Odyo-DETECT)</a>
         <div class="hatirlatma" id="v-hatirlatma" role="status" hidden>
           <span id="v-hatirlatma-metin"></span>
           <button class="linkbtn" type="button" id="v-hatirlatma-kapat">Kapat</button>
@@ -1782,6 +1882,8 @@
 <script src="odyo-hesap.js"></script>
 <script src="vaka-testler.js"></script>
 <script src="vakalarim.js"></script>
+<script src="odyodetect-kural.js"></script>
+<script src="odyodetect.js"></script>
 <script src="cikti.js"></script>
 <script src="maskeleme-kural.js"></script>
 <script src="refleks-kural.js"></script>
