@@ -8,7 +8,7 @@
 
    Firebase (Firestore/giriş) istekleri başka adrese gittiği için buraya karışmaz; onların internetsiz kopyasını
    Firestore'un kendi önbelleği tutar. Vaka kayıtları (Vakalarım) zaten yalnızca cihazın yerel deposundadır. */
-var VERSION = 'odyobot-v63';
+var VERSION = 'odyobot-v64';
 var ASSETS = [
   './',
   './index.html',      // tanıtım sayfası (2026-12-03)
@@ -62,10 +62,10 @@ var ASSETS = [
   './fonts/plexmono-latin-500.woff2',
   './fonts/plexmono-latin-ext-400.woff2',
   './fonts/plexmono-latin-ext-500.woff2',
-  './icons/icon-seffaf-192.png',
+  './icons/icon-saydam-192.png',
   './icons/favicon-32.png',
   './icons/favicon-192.png',
-  './icons/icon-seffaf-512.png',
+  './icons/icon-saydam-512.png',
   './icons/apple-touch-icon.png',
   './icons/icon-maskable-512.png',
   './icons/logo.png',
