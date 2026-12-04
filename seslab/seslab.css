@@ -104,16 +104,40 @@
 .sl .sl-kaynak a { display: block; padding: 10px 0; }
 
 /* Giriş: İşitme / Denge seçim ekranı (#seslab). Seçilince gizlenir. Sınıflar .sl dışında (sayfa düzeyinde). */
-.sl-secim { display: grid; gap: 12px; margin-top: 4px; }
+/* Seçim kartları (2026-12-04 yenilendi): solda animasyonu anlatan özgün simge karosu (kartın kendi renginde, degrade),
+   ortada ad ve açıklama, sağda ok. Renkler kart başına --k1/--k2 (kulak renkleri kullanılmaz). */
+.sl-secim { display: grid; gap: 10px; margin-top: 4px; }
+@media (min-width: 720px) { .sl-secim { grid-template-columns: 1fr 1fr; } }
 .sl-secim[hidden] { display: none; }
-.sl-secim-kart { display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 16px; border: 1px solid var(--line); border-radius: 14px;
-  background: var(--surface); color: var(--ink); text-decoration: none; }
+.sl-secim-kart { --k1: #1560B0; --k2: #17B6C8; position: relative; display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px 12px 14px 14px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none;
+  box-shadow: 0 1px 2px rgba(16, 36, 43, .06), 0 6px 18px -10px rgba(16, 36, 43, .18); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; overflow: hidden; }
+.sl-secim-kart::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, var(--k1), var(--k2)); }
+@media (hover: hover) { .sl-secim-kart:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--k1) 45%, var(--line)); box-shadow: 0 2px 4px rgba(16, 36, 43, .06), 0 12px 24px -12px color-mix(in srgb, var(--k1) 55%, transparent); } }
+.sl-secim-kart:active { transform: scale(.985); border-color: var(--k1); }
 .sl-secim-kart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.sl-secim-kart:active { border-color: var(--accent); }
-.sl-secim-ik { font-size: 38px; line-height: 1; flex: none; }
-.sl-secim-yazi { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.sl-secim-yazi strong { font: 700 19px/1.2 var(--font-display); }
+.sl-secim-ik { flex: none; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--k1), var(--k2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 6px 14px -6px color-mix(in srgb, var(--k1) 70%, transparent); }
+.sl-secim-ik svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sl-secim-yazi { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.sl-secim-yazi strong { font: 700 18px/1.2 var(--font-display); }
 .sl-secim-yazi span { font: 400 14px/1.35 var(--font-body); color: var(--muted); }
+.sl-secim-ok { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--k1); background: color-mix(in srgb, var(--k1) 12%, transparent); }
+.sl-secim-ok svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sl-secim-yeni { position: absolute; top: 8px; right: 10px; font: 700 11px/1 var(--font-body); font-style: normal; letter-spacing: .02em; color: #fff;
+  background: linear-gradient(135deg, var(--k1), var(--k2)); padding: 4px 8px; border-radius: 999px; }
+.sl-k-isitme { --k1: #1560B0; --k2: #17B6C8; }
+.sl-k-denge { --k1: #6A44C2; --k2: #A585F0; }
+.sl-k-corti { --k1: #B42A66; --k2: #EE7AA6; }
+.sl-k-ampulla { --k1: #0F7A64; --k2: #3CC3A0; }
+.sl-k-dagilma { --k1: #B8520B; --k2: #F2A83A; }
+.sl-k-abr { --k1: #6A44C2; --k2: #E0702A; }
+.sl-k-duyum { --k1: #2F4BA8; --k2: #6E8EFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sl-secim-kart { box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .6); }
+  :root:not([data-theme="light"]) .sl-secim-ok { color: var(--k2); } }
+:root[data-theme="dark"] .sl-secim-kart { box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .6); }
+:root[data-theme="dark"] .sl-secim-ok { color: var(--k2); }
+@media (prefers-reduced-motion: reduce) { .sl-secim-kart { transition: none; } .sl-secim-kart:hover, .sl-secim-kart:active { transform: none; } }
 .sl-kip-ad { font: 500 14px/1.2 var(--font-body); color: var(--muted); padding-right: 4px; }
 
 /* ---------- Dağılma (#seslab/dagilma, seslab/dagilma.js): duvar ve baş gölgesi sahneleri ----------
