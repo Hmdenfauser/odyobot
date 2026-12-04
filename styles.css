@@ -775,6 +775,12 @@ a.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* Alt sayfa başlığı: yalnızca geri oku ve sayfa adı */
 .alt-bas { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -10px; }
 .alt-bas h2 { flex: 1; min-width: 0; font-size: 21px; overflow-wrap: anywhere; }
+/* Başlık kartın renginde (2026-12-04, app.js → basRengi): başlığın altında degrade çubuk, geri oku kartın renginde */
+html.bas-renkli .alt-bas h2::after { content: ""; display: block; width: 48px; height: 4px; margin-top: 6px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--bas-k1), var(--bas-k2)); }
+html.bas-renkli .alt-bas .geri-ok { color: var(--bas-k1); }
+html.bas-renkli[data-theme="dark"] .alt-bas .geri-ok { color: var(--bas-k2); }
+@media (prefers-color-scheme: dark) { html.bas-renkli:not([data-theme="light"]) .alt-bas .geri-ok { color: var(--bas-k2); } }
 .geri-ok { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: none; border-radius: 10px; background: none; color: var(--accent); padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .geri-ok svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .geri-ok:active { background: color-mix(in srgb, var(--accent) 14%, transparent); }

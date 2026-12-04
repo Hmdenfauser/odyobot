@@ -1198,8 +1198,9 @@
   // 4. adım (2026-11-21): Kütüphane'den her bölüm tek başına açılır; üstteki üçlü geçiş gizli, başlık bölümün adı
   // (Kütüphane kartındaki ad, yönetici düzenler: kutuphane.sema.ad, kutuphane.isitme.ad, kutuphane.implant.ad).
   function depoBaslik(which) {
-    var k = document.querySelector('#kutuphane a[href="#depo/' + which + '"] b');
+    var k = document.querySelector('#kutuphane a[href="#depo/' + which + '"] strong');
     $('depo-bas').textContent = k ? k.textContent : $('seg-' + which).textContent;
+    if (typeof basRengi === 'function') basRengi();
   }
   window.addEventListener('odyo:metinler', function () { var a = document.querySelector('#depo .depo-seg [aria-pressed="true"]'); if (a) depoBaslik(a.id.replace('seg-', '')); });
   var altSec = secici(['yolak', 'refleks', 'tarama', 'hafiza', 'vor'], 'alt-', 'p-');
@@ -1442,6 +1443,26 @@
   $('hp-kapat').addEventListener('click', function () { hpKapat(true); });
   document.addEventListener('keydown', function (e) { if (hpAcik && e.key === 'Escape') hpKapat(true); });
   window.addEventListener('hashchange', function () { hpKapat(false); });
+
+  // Sayfa başlığı kartın rengini taşır (2026-12-04): açılan sayfanın adresine en uzun önekle uyan seçim kartının
+  // --k1/--k2 renkleri <html>'e --bas-k1/--bas-k2 olarak yazılır; başlığın altındaki çubuk ve geri oku bu renkte olur.
+  // Kart bulunamazsa (ana sayfa, Vakalarım vb.) sınıf kalkar, görünüm değişmez. Renkler yalnızca CSS'te (.sl-k-*, .kp-k-*, .uc-k-*).
+  var BAS_EK = [[/^#not[/]/, '#notlar'], [/^#manevra[/]/, '#manevralar'], [/^#depo[/](?!isitme|implant|cihaz)/, '#depo/sema']];
+  function basRengi() {
+    var h = location.hash || '', kok = document.documentElement, en = null, uz = 0;
+    if (h === '#depo') { var sg = document.querySelector('#depo .depo-seg [aria-pressed="true"]'); if (sg) h = '#depo/' + sg.id.replace('seg-', ''); }   // route adresi #depo'ya kısaltır
+    BAS_EK.forEach(function (e) { if (e[0].test(h)) h = e[1] + '/'; });
+    document.querySelectorAll('a.sl-secim-kart[href^="#"]').forEach(function (a) {
+      var hr = a.getAttribute('href');
+      if ((h === hr || h.indexOf(hr + '/') === 0) && hr.length > uz) { en = a; uz = hr.length; }
+    });
+    if (!en) { kok.classList.remove('bas-renkli'); return; }
+    var st = getComputedStyle(en);
+    kok.style.setProperty('--bas-k1', st.getPropertyValue('--k1').trim());
+    kok.style.setProperty('--bas-k2', st.getPropertyValue('--k2').trim());
+    kok.classList.add('bas-renkli');
+  }
+  window.addEventListener('hashchange', basRengi); basRengi();
   $('hp-gonder').addEventListener('click', function () {
     var son = hpSonVaka(); if (!son) return;
     try { sessionStorage.setItem('odybot:gonderilen', JSON.stringify([son.id])); } catch (e) {}
