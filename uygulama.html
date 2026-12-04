@@ -370,6 +370,10 @@
           <div class="fld" data-icin="etkinlik"><label for="a-yer">Yer</label><input id="a-yer" type="text" maxlength="120" placeholder="Şehir, salon"></div>
           <div class="fld"><label for="a-metin" id="a-metin-l">Açıklama</label><textarea id="a-metin" maxlength="1000"></textarea><div class="a-sayac" id="a-sayac" aria-live="polite"></div></div>
           <div class="fld" data-icin="etkinlik ilan"><label for="a-link">Bağlantı (https ile başlamalı)</label><input id="a-link" type="url" inputmode="url" maxlength="300" placeholder="https://"></div>
+          <div class="fld a-sponsor-fld">
+            <label class="anahtar"><input type="checkbox" id="a-sponsorlu"> <span>Sponsorlu paylaşım (ücretli/işbirliği)</span></label>
+            <div class="fld" id="a-sponsor-kutu" hidden><label for="a-sponsor">Sponsor adı (firma, kurum)</label><input id="a-sponsor" type="text" maxlength="80"></div>
+          </div>
           <div class="fld">
             <span class="fld-ad">Fotoğraf</span>
             <input id="a-foto" type="file" accept="image/*" hidden>
@@ -411,6 +415,8 @@
           <p data-k="ana.m.turIlan" data-m="turIlan">İş ilanı</p>
           <p data-k="ana.m.turHaber" data-m="turHaber">Haber</p>
           <p data-k="ana.m.gorsel" data-m="gorsel">görsel</p>
+          <p data-k="ana.m.sponsorlu" data-m="sponsorlu">Sponsorlu</p>
+          <p data-k="ana.m.sponsorNot" data-m="sponsorNot">Bu paylaşım sponsorludur. İçeriğinin sorumluluğu sponsora aittir; OdyoBOT ürün ya da hizmeti önermez.</p>
         </div>
       </details>
     </div>
