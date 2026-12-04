@@ -155,6 +155,18 @@
 @media (prefers-reduced-motion: reduce) { .sl-g-olcer-dolu { transition: none; } }
 .sl-kip-ad[hidden] { display: none; }
 
+/* ---------- ABR uyaranları (#seslab/abr, seslab/abr.js): klik, tone burst, chirp ----------
+   Uyaran renkleri kulak renklerinden (kırmızı/mavi) ayrı: klik mor, tone burst yeşil, chirp turuncu. */
+.sl-abr { --sl-a-klik: #6A44C2; --sl-a-tb: #12806A; --sl-a-chirp: #C2560C; --sl-a-bm: #8A96A0; --sl-a-imlec: #566B72; display: flex; flex-direction: column; gap: 8px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sl-abr { --sl-a-klik: #B79CFF; --sl-a-tb: #4FD1B0; --sl-a-chirp: #FF9A4D; --sl-a-bm: #6B7A85; --sl-a-imlec: #93A8AF; } }
+:root[data-theme="dark"] .sl-abr { --sl-a-klik: #B79CFF; --sl-a-tb: #4FD1B0; --sl-a-chirp: #FF9A4D; --sl-a-bm: #6B7A85; --sl-a-imlec: #93A8AF; }
+#sl-abr[hidden], .sl-abr [hidden] { display: none; }
+.sl-a-sekmeler { grid-template-columns: repeat(4, 1fr); }
+.sl-a-sekmeler .sl-g-stus { font-size: 14px; }
+.sl-a-frek { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sl-a-tuval { display: block; width: 100%; aspect-ratio: 360 / 404; touch-action: pan-y; }
+.sl-abr .g3d-baslik { margin: 4px 0 0; }
+
 /* ---------- Hasta nasıl duyar? (#seslab/duyum, seslab/duyum.js): ses benzetimleri ----------
    Spektrogram rengi ana renk ailesinden (--sl-d-sp), zemin --surface. */
 .sl-duyum { --sl-d-sp: #0F4C97; display: flex; flex-direction: column; gap: 8px; }
