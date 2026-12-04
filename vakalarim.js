@@ -182,6 +182,9 @@
       sil: function (id) {
         return dene(function () { yaz(listeOku().filter(function (x) { return x.id !== id; })); bildir(); });
       },
+      silCoklu: function (idler) {   // listede seçilen vakalar tek yazmada silinir
+        return dene(function () { yaz(listeOku().filter(function (x) { return idler.indexOf(x.id) === -1; })); bildir(); });
+      },
       hepsiniYaz: function (liste) {
         return dene(function () { yaz(liste.map(function (v) { return temizle(v, v.id, false); })); bildir(); });
       },
@@ -710,8 +713,9 @@
     return h('div', { 'class': 'vmini' }, [svg]);
   }
 
-  // Seçim modu: listede birden çok vaka seçilip OdyoBOT'a gönderilir.
-  var secimModu = false, secilen = [];
+  // Seçim modu: listede birden çok vaka seçilip OdyoBOT'a gönderilir ya da silinir (2026-12-04).
+  // Silme iki dokunuşla: ilkinde düğme "Emin misin?" olur, 4 sn içinde ikinci dokunuş siler.
+  var secimModu = false, secilen = [], cokluSilOnay = false, cokluSilZaman = null;
   function secimCiz() {
     $('v-sec').hidden = !vakalar.length;
     bas($('v-sec'), secimModu);
@@ -720,8 +724,30 @@
     secilen = secilen.filter(function (id) { return !!bul(id); });
     $('v-bota').disabled = !secilen.length;
     $('v-bota').textContent = 'OdyoBOT\'a gönder' + (secilen.length ? ' (' + secilen.length + ')' : '');
+    if (!secilen.length) cokluSilOnay = false;
+    cokluSilDugme();
   }
-  function secimKapat() { secimModu = false; secilen = []; listeCiz(); }
+  function cokluSilDugme() {
+    var b = $('v-coklu-sil'), n = secilen.length;
+    b.disabled = !n;
+    b.classList.toggle('tehlike', cokluSilOnay);
+    b.textContent = cokluSilOnay ? 'Emin misin? ' + n + ' vakayı sil' : 'Sil' + (n ? ' (' + n + ')' : '');
+  }
+  function secimKapat() { secimModu = false; secilen = []; cokluSilOnay = false; clearTimeout(cokluSilZaman); listeCiz(); }
+  $('v-coklu-sil').addEventListener('click', function () {
+    if (!secilen.length) return;
+    if (!cokluSilOnay) {
+      cokluSilOnay = true; clearTimeout(cokluSilZaman);
+      cokluSilZaman = setTimeout(function () { cokluSilOnay = false; cokluSilDugme(); }, 4000);
+      cokluSilDugme(); return;
+    }
+    var l = secilen.slice(), n = l.length;
+    cokluSilOnay = false; clearTimeout(cokluSilZaman);
+    VakaDeposu.silCoklu(l).then(function () {
+      secimKapat();
+      bildirimGoster(n + ' vaka silindi.', false);
+    }, function () { bildirimGoster('Silinemedi.', true); cokluSilDugme(); });
+  });
   $('v-sec').addEventListener('click', function () { secimModu = !secimModu; secilen = []; listeCiz(); });
   $('v-secim-vazgec').addEventListener('click', secimKapat);
   $('v-bota').addEventListener('click', function () { var l = secilen.slice(); secimKapat(); botaGonder(l); });
@@ -842,13 +868,16 @@
     $('v-sayfa-ad').textContent = v.kimlik;
     var duzenle = h('button', { 'class': 'btn', type: 'button', text: 'Düzenle' });
     duzenle.addEventListener('click', function () { formuDoldur(v); goster('form'); });
-    var sil = h('button', { 'class': 'btn' + (silOnay === v.id ? ' tehlike' : ''), type: 'button', text: silOnay === v.id ? 'Emin misin? Sil' : 'Sil' });
+    var sil = h('button', { 'class': 'btn', type: 'button', text: 'Sil' });
     var msg = h('div', { 'class': 'msg', role: 'status' });
+    // 2026-12-04: onay durumu yalnızca düğmenin kendisinde değişir; ayrıntı yeniden çizilmez (eskiden sayfa en üste kayıyordu).
+    function silDurum(onay) { silOnay = onay ? v.id : null; sil.classList.toggle('tehlike', !!onay); sil.textContent = onay ? 'Emin misin? Sil' : 'Sil'; }
+    silDurum(silOnay === v.id);
     sil.addEventListener('click', function () {
       if (silOnay !== v.id) {
-        silOnay = v.id; clearTimeout(silZaman);
-        silZaman = setTimeout(function () { silOnay = null; if (ekran === 'detay') ayrintiCiz(); }, 4000);
-        ayrintiCiz(); return;
+        silDurum(true); clearTimeout(silZaman);
+        silZaman = setTimeout(function () { if (silOnay === v.id) silDurum(false); }, 4000);
+        return;
       }
       silOnay = null; clearTimeout(silZaman);
       VakaDeposu.sil(v.id).then(function () { acikId = null; goster('liste'); }, function () {
