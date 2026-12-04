@@ -80,13 +80,8 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kt { --kt-vurgu: #FF7FAA; --kt-elek: #C49BFF; --kt-iyon: #FFE14D; --kt-glu: #55E08C; } }
 
 /* 3D modeller listesi (#3d) */
-.uc-liste { display: grid; gap: 10px; }
-.uc-model { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px;
-  background: var(--surface); color: var(--ink); text-decoration: none; }
-.uc-model:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.uc-model-ik { flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); }
-.uc-model-ik svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.uc-model-yazi { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.uc-model-ad { font: 600 17px/1.25 var(--font-display); }
-.uc-model-alt { font-size: 14px; line-height: 1.4; color: var(--muted); }
-.uc-model-ok { margin-left: auto; flex: none; color: var(--muted); font-size: 20px; }
+/* 3D modeller listesi 2026-12-04'ten beri Ses laboratuvarı seçim kartlarıyla aynı (seslab.css → .sl-secim-kart); renkler: */
+.uc-k-periferik { --k1: #1560B0; --k2: #17B6C8; }
+.uc-k-denge { --k1: #6A44C2; --k2: #A585F0; }
+.uc-k-korti { --k1: #B42A66; --k2: #EE7AA6; }
+.uc-k-ampulla { --k1: #0F7A64; --k2: #3CC3A0; }
