@@ -534,9 +534,9 @@ button.btn.b-vaka[aria-pressed="true"] .b-vaka-kutu { background: var(--accent);
 .g-onay a, .yasal-sayfa a { color: var(--accent); }
 .g-onay input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
 .g-google-not { margin: 0; font-size: 12.5px; }
-.kp-kartlar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* Kütüphane kartları 2026-12-04'ten beri Ses laboratuvarı seçim kartlarıyla aynı (seslab/seslab.css → .sl-secim-kart); renkler .kp-k-* */
 .kp-kart { display: flex; flex-direction: column; gap: 10px; min-height: 120px; padding: 16px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); text-decoration: none; }
-.kp-kartlar .k-admin { grid-column: span 2; }
+.kp-kartlar .k-admin { grid-column: 1 / -1; }
 .kp-kart:active { transform: scale(.98); }
 .kp-kart svg { width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .kp-yazi { display: flex; flex-direction: column; gap: 4px; }

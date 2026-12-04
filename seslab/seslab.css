@@ -133,6 +133,15 @@
 .sl-k-dagilma { --k1: #B8520B; --k2: #F2A83A; }
 .sl-k-abr { --k1: #6A44C2; --k2: #E0702A; }
 .sl-k-duyum { --k1: #2F4BA8; --k2: #6E8EFF; }
+/* Kütüphane kartları (aynı görünüm, uygulama.html #kutuphane) */
+.kp-k-notlar { --k1: #1560B0; --k2: #17B6C8; }
+.kp-k-sema { --k1: #0F7A64; --k2: #3CC3A0; }
+.kp-k-uc { --k1: #3A3FB0; --k2: #8C7BF0; }
+.kp-k-seslab { --k1: #6A44C2; --k2: #E0702A; }
+.kp-k-isitme { --k1: #B8520B; --k2: #F2A83A; }
+.kp-k-implant { --k1: #B42A66; --k2: #EE7AA6; }
+.kp-k-sozluk { --k1: #8A6A08; --k2: #E3B93A; }
+.kp-k-manevra { --k1: #2F4BA8; --k2: #6E8EFF; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sl-secim-kart { box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .6); }
   :root:not([data-theme="light"]) .sl-secim-ok { color: var(--k2); } }
 :root[data-theme="dark"] .sl-secim-kart { box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .6); }
