@@ -1567,3 +1567,21 @@ nav.tabs a.bot.nefes .bot-logo { animation: hp-nefes 1.4s ease-in-out 3; }
 @keyframes bt-panel { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes bt-nabiz { 0% { opacity: .7; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.8); } }
 @media (prefers-reduced-motion: reduce) { #odybot .balon, #odybot .b-secenek, .bt-cevrim::after { animation: none; } .bt-adimlar li::before, .bt-adim-no { transition: none; } }
+
+/* Reklamlar (2026-12-04, reklam.js). Alanlar yalnızca reklam yüklenince görünür; doldurulamayan alan gizlenir.
+   Onay penceresi alt çubuğun üstünde; Kabul ve Ret eşit görünür (KVKK). */
+.reklam-alan { display: flex; flex-direction: column; gap: 4px; min-height: 100px; padding: 8px; border-radius: 14px; border: 1px dashed var(--line); background: var(--surface); }
+.reklam-alan[hidden] { display: none; }
+.reklam-alan:has(ins[data-ad-status="unfilled"]) { display: none; }
+.reklam-etiket { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.reklam-yalniz { display: none; }
+html.reklam-var .reklam-yalniz { display: revert; }
+html.reklam-var .reklam-yok { display: none; }
+.cerez-onay { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 60; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--ara-golge); animation: bt-panel .3s ease both; }
+.cerez-onay[hidden] { display: none; }
+.cerez-onay p { margin: 0; font-size: 14px; line-height: 1.5; }
+.cerez-onay .cerez-onay-bas { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.cerez-onay .linkbtn { align-self: flex-start; min-height: 44px; }
+.cerez-onay-d { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cerez-onay-d .btn { min-height: 46px; border-radius: 14px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .cerez-onay { animation: none; } }

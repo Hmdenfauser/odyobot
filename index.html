@@ -262,6 +262,8 @@
   </section>
 
   <!-- SSS -->
+  <div class="tn-reklam-kap"><div class="reklam-alan" data-reklam="tanitim" hidden><span class="reklam-etiket" data-k="tn.reklam.etiket">Reklam</span></div></div>
+
   <section class="bolum bolum-acik" id="sss">
     <div class="kap dar">
       <div class="bolum-bas">
@@ -363,7 +365,16 @@
   </div>
 </footer>
 
+<!-- Reklam onay penceresi (gelir.js; yayıncı kimliği yoksa hiç görünmez) -->
+<div class="cerez-onay tn-onay" id="cerez-onay" role="dialog" aria-labelledby="cerez-onay-bas" hidden>
+  <p class="cerez-onay-bas" id="cerez-onay-bas" data-k="tn.reklam.baslik">Reklam çerezleri</p>
+  <p data-k="tn.reklam.metin">OdyoBOT'u ücretsiz tutmak için bu sayfada ve uygulamanın bazı bölümlerinde Google reklamları gösteriyoruz. Reklamlar çerez kullanır ve yalnızca izin verirsen yüklenir.</p>
+  <a class="linkbtn" href="uygulama.html#yasal/gizlilik" data-k="tn.reklam.bag">Gizlilik politikası</a>
+  <div class="cerez-onay-d"><button class="btn" type="button" id="cerez-red" data-k="tn.reklam.red">Reddet</button><button class="btn" type="button" id="cerez-kabul" data-k="tn.reklam.kabul">Kabul et</button></div>
+</div>
 <script src="firebase-config.js"></script>
 <script src="tanitim.js"></script>
+<script src="gelir-ayar.js"></script>
+<script src="gelir.js"></script>
 </body>
 </html>

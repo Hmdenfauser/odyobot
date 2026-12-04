@@ -102,6 +102,8 @@
         <a class="btn yonetici-yalniz" href="#duyurular/yeni" data-k="ana.duyuru.yeni" data-etiket=""Yeni paylaşım ekle" yazısını düzenle">Yeni paylaşım ekle</a>
       </div>
 
+      <div class="reklam-alan" data-reklam="ana" hidden><span class="reklam-etiket" data-k="reklam.etiket.ana">Reklam</span></div>
+
       <!-- Günün terimi (app.js → gununTerimiCiz): sözlükten her gün bir terim (herkese aynı); "Anlamını göster" açıklamayı açar;
            "Biliyorum / Tekrar et" sözlükteki öğrenme durumuna işlenir (yalnızca bu cihazda). -->
       <section class="gt" id="ana-gt" aria-labelledby="gt-etiket" hidden>
@@ -517,6 +519,7 @@
         </a>
       </div>
       <p class="note" data-k="kutuphane.not">Aradığını bulamazsan ana sayfadaki arama kutusu notlarda, cihazlarda, şemalarda ve sözlükte birlikte arar.</p>
+      <div class="reklam-alan" data-reklam="kutuphane" hidden><span class="reklam-etiket" data-k="reklam.etiket.kutuphane">Reklam</span></div>
     </div>
   </section>
 
@@ -922,6 +925,15 @@
         </div>
         <p class="note" data-k="ayar.dil.not">Şimdilik yalnızca Türkçe. Başka diller ileride eklenecek.</p>
       </div>
+      <!-- Reklam tercihi (gelir.js; yalnızca reklam açıkken görünür) -->
+      <div class="stack ayar-grup" id="ayar-reklam" hidden>
+        <h3 data-k="ayar.reklam.baslik">Reklam çerezleri</h3>
+        <p class="note" id="ayar-reklam-durum"></p>
+        <span hidden data-rd="evet" data-k="ayar.reklam.evet">İzin verdin: ana sayfada, ders notlarında ve Kütüphane'de reklam görünür.</span>
+        <span hidden data-rd="hayir" data-k="ayar.reklam.hayir">Reddettin: reklam ve reklam çerezi yüklenmez.</span>
+        <span hidden data-rd="yok" data-k="ayar.reklam.yok">Henüz seçim yapmadın.</span>
+        <button class="btn" type="button" id="ayar-reklam-degis" data-k="ayar.reklam.degis">Tercihi değiştir</button>
+      </div>
       <div class="stack ayar-grup">
         <h3 data-k="ayar.yasal.baslik">Yasal bilgiler</h3>
         <div class="yasal-baglantilar">
@@ -1122,6 +1134,7 @@
           <li data-k="yasal.kvkk.8">İşlem güvenliği: hesap kimliği, giriş kayıtları ve hizmet sağlayıcıların tuttuğu teknik kayıtlar (ör. IP adresi).</li>
         </ul>
         <p data-k="yasal.kvkk.9">Vakalarım bölümüne girilen vaka kayıtları ve fotoğraflar yalnızca cihazında saklanır, sunucuya hiçbir zaman gönderilmez. Uygulama sağlık verisi toplamaz; Topluluk bölümünde hasta bilgisi paylaşılması yasaktır. Uygulamada reklam ya da kullanım ölçümü (analitik) çerezi yoktur.</p>
+        <p class="reklam-yalniz" data-k="yasal.kvkk.reklam">Reklam çerezleri: Reklam gösterimi için Google AdSense kullanılır. Reklam çerezleri ve reklam betiği yalnızca açık rızan ("Kabul et") ile yüklenir; rızanı Ayarlar → Reklam çerezleri'nden istediğin zaman geri alabilirsin. Bu veriler yurt dışında (Google) işlenebilir.</p>
         <h3 data-k="yasal.kvkk.10">3. İşleme amaçları ve hukuki sebepler</h3>
         <ul class="yasal-liste">
           <li data-k="yasal.kvkk.11">Üyelik hesabının oluşturulması ve yönetilmesi, cihazlar arası eşitleme, Topluluk özelliklerinin sunulması: üyelik sözleşmesinin kurulması ve ifası (KVKK m. 5/2-c).</li>
@@ -1155,8 +1168,11 @@
         <h3 data-k="yasal.gizlilik.8">Hiçbir zaman yapılmayanlar</h3>
         <ul class="yasal-liste">
           <li data-k="yasal.gizlilik.9">Vaka kayıtların sunucuya gönderilmez.</li>
-          <li data-k="yasal.gizlilik.10">Bilgilerin satılmaz, reklam amacıyla kullanılmaz; uygulamada reklam ve kullanım ölçümü (analitik) çerezi yoktur.</li>
+          <li class="reklam-yalniz" data-k="yasal.gizlilik.10r">Bilgilerin satılmaz. Kullanım ölçümü (analitik) çerezi yoktur. Reklam çerezleri yalnızca izin verirsen kullanılır (aşağıda "Reklamlar").</li>
+          <li class="reklam-yok" data-k="yasal.gizlilik.10">Bilgilerin satılmaz, reklam amacıyla kullanılmaz; uygulamada reklam ve kullanım ölçümü (analitik) çerezi yoktur.</li>
         </ul>
+        <h3 class="reklam-yalniz" data-k="yasal.gizlilik.r1">Reklamlar</h3>
+        <p class="reklam-yalniz" data-k="yasal.gizlilik.r2">Ana sayfada, ders notlarında, Kütüphane'de ve tanıtım sayfasında Google AdSense reklamları gösterilir. Reklam betiği ve reklam çerezleri yalnızca açılan pencerede "Kabul et" dersen yüklenir; reddedersen yüklenmez. Google, reklamları göstermek ve ölçmek için çerez ve cihaz bilgisi kullanabilir; bu verileri Google kendi gizlilik politikasına göre işler (policies.google.com/technologies/ads). Vakalarım ve OdyoBOT bölümlerinde reklam yoktur. Tercihini Ayarlar → Reklam çerezleri'nden istediğin zaman değiştirebilirsin.</p>
         <h3 data-k="yasal.gizlilik.11">Güvenlik</h3>
         <p data-k="yasal.gizlilik.12">Bağlantılar şifrelidir (HTTPS). Veritabanı erişimi kurallarla korunur: her üye yalnızca kendi hesap bilgisine erişir; yönetici yalnızca yukarıda sayılan üye listesi bilgilerini görür. Hiçbir sistem tam güvenli değildir; şifreni kimseyle paylaşma.</p>
         <h3 data-k="yasal.gizlilik.15">Topluluk güvenliği</h3>
@@ -1346,6 +1362,7 @@
         <button type="button" class="yildiz" id="not-yildiz" aria-pressed="false" aria-label="Favorilere ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800L12 16.800l-5.200 2.800 1-5.800-4.300-4.100 5.900-.900z"/></svg></button>
       </div>
       <article class="card not-govde" id="not-govde"></article>
+      <div class="reklam-alan" data-reklam="not" hidden><span class="reklam-etiket" data-k="reklam.etiket.not">Reklam</span></div>
       <p class="note" data-k="notlar.not2">Bunlar kısa özetlerdir. Sınır değerler kaynağa, yaşa ve kliniğe göre değişir; kendi ders kaynağınla doğrula.</p>
     </div>
   </section>
@@ -1736,6 +1753,13 @@
   </a>
 </nav>
 
+<!-- Reklam onay penceresi (gelir.js; yayıncı kimliği yoksa hiç görünmez). Kabul ve Ret eşit ağırlıkta (KVKK). -->
+<div class="cerez-onay" id="cerez-onay" role="dialog" aria-labelledby="cerez-onay-bas" hidden>
+  <p class="cerez-onay-bas" id="cerez-onay-bas" data-k="reklam.onay.baslik">Reklam çerezleri</p>
+  <p data-k="reklam.onay.metin">OdyoBOT'u ücretsiz tutmak için ana sayfada, ders notlarında ve Kütüphane'de Google reklamları gösteriyoruz. Reklamlar çerez kullanır ve yalnızca izin verirsen yüklenir. Vakalarım ve OdyoBOT'ta reklam yoktur.</p>
+  <a class="linkbtn" href="#yasal/gizlilik" data-k="reklam.onay.bag">Gizlilik politikası</a>
+  <div class="cerez-onay-d"><button class="btn" type="button" id="cerez-red" data-k="reklam.onay.red">Reddet</button><button class="btn" type="button" id="cerez-kabul" data-k="reklam.onay.kabul">Kabul et</button></div>
+</div>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
@@ -1776,6 +1800,8 @@
 <script src="maskeleme-kural.js"></script>
 <script src="refleks-kural.js"></script>
 <script src="odybot.js"></script>
+<script src="gelir-ayar.js"></script>
+<script src="gelir.js"></script>
 
 </body>
 </html>

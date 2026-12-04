@@ -26,6 +26,8 @@ var ASSETS = [
   './cikti.js',
   './maskeleme-kural.js', './refleks-kural.js',
   './odybot.js',
+  './gelir-ayar.js',
+  './gelir.js',
   './goruntuleyici.js',
   './gorsel3d/gorsel3d-veri.js',
   './gorsel3d/gorsel3d.js',

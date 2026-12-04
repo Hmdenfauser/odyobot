@@ -297,3 +297,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .alt-baglantilar a:hover { color: var(--t-yazi); text-decoration: underline; }
 .telif { color: var(--t-soluk); font-size: 13px; border-top: 1px solid var(--t-cizgi); padding-top: 18px; }
 @media (min-width: 900px) { .alt-ic { grid-template-columns: 1fr auto; align-items: start; } .telif { grid-column: 1 / -1; } }
+
+/* Reklamlar (2026-12-04, reklam.js): yayıncı kimliği yoksa hiçbiri görünmez */
+.tn-reklam-kap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.reklam-alan { display: flex; flex-direction: column; gap: 4px; min-height: 100px; margin: 24px 0; padding: 8px; border-radius: 14px; border: 1px dashed var(--t-cizgi); background: var(--t-yuzey); }
+.reklam-alan[hidden] { display: none; }
+.reklam-alan:has(ins[data-ad-status="unfilled"]) { display: none; }
+.reklam-etiket { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--t-soluk); }
+.cerez-onay { position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 60; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--t-yuzey); color: var(--t-yazi); border: 1px solid var(--t-cizgi); box-shadow: var(--t-golge-buyuk); }
+.cerez-onay[hidden] { display: none; }
+.cerez-onay p { margin: 0; font-size: 14px; line-height: 1.5; }
+.cerez-onay .cerez-onay-bas { font-family: var(--font-baslik); font-weight: 700; font-size: 17px; }
+.cerez-onay .linkbtn { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--t-ana); font-size: 14px; }
+.cerez-onay-d { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cerez-onay-d .btn { min-height: 46px; border-radius: 14px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; background: var(--t-yuzey-2); color: var(--t-yazi); border: 1px solid var(--t-cizgi); }
+.cerez-onay-d .btn:focus-visible, .cerez-onay .linkbtn:focus-visible { outline: 3px solid var(--t-ana); outline-offset: 2px; }
