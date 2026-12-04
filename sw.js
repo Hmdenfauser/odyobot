@@ -60,6 +60,8 @@ var ASSETS = [
   './fonts/plexmono-latin-ext-400.woff2',
   './fonts/plexmono-latin-ext-500.woff2',
   './icons/icon-192.png',
+  './icons/favicon-32.png',
+  './icons/favicon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './icons/icon-maskable-512.png',
