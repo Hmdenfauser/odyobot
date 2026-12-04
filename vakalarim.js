@@ -574,7 +574,7 @@
   }
 
   /* ---------- sonuç kartı (hesaplar odyo-hesap.js'te) ---------- */
-  var ptaTur = ayarOku('odybot:ptaTur') === '4' ? 4 : 3;
+  var ptaTur = ayarOku('odybot:ptaTur') === '3' ? 3 : 4;   // varsayılan 4 frekans (500-1000-2000-4000), proje sahibi 2026-12-04
   function kulakBos(v, k) { return esikSayisi(v, k) === 0; }
   function sonucCiz(v) {
     bas($('v-pta3'), ptaTur === 3); bas($('v-pta4'), ptaTur === 4);
