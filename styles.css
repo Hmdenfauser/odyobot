@@ -16,7 +16,7 @@
 
 /* Layout: tek sütun mobil uygulama. Alt çubukta 5 sekme, ortada yükseltilmiş turuncu OdyoBOT yuvarlağı. Ana sayfa: karşılama + saat + ilanlar + haberler. Görsel depo: yolaklar ve cihazlar. */
 :root {
-  --rk-aday: #F6B356; --rk-aday-cizgi: #A65A00;
+  --rk-aday: #F6B356; --rk-aday-cizgi: #A65A00; --mk-gerek: #D9661A; --mk-yok: #2E8A55; --mk-belirsiz: #8A949B;
   --bg: #F2F5F6;
   --surface: #FFFFFF;
   --ink: #10242B;
@@ -55,7 +55,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --rk-aday: #8A5410; --rk-aday-cizgi: #FFC873;
+    --rk-aday: #8A5410; --rk-aday-cizgi: #FFC873; --mk-gerek: #F49A55; --mk-yok: #6FCF97; --mk-belirsiz: #8E9BA4;
     --bg: #0C1A1F; --surface: #13262D; --ink: #E6EEF0; --muted: #93A8AF; --line: #2A3F47;
     --accent: #6DB7F2; --accent-ink: #06223F; --bot: #3DCADA; --bot-ink: #04303A; --kart3d: #123E7A; --danger: #F2958E;
     --right: #F0776C; --left: #7BA3F5; --cross: #6B8189;
@@ -64,7 +64,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --rk-aday: #8A5410; --rk-aday-cizgi: #FFC873;
+  --rk-aday: #8A5410; --rk-aday-cizgi: #FFC873; --mk-gerek: #F49A55; --mk-yok: #6FCF97; --mk-belirsiz: #8E9BA4;
   --bg: #0C1A1F; --surface: #13262D; --ink: #E6EEF0; --muted: #93A8AF; --line: #2A3F47;
   --accent: #6DB7F2; --accent-ink: #06223F; --bot: #3DCADA; --bot-ink: #04303A; --kart3d: #123E7A; --danger: #F2958E;
   --right: #F0776C; --left: #7BA3F5; --cross: #6B8189;
@@ -1369,3 +1369,67 @@ nav.tabs a.bot.nefes .bot-logo { animation: hp-nefes 1.4s ease-in-out 3; }
 @keyframes xox-gel { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .xox-h::before, .xox-h::after { animation: none !important; } }
 .xox-alt { justify-content: center; gap: 8px; }
+
+/* OdyoBOT maskeleme paneli (2026-12-04): özet tablosu, canlı grafik, seçilen frekansın açıklaması (odybot.js → mkPanel) */
+.balon.bot.genis { max-width: 100%; align-self: stretch; }
+.mk { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mk-ara { margin-top: 6px; }
+.mk-tablo { display: grid; grid-template-columns: minmax(64px, auto) repeat(var(--mk-sutun), minmax(0, 1fr)); gap: 4px; align-items: center; }
+.mk-hz { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); text-align: center; }
+.mk-satir-ad { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.mk-satir-ad.sag { color: var(--right); } .mk-satir-ad.sol { color: var(--left); }
+.mk-hucre { display: grid; place-items: center; min-height: 36px; padding: 0; border-radius: 9px; border: 1.5px solid transparent; font: inherit; font-family: var(--font-mono); font-weight: 700; font-size: 14px; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.mk-hucre.bos { background: var(--bg); cursor: default; min-height: 36px; }
+.mk-hucre.gerek { background: color-mix(in srgb, var(--mk-gerek) 20%, var(--surface)); color: var(--mk-gerek); }
+.mk-hucre.yok { background: color-mix(in srgb, var(--mk-yok) 14%, var(--surface)); color: var(--mk-yok); }
+.mk-hucre.belirsiz { background: var(--bg); color: var(--mk-belirsiz); }
+.mk-hucre.secili { border-color: var(--ink); transform: scale(1.06); box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--ink) 40%, transparent); }
+.mk-hucre:focus-visible, .mk-seg-d:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mk-lejant { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.mk-lejant > span { display: inline-flex; align-items: center; gap: 6px; }
+.mk-nokta { width: 11px; height: 11px; border-radius: 3px; }
+.mk-nokta.gerek { background: var(--mk-gerek); } .mk-nokta.yok { background: var(--mk-yok); } .mk-nokta.belirsiz { background: var(--mk-belirsiz); }
+.mk-segler { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.mk-seg-d { min-height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.mk-seg-d[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .15); }
+.mk-seg-d.sag[aria-pressed="true"] { color: var(--right); } .mk-seg-d.sol[aria-pressed="true"] { color: var(--left); }
+.mk-grafik { border-radius: 12px; background: var(--bg); padding: 6px 4px 2px; }
+.mk-svg { display: block; width: 100%; height: auto; }
+.mk-izgara { stroke: var(--line); stroke-width: 1; }
+.mk-eksen { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
+.mk-sec-sutun { fill: color-mix(in srgb, var(--accent) 12%, transparent); transition: x .25s ease; }
+.mk-bolge { fill: color-mix(in srgb, var(--mk-gerek) 16%, transparent); animation: mk-gir .5s ease both; }
+.mk-sinir { fill: none; stroke: var(--mk-gerek); stroke-width: 2; stroke-dasharray: 6 4; animation: mk-gir .5s ease both; }
+.mk-sinir-yazi { font-size: 11px; font-weight: 600; fill: var(--mk-gerek); }
+.mk-cizgi { fill: none; stroke-width: 1.8; } .mk-cizgi.sag { stroke: var(--right); } .mk-cizgi.sol { stroke: var(--left); }
+.mk-sembol { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; animation: mk-nokta .45s cubic-bezier(.3, 1.5, .6, 1) both; }
+.mk-sembol.sag { stroke: var(--right); } .mk-sembol.sol { stroke: var(--left); }
+.mk-sembol.sag circle:not(.mk-hale) { fill: var(--bg); }
+.mk-sembol.soluk { opacity: .45; cursor: default; }
+.mk-hale { fill: color-mix(in srgb, var(--mk-gerek) 22%, transparent); stroke: var(--mk-gerek); stroke-width: 1.5; }
+.mk-sembol.secili .mk-hale { animation: mk-nabiz 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.mk-dokun { fill: transparent; stroke: none; }
+.mk-abg { stroke-width: 6; stroke-linecap: round; animation: mk-gir .5s ease both; }
+.mk-abg.gerek { stroke: color-mix(in srgb, var(--mk-gerek) 70%, transparent); } .mk-abg.yok { stroke: color-mix(in srgb, var(--mk-yok) 45%, transparent); } .mk-abg.belirsiz { stroke: var(--line); }
+.mk-grafik-not { margin: 2px 8px 6px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.mk-ayrinti { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); animation: mk-gir .3s ease both; }
+.mk-a-bas { display: flex; align-items: center; gap: 12px; }
+.mk-a-bas > span:last-child { display: flex; flex-direction: column; gap: 1px; font-size: 13px; color: var(--muted); }
+.mk-a-bas b { font-size: 15px; color: var(--ink); }
+.mk-a-ik { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-family: var(--font-mono); font-weight: 700; font-size: 18px; }
+.mk-a-bas.gerek .mk-a-ik { background: var(--mk-gerek); color: var(--surface); }
+.mk-a-bas.yok .mk-a-ik { background: color-mix(in srgb, var(--mk-yok) 18%, var(--surface)); color: var(--mk-yok); }
+.mk-a-bas.belirsiz .mk-a-ik { background: var(--bg); color: var(--mk-belirsiz); }
+.mk-a-bas.gerek > span:last-child > span { color: var(--mk-gerek); font-weight: 600; }
+.mk-a-hesap { margin: 0; font-family: var(--font-mono); font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--bg); overflow-wrap: anywhere; }
+.mk-duzeyler { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mk-duzey { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--mk-gerek) 10%, var(--surface)); }
+.mk-duzey span { font-size: 12.5px; color: var(--muted); }
+.mk-duzey b { font-family: var(--font-mono); font-size: 24px; line-height: 1.15; }
+.mk-duzey small { font-size: 12px; color: var(--muted); }
+.mk-a-ek { margin: 0; font-size: 13.5px; }
+@keyframes mk-gir { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mk-nokta { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes mk-nabiz { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .mk-bolge, .mk-sinir, .mk-sembol, .mk-abg, .mk-ayrinti, .mk-sembol.secili .mk-hale { animation: none; } .mk-hucre { transition: none; } }

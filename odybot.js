@@ -31,6 +31,10 @@
     $('b-sohbet').appendChild(h('div', { 'class': 'balon bot' }, kids));
     asagi();
   }
+  function botGenis(kids) {   // grafikli panel: balon tam genişlikte
+    $('b-sohbet').appendChild(h('div', { 'class': 'balon bot genis' }, kids));
+    asagi();
+  }
   function ben(metin) { $('b-sohbet').appendChild(h('div', { 'class': 'balon ben' }, [h('p', { text: metin })])); }
   function temizle() { $('b-sohbet').replaceChildren(); $('b-secenek').replaceChildren(); }
   // secenekler: [{ metin, fn, ana (vurgulu), yazma (kullanıcı balonu yazılmasın) }]
@@ -170,44 +174,6 @@
   function uyariYazi(s) {
     return s.uyarilar.map(function (u) { return m(u); }).filter(Boolean);
   }
-  // Bir yol (hava/kemik) için kulak kulak özet: gerekenler satır satır, gerekmeyenler ve karar verilemeyenler tek satırda.
-  function yolBalonu(sonuclar, yol) {
-    var parca = [h('p', { 'class': 'b-vaka-baslik', text: YOL_BASLIK[yol] })], isaretler = {};
-    V.KULAKLAR.forEach(function (k) {
-      var l = sonuclar.filter(function (s) { return s.kulak === k; });
-      if (!l.length) return;
-      var gerek = l.filter(function (s) { return s.gerekli === true; });
-      var gerekmez = l.filter(function (s) { return s.gerekli === false; });
-      var belirsiz = l.filter(function (s) { return s.gerekli == null; });
-      parca.push(h('div', { 'class': 'og-baslik ' + k, text: kulakAd(k) + ' kulak' }));
-      var ul = h('ul', { 'class': 'b-liste' });
-      gerek.forEach(function (s) {
-        var neden;
-        if (yol === 'hava') {
-          neden = esikYazi(s) + ' − ' + s.karsi.db + ' (karşı kulak ' + (s.karsi.tur === 'kemik' ? 'kemik' : 'hava') + ') = ' + s.fark + ' ≥ ' + s.kaa;
-          if (s.onKarar) { neden += ' *'; isaretler.onKarar = true; }
-        } else {
-          neden = 'ABG ' + s.havaEsik + ' − ' + s.kemikRef + ' = ' + s.abg + ' ≥ ' + MK.KEMIK_ABG_ESIGI;
-          if (s.te) neden += ' · TE ' + s.te + ' dB eklendi';
-          if (s.teAtlandi) neden += ' · TE eklenmedi (karşı kulakta ABG ≥ ' + MK.TE_ABG_SINIRI + ')';
-        }
-        if (s.enCok && s.enCok.tahmini) isaretler.tahmini = true;
-        var li = h('li', null, [
-          h('strong', { text: s.f + ' Hz: maskeleme gerekli' + (s.maskeli ? ' (kayıt maskeli' + (s.maskDb != null ? ', ' + s.maskDb + ' dB EM' : '') + ')' : '') }),
-          h('div', { 'class': 'meta', text: neden }),
-          duzeyYazi(s) ? h('div', { text: duzeyYazi(s) }) : null
-        ]);
-        uyariYazi(s).forEach(function (u) { li.appendChild(h('div', { 'class': 'b-uyari', text: u })); });
-        ul.appendChild(li);
-      });
-      if (gerekmez.length) ul.appendChild(h('li', { 'class': 'meta', text: 'Gerekmiyor: ' + gerekmez.map(function (s) { return s.f; }).join(', ') + ' Hz' }));
-      if (belirsiz.length) ul.appendChild(h('li', { 'class': 'meta', text: 'Karar verilemedi (' + (yol === 'hava' ? 'karşı kulakta eşik yok' : 'bu kulakta hava eşiği yok') + '): ' + belirsiz.map(function (s) { return s.f; }).join(', ') + ' Hz' }));
-      parca.push(ul);
-    });
-    if (isaretler.onKarar) parca.push(h('p', { 'class': 'note', text: m('onKarar') }));
-    if (isaretler.tahmini) parca.push(h('p', { 'class': 'note', text: '† ' + m('tahmini') }));
-    return parca;
-  }
   function konusmaBalonu(l) {
     var parca = [h('p', { 'class': 'b-vaka-baslik', text: 'Konuşma odyometrisi' })];
     l.forEach(function (s) {
@@ -245,13 +211,187 @@
     if (l.some(function (s) { return s.srt && s.srt.onKarar; })) parca.push(h('p', { 'class': 'note', text: m('onKarar') }));
     return parca;
   }
+  /* ---------- maskeleme paneli (2026-12-04, sadeleştirme): özet tablosu + canlı grafik + seçilen frekansın açıklaması ----------
+     Proje sahibinin isteği: sonuç ekranı karışıktı. Hesap değişmedi (maskeleme-kural.js); yalnızca gösterim.
+     Özet: satır = kulak × yol, sütun = frekans; turuncu M gerekli, yeşil ✓ gerekmiyor, gri ? karar verilemedi.
+     Grafik (odyogram gibi, dB aşağı doğru artar): hava yolunda test kulağının eşikleri ve "çapraz geçiş sınırı" (karşı kulak + KAA);
+     sınırın altındaki (daha kötü) eşiklerde maskeleme gerekir. Kemik yolunda hava ve kemik eşiği arasındaki ABG çubuğu. */
+  function mkSv(ad, ozellik, cocuk) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', ad);
+    Object.keys(ozellik || {}).forEach(function (k) { e.setAttribute(k, ozellik[k]); });
+    (cocuk || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function mkDurum(s) { return !s ? 'bos' : s.gerekli === true ? 'gerek' : s.gerekli === false ? 'yok' : 'belirsiz'; }
+  function mkPanel(d) {
+    var tum = d.hava.concat(d.kemik);
+    var frek = []; tum.forEach(function (s) { if (frek.indexOf(s.f) === -1) frek.push(s.f); });
+    frek.sort(function (a, b) { return a - b; });
+    function bul(k, y, f) { var l = y === 'hava' ? d.hava : d.kemik; for (var i = 0; i < l.length; i++) if (l[i].kulak === k && l[i].f === f) return l[i]; return null; }
+    var ilk = tum.filter(function (s) { return s.gerekli === true; })[0] || tum[0];
+    var sec = { k: ilk.kulak, y: ilk.yol, f: ilk.f };
+    var kap = h('div', { 'class': 'mk' });
+
+    // 1) Özet tablosu
+    var tablo = h('div', { 'class': 'mk-tablo', role: 'grid', style: '--mk-sutun:' + frek.length });
+    function tabloCiz() {
+      var kids = [h('span', { 'class': 'mk-kose' })].concat(frek.map(function (f) { return h('span', { 'class': 'mk-hz', text: f >= 1000 ? (f / 1000) + 'k' : String(f) }); }));
+      V.KULAKLAR.forEach(function (k) {
+        ['hava', 'kemik'].forEach(function (y) {
+          var var_ = frek.some(function (f) { return bul(k, y, f); });
+          if (!var_) return;
+          kids.push(h('span', { 'class': 'mk-satir-ad ' + k, text: kulakAd(k) + ' ' + (y === 'hava' ? 'hava' : 'kemik') }));
+          frek.forEach(function (f) {
+            var s = bul(k, y, f), dr = mkDurum(s);
+            if (!s) { kids.push(h('span', { 'class': 'mk-hucre bos' })); return; }
+            var b = h('button', { type: 'button', 'class': 'mk-hucre ' + dr + (sec.k === k && sec.y === y && sec.f === f ? ' secili' : ''),
+              'aria-label': kulakAd(k) + ' ' + y + ' ' + f + ' Hz: ' + (dr === 'gerek' ? 'maskeleme gerekli' : dr === 'yok' ? 'gerekmiyor' : 'karar verilemedi'),
+              text: dr === 'gerek' ? 'M' : dr === 'yok' ? '✓' : '?' });
+            b.addEventListener('click', function () { sec = { k: k, y: y, f: f }; ciz(); });
+            kids.push(b);
+          });
+        });
+      });
+      tablo.replaceChildren.apply(tablo, kids);
+    }
+    var lejant = h('div', { 'class': 'mk-lejant' }, [
+      h('span', null, [h('i', { 'class': 'mk-nokta gerek' }), h('span', { text: 'Maskeleme gerekli' })]),
+      h('span', null, [h('i', { 'class': 'mk-nokta yok' }), h('span', { text: 'Gerekmiyor' })]),
+      h('span', null, [h('i', { 'class': 'mk-nokta belirsiz' }), h('span', { text: 'Karar yok' })])
+    ]);
+
+    // 2) Kulak ve yol seçimi + grafik
+    function segDugme(metin, aktif, fn, sinif) { var b = h('button', { type: 'button', 'class': 'mk-seg-d' + (sinif ? ' ' + sinif : ''), 'aria-pressed': aktif ? 'true' : 'false', text: metin }); b.addEventListener('click', fn); return b; }
+    var segler = h('div', { 'class': 'mk-segler' });
+    var grafik = h('div', { 'class': 'mk-grafik' });
+    var ayrinti = h('div', { 'class': 'mk-ayrinti', 'aria-live': 'polite' });
+    function segCiz() {
+      var kulaklar = V.KULAKLAR.filter(function (k) { return tum.some(function (s) { return s.kulak === k; }); });
+      var yollar = ['hava', 'kemik'].filter(function (y) { return (y === 'hava' ? d.hava : d.kemik).some(function (s) { return s.kulak === sec.k; }); });
+      segler.replaceChildren(
+        h('div', { 'class': 'mk-seg' }, kulaklar.map(function (k) { return segDugme(kulakAd(k), sec.k === k, function () { kulakSec(k); }, k); })),
+        h('div', { 'class': 'mk-seg' }, yollar.map(function (y) { return segDugme(y === 'hava' ? 'Hava yolu' : 'Kemik yolu', sec.y === y, function () { yolSec(y); }); })));
+    }
+    function ilkFrek(k, y) {
+      var l = (y === 'hava' ? d.hava : d.kemik).filter(function (s) { return s.kulak === k; });
+      var g = l.filter(function (s) { return s.gerekli === true; })[0] || l[0];
+      return g ? g.f : null;
+    }
+    function kulakSec(k) { var y = ilkFrek(k, sec.y) != null ? sec.y : (sec.y === 'hava' ? 'kemik' : 'hava'); sec = { k: k, y: y, f: bul(k, y, sec.f) ? sec.f : ilkFrek(k, y) }; ciz(); }
+    function yolSec(y) { sec = { k: sec.k, y: y, f: bul(sec.k, y, sec.f) ? sec.f : ilkFrek(sec.k, y) }; ciz(); }
+
+    var G = { w: 340, h: 230, sol: 38, sag: 12, ust: 12, alt: 26, dbMin: -10, dbMax: 120 };
+    function gx(f) { var i = Math.log(f / 250) / Math.log(32); return G.sol + i * (G.w - G.sol - G.sag); }
+    function gy(db) { return G.ust + (db - G.dbMin) / (G.dbMax - G.dbMin) * (G.h - G.ust - G.alt); }
+    function grafikCiz() {
+      var k = sec.k, y = sec.y;
+      var svg = mkSv('svg', { viewBox: '0 0 ' + G.w + ' ' + G.h, 'class': 'mk-svg', role: 'img',
+        'aria-label': kulakAd(k) + ' kulak, ' + (y === 'hava' ? 'hava yolu: eşikler ve çapraz geçiş sınırı' : 'kemik yolu: hava-kemik aralığı') });
+      // ızgara
+      for (var db = 0; db <= 120; db += 20) {
+        svg.appendChild(mkSv('line', { x1: G.sol, x2: G.w - G.sag, y1: gy(db), y2: gy(db), 'class': 'mk-izgara' }));
+        svg.appendChild(mkSv('text', { x: G.sol - 6, y: gy(db) + 4, 'class': 'mk-eksen', 'text-anchor': 'end' }, [String(db)]));
+      }
+      [250, 500, 1000, 2000, 4000, 8000].forEach(function (f) {
+        svg.appendChild(mkSv('line', { x1: gx(f), x2: gx(f), y1: G.ust, y2: G.h - G.alt, 'class': 'mk-izgara' }));
+        svg.appendChild(mkSv('text', { x: gx(f), y: G.h - 8, 'class': 'mk-eksen', 'text-anchor': 'middle' }, [f >= 1000 ? (f / 1000) + 'k' : String(f)]));
+      });
+      // seçili frekans sütunu
+      if (sec.f) svg.appendChild(mkSv('rect', { x: gx(sec.f) - 13, y: G.ust, width: 26, height: G.h - G.ust - G.alt, rx: 6, 'class': 'mk-sec-sutun' }));
+      var l = (y === 'hava' ? d.hava : d.kemik).filter(function (s) { return s.kulak === k; }).sort(function (a, b) { return a.f - b.f; });
+      if (y === 'hava') {
+        // Çapraz geçiş sınırı: karşı kulak (kemik, yoksa hava) + KAA. Altındaki bölge turuncu: buradaki eşiklerde ses karşı kulağa geçebilir.
+        var sinir = l.filter(function (s) { return s.karsi; }).map(function (s) { return { f: s.f, db: Math.min(s.karsi.db + s.kaa, G.dbMax) }; });
+        if (sinir.length) {
+          var ust = sinir.map(function (p, i) { return (i ? 'L' : 'M') + gx(p.f).toFixed(1) + ' ' + gy(p.db).toFixed(1); }).join(' ');
+          var x0 = gx(sinir[0].f), x1 = gx(sinir[sinir.length - 1].f);
+          if (sinir.length === 1) { x0 -= 14; x1 += 14; ust = 'M' + x0 + ' ' + gy(sinir[0].db) + ' L' + x1 + ' ' + gy(sinir[0].db); }
+          svg.appendChild(mkSv('path', { d: ust + ' L' + x1 + ' ' + gy(G.dbMax) + ' L' + x0 + ' ' + gy(G.dbMax) + ' Z', 'class': 'mk-bolge' }));
+          svg.appendChild(mkSv('path', { d: ust, 'class': 'mk-sinir' }));
+          // yazı sınırın üstünde, en yüksek (en küçük dB) noktanın hizasında; eşik noktalarına binmesin
+          var tepe = Math.min.apply(null, sinir.map(function (p) { return p.db; }));
+          svg.appendChild(mkSv('text', { x: G.w - G.sag - 2, y: Math.max(gy(tepe) - 8, G.ust + 10), 'class': 'mk-sinir-yazi', 'text-anchor': 'end' }, ['Çapraz geçiş sınırı']));
+        }
+        // test kulağının hava eşikleri (sağ O kırmızı, sol X mavi), çizgiyle birleşik
+        var yol = l.map(function (s, i) { return (i ? 'L' : 'M') + gx(s.f).toFixed(1) + ' ' + gy(s.esik).toFixed(1); }).join(' ');
+        if (l.length > 1) svg.appendChild(mkSv('path', { d: yol, 'class': 'mk-cizgi ' + k }));
+        l.forEach(function (s) { svg.appendChild(sembol(s, k, 'hava')); });
+      } else {
+        // kemik: her frekansta hava eşiği ile kemik referansı arasındaki ABG çubuğu; ABG ≥ eşik ise turuncu
+        l.forEach(function (s) {
+          if (s.havaEsik != null) {
+            svg.appendChild(mkSv('line', { x1: gx(s.f), x2: gx(s.f), y1: gy(s.kemikRef), y2: gy(s.havaEsik), 'class': 'mk-abg ' + mkDurum(s) }));
+            svg.appendChild(sembol({ f: s.f, esik: s.havaEsik, gerekli: null }, k, 'hava', true));
+          }
+          svg.appendChild(sembol(s, k, 'kemik'));
+        });
+      }
+      grafik.replaceChildren(svg, h('p', { 'class': 'mk-grafik-not', text: y === 'hava'
+        ? 'Turuncu bölge: test kulağının eşiği karşı kulak + KAA (' + (l[0] ? l[0].kaa : '') + (l.length && l[0].kaa !== l[l.length - 1].kaa ? '/' + l[l.length - 1].kaa : '') + ' dB) sınırının altındaysa ses karşı kulağa geçebilir; orada maskeleme gerekir.'
+        : 'Dikey çubuk: hava–kemik aralığı (ABG). ' + MK.KEMIK_ABG_ESIGI + ' dB ve üstü turuncu: kemik yolunda maskeleme gerekir.' }));
+    }
+    function sembol(s, k, yol, soluk) {
+      var x = gx(s.f), y = gy(s.esik), g = mkSv('g', { 'class': 'mk-sembol ' + k + (soluk ? ' soluk' : '') + (s.gerekli === true ? ' gerek' : '') + (sec.f === s.f && !soluk ? ' secili' : '') });
+      if (s.gerekli === true && !soluk) g.appendChild(mkSv('circle', { cx: x, cy: y, r: 11, 'class': 'mk-hale' }));
+      if (yol === 'hava') {
+        if (k === 'sag') g.appendChild(mkSv('circle', { cx: x, cy: y, r: 5.5 }));
+        else g.appendChild(mkSv('path', { d: 'M' + (x - 5) + ' ' + (y - 5) + 'L' + (x + 5) + ' ' + (y + 5) + 'M' + (x + 5) + ' ' + (y - 5) + 'L' + (x - 5) + ' ' + (y + 5) }));
+      } else {
+        var dx = k === 'sag' ? -1 : 1;   // sağ "<" eşiğin solunda, sol ">" sağında
+        g.appendChild(mkSv('path', { d: 'M' + (x + dx * 2) + ' ' + (y - 6) + 'L' + (x + dx * 8) + ' ' + y + 'L' + (x + dx * 2) + ' ' + (y + 6) }));
+      }
+      if (!soluk) {
+        g.appendChild(mkSv('rect', { x: x - 13, y: G.ust, width: 26, height: G.h - G.ust - G.alt, 'class': 'mk-dokun' }));
+        g.addEventListener('click', function () { sec = { k: k, y: yol, f: s.f }; ciz(); });
+      }
+      return g;
+    }
+
+    // 3) Seçilen frekansın açıklaması: büyük durum yazısı, tek satır hesap, düzeyler
+    function ayrintiCiz() {
+      var s = bul(sec.k, sec.y, sec.f);
+      if (!s) { ayrinti.replaceChildren(); return; }
+      var dr = mkDurum(s);
+      var bas = h('div', { 'class': 'mk-a-bas ' + dr }, [
+        h('span', { 'class': 'mk-a-ik', text: dr === 'gerek' ? 'M' : dr === 'yok' ? '✓' : '?' }),
+        h('span', null, [h('b', { text: kulakAd(s.kulak) + ' kulak · ' + (s.yol === 'hava' ? 'hava' : 'kemik') + ' · ' + s.f + ' Hz' }),
+          h('span', { text: dr === 'gerek' ? 'Maskeleme gerekli' : dr === 'yok' ? 'Maskeleme gerekmiyor' : 'Karar verilemedi' })])
+      ]);
+      var kids = [bas], neden;
+      if (dr === 'belirsiz') neden = s.yol === 'hava' ? 'Karşı kulakta bu frekansta eşik yok.' : 'Bu kulakta bu frekansta hava eşiği yok.';
+      else if (s.yol === 'hava') neden = 'Eşik ' + esikYazi(s) + ' − karşı kulak ' + (s.karsi.tur === 'kemik' ? 'kemik' : 'hava') + ' ' + s.karsi.db + ' = ' + s.fark + (s.gerekli ? ' ≥ ' : ' < ') + 'KAA ' + s.kaa + (s.onKarar ? ' *' : '');
+      else neden = 'ABG: hava ' + s.havaEsik + ' − kemik ' + s.kemikRef + ' = ' + s.abg + (s.gerekli ? ' ≥ ' : ' < ') + MK.KEMIK_ABG_ESIGI;
+      kids.push(h('p', { 'class': 'mk-a-hesap', text: neden }));
+      if (s.gerekli) {
+        kids.push(h('div', { 'class': 'mk-duzeyler' }, [
+          h('div', { 'class': 'mk-duzey' }, [h('span', { text: 'Başlangıç' }), h('b', { text: s.baslangic != null ? String(s.baslangic) : '–' }), h('small', { text: 'dB EM' })]),
+          h('div', { 'class': 'mk-duzey' }, [h('span', { text: 'En çok' }), h('b', { text: s.enCok ? s.enCok.db + (s.enCok.tahmini ? '†' : '') : '–' }), h('small', { text: 'dB EM' })])
+        ]));
+        var ek = [];
+        if (s.yol === 'kemik' && s.te) ek.push('Tıkanma etkisi ' + s.te + ' dB eklendi.');
+        if (s.teAtlandi) ek.push('Tıkanma etkisi eklenmedi (karşı kulakta ABG ≥ ' + MK.TE_ABG_SINIRI + ').');
+        if (s.maskeli) ek.push('Kayıt maskeli' + (s.maskDb != null ? ' (' + s.maskDb + ' dB EM)' : '') + '.');
+        if (s.baslangic == null) ek.push('Karşı kulağın hava eşiği yok: başlangıç düzeyi hesaplanamadı.');
+        ek.forEach(function (t) { kids.push(h('p', { 'class': 'mk-a-ek', text: t })); });
+        uyariYazi(s).forEach(function (u) { kids.push(h('p', { 'class': 'b-uyari', text: u })); });
+        if (s.onKarar) kids.push(h('p', { 'class': 'note', text: m('onKarar') }));
+        if (s.enCok && s.enCok.tahmini) kids.push(h('p', { 'class': 'note', text: '† ' + m('tahmini') }));
+      }
+      ayrinti.replaceChildren.apply(ayrinti, kids);
+    }
+    function ciz() { tabloCiz(); segCiz(); grafikCiz(); ayrintiCiz(); }
+    ciz();
+    kap.append(h('p', { 'class': 'b-vaka-baslik', text: 'Özet' }), tablo, lejant,
+      h('p', { 'class': 'b-vaka-baslik mk-ara', text: 'Grafik' }), h('p', { 'class': 'note', text: 'Tablodaki bir kutuya ya da grafikteki bir noktaya dokun; açıklaması aşağıda çıkar.' }),
+      segler, grafik, ayrinti);
+    return [kap];
+  }
   var sonDegerlendirme = null;
   function sonucGoster(v) {
     sonDegerlendirme = MK.degerlendir(v, durum.kulaklik);   // kulaklık gorevBaslat'ta sorulur
     var d = sonDegerlendirme;
     bot([h('p', { text: m('sonucGiris', { kulaklik: MK.KULAKLIKLAR[durum.kulaklik].ad }) }), h('p', { 'class': 'note', text: 'Kaynak: ' + MK.KAYNAK })]);
-    if (d.hava.length) bot(yolBalonu(d.hava, 'hava'));
-    if (d.kemik.length) bot(yolBalonu(d.kemik, 'kemik'));
+    if (d.hava.length || d.kemik.length) botGenis(mkPanel(d));
     if (d.konusma.length) bot(konusmaBalonu(d.konusma));
     if (!d.hava.length && !d.kemik.length && !d.konusma.length) bot('Bu vakada eşik girilmemiş.');
     else bot([h('p', { text: m('santral') }), h('p', { 'class': 'note', text: m('taniYok') })]);
