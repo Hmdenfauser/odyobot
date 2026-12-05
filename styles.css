@@ -1753,8 +1753,6 @@ button.kart-gonder:focus-visible { outline: 3px solid var(--accent); outline-off
 .vk-bos-simge .vmini { width: 110px; opacity: .7; }
 .vk-bos b { color: var(--ink); font-size: 16px; margin-top: 6px; }
 .vk-bos p { margin: 0; font-size: 14px; max-width: 30ch; }
-#v-esit { border-radius: 18px; box-shadow: var(--kart-golge); }
-#v-yedek { border-radius: 18px; }
 
 /* Vaka ayrıntısı */
 #v-detay { display: flex; flex-direction: column; gap: 14px; }
@@ -1784,3 +1782,43 @@ button.kart-gonder:focus-visible { outline: 3px solid var(--accent); outline-off
 .sonuc-dl dt:nth-last-of-type(1) + dd { font-family: inherit; font-weight: 600; font-size: 15px; max-width: none; margin-top: -4px; }
 .sonuc-kulak { border-top: 0; padding-top: 0; padding-bottom: 2px; }
 .vk-bolum .secim-bar { border-radius: 18px; }
+
+/* Yedek ve eşitleme (yeniden tasarım 2026-12-05) */
+.vy-kart { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--kart-golge); min-width: 0; }
+.vy-bas { display: flex; align-items: center; gap: 12px; min-width: 0; }
+label.vy-bas { justify-content: flex-start; min-height: 0; }
+.vy-simge { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+.vy-simge.dosya { color: color-mix(in srgb, var(--bot) 70%, var(--ink)); background: color-mix(in srgb, var(--bot) 22%, var(--surface)); }
+.vy-simge svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vy-baslik { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vy-baslik b { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.vy-baslik > span { font-size: 13px; font-weight: 400; color: var(--muted); }
+.vy .v-esit-durum { margin: 0; display: flex; align-items: center; gap: 6px; }
+.vy .v-esit-durum::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+#v-esit:has(#v-esit-acik:checked) .v-esit-durum::before { background: var(--akis-gecti); }
+.vy .v-esit-durum.od-uyari::before { background: var(--danger); }
+.vy-ozellik { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.vy-ozellik li { font-size: 12.5px; padding: 3px 10px 3px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line)); }
+.vy-ozellik li::before { content: ""; width: 9px; height: 5px; border: solid var(--akis-gecti); border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); }
+.vy .v-esit-bilgi { border-top: 1px solid var(--line); padding-top: 4px; }
+.vy .v-esit-bilgi summary { min-height: 40px; }
+.vy .v-esit-bilgi p { margin: 4px 0 6px; }
+.vy-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vy-islem { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px; border-radius: 14px; font: inherit; text-align: left; color: var(--ink); cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 3%, var(--surface)); border: 1px solid var(--line); -webkit-tap-highlight-color: transparent; min-width: 0; }
+.vy-islem[hidden] { display: none; }
+.vy-islem:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.vy-islem:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vy-islem:disabled { opacity: .6; cursor: default; }
+.vy-islem-simge { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--accent); background: var(--surface); border: 1px solid var(--line); }
+.vy-islem-simge svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#v-yedek-al .vy-islem-simge { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.vy-islem-yazi { display: flex; flex-direction: column; min-width: 0; }
+.vy-islem-yazi b { font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+.vy-islem-yazi small { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.vy .geri-sor { margin: 0; }
+.vy .msg:empty { display: none; }
+.vy-notlar { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
+.vy-notlar .note { margin: 0; font-size: 12.5px; }

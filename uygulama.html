@@ -1628,15 +1628,24 @@
           <div class="board vk-board" id="v-liste"><div class="empty">Yükleniyor…</div></div>
         </section>
 
-        <section class="vk-bolum">
+        <!-- Yedek ve eşitleme (yeniden tasarım 2026-12-05): iki kart, eşitleme (vaka-esitle.js) ve dosyaya yedek (vakalarim.js) -->
+        <section class="vk-bolum vy" id="v-yedek-bolum">
           <div class="vk-bolum-bas"><h3 data-k="vakalarim.yedekBolum">Yedek ve eşitleme</h3></div>
-        <!-- Vakalarımı hesabımla eşitle (2026-12-05; vaka-esitle.js). İsteğe bağlı, varsayılan kapalı. -->
-        <div class="card v-esit" id="v-esit">
-          <label class="yp-anahtar"><input type="checkbox" role="switch" id="v-esit-acik"><span data-k="vakalarim.esit.anahtar">Vakalarımı hesabımla eşitle</span></label>
-          <p class="note v-esit-durum" id="v-esit-durum" role="status"></p>
-          <details class="v-esit-bilgi"><summary data-k="vakalarim.esit.neBaslik">Ne yapar?</summary>
-            <p data-k="vakalarim.esit.ne">Açıkken vakaların (kimlik, notlar ve bütün test değerleri) giriş yaptığın hesaba bağlı olarak OdyoBOT sunucusunda şifreli yedeklenir; her değişiklik kendiliğinden eşitlenir. Telefonun sıfırlansa ya da başka bir cihazda aynı hesapla girip bu anahtarı açsan vakaların geri gelir. Yedeği yalnızca sen görürsün; araştırma arşivine girmez, model eğitiminde kullanılmaz. Diğer test görüntüleri (fotoğraf, PDF) eşitlenmez; onlar için JSON yedeği kullan. Kapatırken sunucudaki yedeği silmeyi seçebilirsin; hesabını silersen yedek de silinir. Vaka kimliğine hasta adı yazma.</p>
-          </details>
+
+          <div class="vy-kart" id="v-esit">
+            <label class="yp-anahtar vy-bas">
+              <span class="vy-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z"/><path d="M9.5 13.5l2 2 3.5-3.5"/></svg></span>
+              <span class="vy-baslik"><b data-k="vakalarim.esit.anahtar">Vakalarımı hesabımla eşitle</b><span class="v-esit-durum" id="v-esit-durum" role="status"></span></span>
+              <input type="checkbox" role="switch" id="v-esit-acik">
+            </label>
+            <ul class="vy-ozellik">
+              <li data-k="vakalarim.esit.o1">Hesabına bağlı, şifreli</li>
+              <li data-k="vakalarim.esit.o2">Telefon değişse de geri gelir</li>
+              <li data-k="vakalarim.esit.o3">Her değişiklikte kendiliğinden</li>
+            </ul>
+            <details class="v-esit-bilgi"><summary data-k="vakalarim.esit.neBaslik">Ne yapar?</summary>
+              <p data-k="vakalarim.esit.ne">Açıkken vakaların (kimlik, notlar ve bütün test değerleri) giriş yaptığın hesaba bağlı olarak OdyoBOT sunucusunda şifreli yedeklenir; her değişiklik kendiliğinden eşitlenir. Telefonun sıfırlansa ya da başka bir cihazda aynı hesapla girip bu anahtarı açsan vakaların geri gelir. Yedeği yalnızca sen görürsün; araştırma arşivine girmez, model eğitiminde kullanılmaz. Diğer test görüntüleri (fotoğraf, PDF) eşitlenmez; onlar için JSON yedeği kullan. Kapatırken sunucudaki yedeği silmeyi seçebilirsin; hesabını silersen yedek de silinir. Vaka kimliğine hasta adı yazma.</p>
+            </details>
           <div hidden id="v-esit-metinler">
             <span data-k="vakalarim.esit.kapali">Kapalı: vakaların yalnızca bu cihazda.</span>
             <span data-k="vakalarim.esit.giris">Eşitlemek için giriş yapman gerekiyor (Ayarlar → Hesap).</span>
@@ -1649,19 +1658,32 @@
             <span data-k="vakalarim.esit.silindi">Sunucudaki vaka yedeğin silindi.</span>
             <span data-k="vakalarim.esit.silHata">Sunucudaki yedek silinemedi. Anahtarı açıp kapatarak yeniden dene.</span>
           </div>
-        </div>
-        <details class="compose" id="v-yedek">
-          <summary data-k="vakalarim.yedekBaslik">Yedekle / Geri yükle</summary>
-          <div class="yedek-ic">
-            <p class="note" data-k="vakalarim.yedekNot">Tarayıcı verisini silersen ya da cihaz değiştirirsen kayıtlar kaybolur. Ara sıra yedek al. Yedek dosyası (JSON) vakaların yanında odyogram fotoğraflarını ve diğer test görüntülerini (fotoğraf, PDF) de içerir; bu yüzden büyük olabilir. Yedek dosyası sağlık verisi içerir; telefondan çıkardığında (paylaşma, e-posta) korumak senin sorumluluğunda.</p>
-            <div class="btncol">
-              <button class="btn" type="button" id="v-yedek-al">Yedek al (JSON)</button>
-              <button class="btn" type="button" id="v-yedek-paylas" hidden>Yedeği paylaş</button>
-              <button class="btn" type="button" id="v-csv">Tabloyu indir (CSV)</button>
-              <button class="btn" type="button" id="v-geri-yukle">Yedekten geri yükle</button>
+          </div>
+
+          <div class="vy-kart" id="v-yedek">
+            <div class="vy-bas">
+              <span class="vy-simge dosya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg></span>
+              <span class="vy-baslik"><b data-k="vakalarim.yedekDosya">Dosyaya yedekle</b><span data-k="vakalarim.y.alt">Bütün vakalar tek dosyada; fotoğraflar ve PDF'ler dahil.</span></span>
+            </div>
+            <div class="vy-izgara">
+              <button class="vy-islem" type="button" id="v-yedek-al">
+                <span class="vy-islem-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+                <span class="vy-islem-yazi"><b data-k="vakalarim.y.al">Yedek al</b><small data-k="vakalarim.y.alAlt">JSON indir</small></span>
+              </button>
+              <button class="vy-islem" type="button" id="v-yedek-paylas" hidden>
+                <span class="vy-islem-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span>
+                <span class="vy-islem-yazi"><b data-k="vakalarim.y.paylas">Yedeği paylaş</b><small data-k="vakalarim.y.paylasAlt">Dosyalar, e-posta</small></span>
+              </button>
+              <button class="vy-islem" type="button" id="v-geri-yukle">
+                <span class="vy-islem-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></span>
+                <span class="vy-islem-yazi"><b data-k="vakalarim.y.geri">Geri yükle</b><small data-k="vakalarim.y.geriAlt">JSON dosyasından</small></span>
+              </button>
+              <button class="vy-islem" type="button" id="v-csv">
+                <span class="vy-islem-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.5h16M10 5v14"/></svg></span>
+                <span class="vy-islem-yazi"><b data-k="vakalarim.y.csv">Tabloyu indir</b><small data-k="vakalarim.y.csvAlt">CSV, Excel ile açılır</small></span>
+              </button>
               <input type="file" id="v-dosya" hidden>
             </div>
-            <p class="note" data-k="vakalarim.iphoneNot">iPhone'da indirme çalışmazsa "Yedeği paylaş" düğmesiyle "Dosyalar'a kaydet"i seç.</p>
             <div class="geri-sor" id="v-geri-sor" hidden>
               <p id="v-geri-metin"></p>
               <div class="admin-bar">
@@ -1671,8 +1693,11 @@
               </div>
             </div>
             <div class="msg" id="v-yedek-msg" role="status"></div>
+            <div class="vy-notlar">
+              <p class="note" data-k="vakalarim.yedekNot">Tarayıcı verisini silersen ya da cihaz değiştirirsen yedeklenmemiş kayıtlar kaybolur; ara sıra yedek al. Fotoğraflar yüzünden dosya büyük olabilir. Yedek dosyası sağlık verisi içerir: telefondan çıkardığında (paylaşma, e-posta) korumak senin sorumluluğunda.</p>
+              <p class="note" data-k="vakalarim.iphoneNot">iPhone'da indirme çalışmazsa "Yedeği paylaş" düğmesiyle "Dosyalar'a kaydet"i seç.</p>
+            </div>
           </div>
-        </details>
         </section>
       </div>
 

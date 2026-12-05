@@ -1096,7 +1096,7 @@
     var n = sayacOku();
     var goster = n > 0 && n % HATIRLATMA_ARALIGI === 0 && ayarOku(KAPALI_ANAHTAR) !== String(n);
     $('v-hatirlatma').hidden = !goster;
-    if (goster) $('v-hatirlatma-metin').textContent = 'Son yedekten bu yana ' + n + ' yeni vaka kaydettin. Yedek almayı unutma; aşağıdaki "Yedekle / Geri yükle" bölümünden alabilirsin.';
+    if (goster) $('v-hatirlatma-metin').textContent = 'Son yedekten bu yana ' + n + ' yeni vaka kaydettin. Yedek almayı unutma; aşağıdaki "Yedek ve eşitleme" bölümünden alabilirsin.';
   }
   $('v-hatirlatma-kapat').addEventListener('click', function () { ayarYaz(KAPALI_ANAHTAR, sayacOku()); hatirlatmaGoster(); });
 
@@ -1128,11 +1128,16 @@
   function fotoSayisi(f) { return Object.keys(f.ekler || {}).length + Object.keys(f.odyogram || {}).length; }
   // Paylaşma, dokunuştan hemen sonra çağrılmalı (iPhone); fotoğraflar yedek paneli açılınca önceden toplanır.
   var yedekOnbellek = null;
-  $('v-yedek').addEventListener('toggle', function () {
+  // 2026-12-05: yedek kartı artık hep açık; fotoğraflar kart ekrana gelince (ya da dokunulunca) önceden toplanır.
+  function yedekOnTopla() {
     yedekOnbellek = null;
-    if (!$('v-yedek').open) return;
     VakaDeposu.hepsi().then(function (l) { return fotoTopla(l).then(function (f) { yedekOnbellek = { l: l, f: f }; }); }).catch(function () {});
-  });
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (g) { if (g.some(function (x) { return x.isIntersecting; })) yedekOnTopla(); }).observe($('v-yedek'));
+  }
+  $('v-yedek').addEventListener('pointerenter', function () { if (!yedekOnbellek) yedekOnTopla(); });
+  VakaDeposu.degisince(function () { yedekOnTopla(); });
   function yedekHazirla() {
     return VakaDeposu.hepsi().then(function (l) {
       if (!l.length) throw new Error('bos');
