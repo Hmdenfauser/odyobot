@@ -910,6 +910,12 @@
         </div>
         <p class="note" data-k="ayar.dil.not">Şimdilik yalnızca Türkçe. Başka diller ileride eklenecek.</p>
       </div>
+      <!-- Odyo-DETECT arşiv katkısı (2026-12-05; odyodetect.js; yalnızca Odyo-DETECT görünürken) -->
+      <div class="stack ayar-grup" id="ayar-arsiv" hidden>
+        <h3 data-k="ayar.arsiv.baslik">Odyo-DETECT arşivine katkı</h3>
+        <p class="note" data-k="ayar.arsiv.not">Açıkken, Odyo-DETECT ile okuduğun bir vakayı kaydettiğinde kişisel bilgilerden arındırılmış odyogram görseli (sıkıştırılmış), onayladığın eşik değerleri ve yapay zekânın ilk okuması anonim olarak OdyoBOT sunucusuna gönderilir ve okuma modelini geliştirmek için kullanılır. Ad, vaka kimliği, notlar, tam tarih ve cihaz bilgisi gönderilmez. Vakaların yine yalnızca bu cihazda saklanır. İstediğin zaman kapatabilirsin.</p>
+        <label class="yp-anahtar"><input type="checkbox" role="switch" id="ayar-arsiv-acik"><span data-k="ayar.arsiv.anahtar">Arşive katkıda bulun</span></label>
+      </div>
       <!-- Reklam tercihi (gelir.js; yalnızca reklam açıkken görünür) -->
       <div class="stack ayar-grup" id="ayar-reklam" hidden>
         <h3 data-k="ayar.reklam.baslik">Reklam çerezleri</h3>
@@ -1446,6 +1452,7 @@
           <p class="note" id="od-ok-not" hidden data-k="od.okNot">Bunlar yapay zekânın ilk okumasıdır, yanlış olabilir. Odyogramla karşılaştırıp düzeltme ekranı bir sonraki aşamada eklenecek.</p>
         </div>
         <button class="btn primary" type="button" id="od-aktar" hidden data-k="od.aktar">Vakalarım'a aktar ve kontrol et</button>
+        <p class="note" id="od-arsiv-durum" hidden></p>
         <p class="note" id="od-aktar-not" hidden data-k="od.aktarNot">Değerler yeni vaka formuna dolu gelir. Odyogramı görselle karşılaştır, yanlış noktayı düzelt, vaka kimliğini yazıp kaydet.</p>
         <button class="btn primary" type="button" id="od-tekrar" hidden data-k="od.tekrar">Yeniden dene</button>
         <a class="btn" id="od-giris-git" href="#ayarlar" hidden data-k="od.girisGit">Giriş yap</a>
@@ -1471,6 +1478,10 @@
         <span data-k="od.m.ad3">Semboller aranıyor (O, X, &lt;, &gt;, [, ])…</span>
         <span data-k="od.m.ad4">Eşik değerleri okunuyor…</span>
         <span data-k="od.m.ad5">Neredeyse bitti, son kontroller yapılıyor…</span>
+        <span data-k="od.m.arsivAcik">Arşive katkı açık: vakayı kaydedince temizlenmiş görsel ve onayladığın değerler anonim olarak gönderilir (Ayarlar'dan kapatabilirsin).</span>
+        <span data-k="od.m.arsivKapali">Arşive katkı kapalı. Açarsan okuma modelinin gelişmesine yardım edersin (Ayarlar → Odyo-DETECT arşivine katkı).</span>
+        <span data-k="od.m.arsivGitti">Odyogram anonim olarak arşive gönderildi. Teşekkürler!</span>
+        <span data-k="od.m.arsivHata">Vaka kaydedildi ama arşive gönderilemedi.</span>
         <span data-k="od.m.taslakBaslik">Yeni vaka (Odyo-DETECT)</span>
         <span data-k="od.m.taslakNot">Eşikler Odyo-DETECT ile odyogram görselinden okundu ({model}).</span>
         <span data-k="od.m.okundu">{n} nokta okundu.</span>

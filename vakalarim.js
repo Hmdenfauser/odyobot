@@ -539,7 +539,9 @@
     return { vaka: v, hatalar: hatalar };
   }
 
+  var taslakGeri = null;   // Odyo-DETECT taslağı kaydedilince çağrılır (arşiv katkısı); başka forma geçince silinir
   function formuDoldur(v) {
+    taslakGeri = null;
     duzenlenen = v || null;
     $('v-sayfa-ad').textContent = v ? 'Vakayı düzenle' : 'Yeni vaka';
     $('v-kimlik').value = v ? v.kimlik : '';
@@ -660,6 +662,7 @@
     VakaDeposu.kaydet(v).then(function () {
       if (yeni) ayarYaz(SAYAC_ANAHTAR, sayacOku() + 1);
       formDegisti = false;
+      if (yeni && taslakGeri) { var g = taslakGeri; taslakGeri = null; try { g(v); } catch (x) {} }
       bildirimGoster(BM(yeni ? 'kaydedildi' : 'guncellendi'), false);   // kayıt yazıldı: ekranın üstünde kısa bildirim
       return yenile().then(function () { ayrintiAc(v.id); });
     }, function () {
@@ -689,7 +692,7 @@
   function ayrilabilir() {
     return ekran !== 'form' || !formDegisti || window.confirm('Kaydedilmemiş değişiklikler silinsin mi?');
   }
-  function listeyeDon() { if (!ayrilabilir()) return; acikId = null; formDegisti = false; goster('liste'); listeCiz(); }
+  function listeyeDon() { if (!ayrilabilir()) return; acikId = null; formDegisti = false; taslakGeri = null; goster('liste'); listeCiz(); }
   $('v-geri').addEventListener('click', listeyeDon);
   $('v-vazgec').addEventListener('click', function () {
     if (!ayrilabilir()) return;
@@ -919,6 +922,7 @@
       duzenlenen = null;
       $('v-sayfa-ad').textContent = taslak.baslik || 'Yeni vaka';
       goster('form'); formDegisti = true;
+      taslakGeri = typeof taslak.kaydedilince === 'function' ? taslak.kaydedilince : null;
       $('v-kimlik').focus();
       return true;
     }

@@ -11,6 +11,9 @@
 // Akış: CORS → Firebase giriş belgesi (ID token) doğrulama → ayarlar → Firestore ayar/odyodetect (kapalıysa yalnızca yönetici)
 //       → görsel denetimi (≤2 MB JPEG) → günlük hak (kota_al) → yapay zekâ → değerleri düzenle → yanıt.
 //       Yapay zekâ hata verirse hak geri verilir (kota_iade).
+// Arşiv (Aşama 7, 2026-12-05): { islem: "arsiv", gorsel, fis, esikler, onay } — kullanıcı Ayarlar'da katkıyı açtıysa,
+//       vakayı kaydedince. "fis" okuma yanıtında verilen imzalı makbuzdur (görselin özeti + yapay zekânın ham okuması + model
+//       + zaman); yalnızca gerçekten okunmuş görsel, 48 saat içinde ve bir kez arşivlenebilir. Görsel depoda arsiv/<özet>.jpg.
 // Yayın: "Verify JWT" KAPALI olmalı (giriş Firebase ile; Supabase girişi kullanılmıyor). Bkz. config.toml.
 
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
@@ -22,6 +25,8 @@ const YONETICI_UID = "gkXwWVHUirZTWZd7gYwRUqXUCUv2"; // firebase-config.js ve fi
 const IZINLI_KOKENLER = ["https://odyobot.com", "https://www.odyobot.com", "http://127.0.0.1:8765", "http://localhost:8765"];
 const EN_COK_GORSEL = 2 * 1024 * 1024; // 2 MB (çözülmüş)
 const YAPAY_ZEKA_SURE = 90_000; // ms
+const KATKI_SURUMU = "k1";        // uygulamadaki arşiv katkı metninin sürümü (metin değişirse ikisi birlikte artar)
+const FIS_SURE = 48 * 3600_000;   // makbuz geçerliliği
 
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 
@@ -40,10 +45,31 @@ function yanit(govde: unknown, durum: number, koken: string | null) {
 }
 function hata(kod: string, durum: number, koken: string | null) { return yanit({ hata: kod }, durum, koken); }
 
-async function ozet(metin: string) {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(metin));
-  return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("");
+function onaltilik(b: ArrayBuffer) { return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join(""); }
+async function ozet(metin: string | Uint8Array) {
+  return onaltilik(await crypto.subtle.digest("SHA-256", typeof metin === "string" ? new TextEncoder().encode(metin) : metin));
 }
+// İmzalı makbuz: base64url(JSON) + "." + HMAC-SHA256 (anahtar: service_role anahtarından türetilir, tarayıcı bilmez)
+async function imzaAnahtari() {
+  return crypto.subtle.importKey("raw", new TextEncoder().encode("odyo-fis:" + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+function b64url(b: Uint8Array) { return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64urlCoz(t: string) { return Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)); }
+async function fisYap(veri: unknown) {
+  const g = new TextEncoder().encode(JSON.stringify(veri));
+  const imza = new Uint8Array(await crypto.subtle.sign("HMAC", await imzaAnahtari(), g));
+  return b64url(g) + "." + b64url(imza);
+}
+async function fisCoz(fis: string): Promise<Record<string, unknown> | null> {
+  try {
+    const [a, b] = fis.split(".");
+    const g = b64urlCoz(a);
+    if (!(await crypto.subtle.verify("HMAC", await imzaAnahtari(), b64urlCoz(b), g))) return null;
+    return JSON.parse(new TextDecoder().decode(g));
+  } catch { return null; }
+}
+function base64Bayt(t: string) { const s = atob(t); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
 
 // Supabase REST (service_role ile; tarayıcıdan bu tablolara erişim yok)
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -179,17 +205,20 @@ Deno.serve(async (istek) => {
     } catch { return hata("SUNUCU", 500, koken); }
   }
 
-  // 3) Görsel: JSON { gorsel: "data:image/jpeg;base64,..." }, ≤ 2 MB, gerçekten JPEG
+  // 3) İstek gövdesi ve görsel: { gorsel: "data:image/jpeg;base64,..." }, ≤ 2 MB, gerçekten JPEG
   const uzunluk = Number(istek.headers.get("Content-Length") ?? 0);
-  if (uzunluk > EN_COK_GORSEL * 1.4 + 1000) return hata("BUYUK", 413, koken);
-  let gorsel = "";
-  try { gorsel = String((await istek.json())?.gorsel ?? ""); } catch { return hata("ISTEK", 400, koken); }
+  if (uzunluk > EN_COK_GORSEL * 1.4 + 100_000) return hata("BUYUK", 413, koken);
+  let govde: Record<string, unknown>;
+  try { govde = (await istek.json()) ?? {}; } catch { return hata("ISTEK", 400, koken); }
+  const gorsel = String(govde.gorsel ?? "");
   const on = "data:image/jpeg;base64,";
   if (!gorsel.startsWith(on)) return hata("BICIM", 400, koken);
   let bayt: Uint8Array;
   try { bayt = Uint8Array.from(atob(gorsel.slice(on.length, on.length + 16)), (c) => c.charCodeAt(0)); } catch { return hata("BICIM", 400, koken); }
   if (bayt[0] !== 0xff || bayt[1] !== 0xd8 || bayt[2] !== 0xff) return hata("BICIM", 400, koken);
   if ((gorsel.length - on.length) * 0.75 > EN_COK_GORSEL) return hata("BUYUK", 413, koken);
+
+  if (govde.islem === "arsiv") return arsivle(govde, gorsel.slice(on.length), koken);
 
   // 4) Günlük hak
   const kim = await ozet(uid);
@@ -212,10 +241,47 @@ Deno.serve(async (istek) => {
     if (!calistir || !model) throw new Error("AYAR");
     const ham = await calistir(gorsel, model, ayar, iptal.signal);
     const noktalar = noktalariDuzenle(ham);
-    return yanit({ noktalar, ham: Array.isArray(ham) ? ham.slice(0, 200) : [], model, saglayici: saglayiciAd, kalan: yonetici ? null : kalan }, 200, koken);
+    const hamListe = Array.isArray(ham) ? ham.slice(0, 200) : [];
+    const fis = await fisYap({ g: await ozet(base64Bayt(gorsel.slice(on.length))), h: hamListe, m: model, t: Date.now() });
+    return yanit({ noktalar, ham: hamListe, model, saglayici: saglayiciAd, kalan: yonetici ? null : kalan, fis }, 200, koken);
   } catch (e) {
     console.error("okuma hatası:", String((e as Error).message).slice(0, 120)); // görsel ya da kimlik yazılmaz
     try { await sb("rpc/kota_iade", { p_kim: kim }); } catch { /* yoksay */ }
     return hata(iptal.signal.aborted ? "ZAMAN" : "OKUMA", 502, koken);
   } finally { clearTimeout(sayac); }
 });
+
+// Arşive ekleme: makbuz doğrulanır, görsel özeti makbuzdakiyle aynı olmalı; görsel depoya, kayıt arsiv tablosuna.
+// Aynı görsel ikinci kez gelirse depo "zaten var" der ve yeni kayıt açılmaz.
+async function arsivle(govde: Record<string, unknown>, b64: string, koken: string | null) {
+  if (govde.onay !== KATKI_SURUMU) return hata("ONAY", 400, koken);
+  const f = await fisCoz(String(govde.fis ?? ""));
+  if (!f || typeof f.g !== "string" || typeof f.m !== "string" || typeof f.t !== "number") return hata("FIS", 403, koken);
+  if (Date.now() - f.t > FIS_SURE) return hata("FIS_ESKI", 403, koken);
+  const veri = base64Bayt(b64);
+  if ((await ozet(veri)) !== f.g) return hata("FIS", 403, koken);
+  const esikler = noktalariDuzenle(govde.esikler);
+  if (!esikler.length) return hata("ESIK", 400, koken);
+  const ad = f.g + ".jpg";
+  try {
+    const r = await fetch(SB_URL + "/storage/v1/object/arsiv/" + ad, {
+      method: "POST", body: veri,
+      headers: { apikey: SB_ANAHTAR, Authorization: "Bearer " + SB_ANAHTAR, "Content-Type": "image/jpeg", "x-upsert": "false" },
+    });
+    if (!r.ok) {
+      const t = await r.text();
+      if (r.status === 409 || /Duplicate|already exists/i.test(t)) return yanit({ tamam: true, zaten: true }, 200, koken);
+      throw new Error("DEPO_" + r.status);
+    }
+    const k = await fetch(SB_URL + "/rest/v1/arsiv", {
+      method: "POST",
+      headers: { apikey: SB_ANAHTAR, Authorization: "Bearer " + SB_ANAHTAR, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ gorsel: ad, esikler, ham_okuma: Array.isArray(f.h) ? f.h : [], model: f.m, onay_surumu: KATKI_SURUMU }),
+    });
+    if (!k.ok) throw new Error("KAYIT_" + k.status);
+    return yanit({ tamam: true }, 200, koken);
+  } catch (e) {
+    console.error("arşiv hatası:", String((e as Error).message).slice(0, 120));
+    return hata("ARSIV", 502, koken);
+  }
+}

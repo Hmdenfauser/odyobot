@@ -256,7 +256,7 @@
   $('od-temiz-dev').addEventListener('click', function () {
     var c = durum.kesit, son = document.createElement('canvas'); son.width = c.width; son.height = c.height;
     temizCiz(son, 1);
-    son.toBlob(function (b) {   // yeniden kodlama: dosya bilgisi (EXIF) yok
+    sikistir(son).then(function (b) {   // yeniden kodlama: dosya bilgisi (EXIF) yok; okuma ve arşiv bu dosyayı kullanır
       if (!b) { hata(m('acilamadi')); return; }
       durum.sonuc = b;
       var url = URL.createObjectURL(b), img = $('od-onizleme');
@@ -264,8 +264,24 @@
       img.src = url; img.dataset.url = url;
       $('od-onay').checked = false; $('od-onay-dev').disabled = true;
       adimGoster(4);
-    }, 'image/jpeg', 0.88);
+    });
   });
+  // Sıkıştırma: JPEG kalitesi hedef boyuta (≤350 KB) inene kadar düşer; yetmezse uzun kenar 1280 px'e iner.
+  var HEDEF_BOYUT = 350 * 1024;
+  function blobAl(c, q) { return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', q); }); }
+  function sikistir(c) {
+    var kaliteler = [0.82, 0.74, 0.66, 0.58];
+    function dene(i) {
+      return blobAl(c, kaliteler[i]).then(function (b) {
+        if (!b || b.size <= HEDEF_BOYUT || i === kaliteler.length - 1) return b;
+        return dene(i + 1);
+      });
+    }
+    return dene(0).then(function (b) {
+      if (!b || b.size <= HEDEF_BOYUT || Math.max(c.width, c.height) <= 1280) return b;
+      return blobAl(olcekliCanvas(c, c.width, c.height, 1280), 0.7);
+    });
+  }
 
   /* ---------- 4) Onay ---------- */
   $('od-onay').addEventListener('change', function () { $('od-onay-dev').disabled = !this.checked; });
@@ -285,6 +301,7 @@
     $('od-ok-metin').classList.toggle('od-uyari', tur === 'hata');
     $('od-sonuc').hidden = tur !== 'tamam'; $('od-ok-not').hidden = tur !== 'tamam';
     $('od-aktar').hidden = tur !== 'tamam'; $('od-aktar-not').hidden = tur !== 'tamam';
+    $('od-arsiv-durum').hidden = tur !== 'tamam'; $('od-arsiv-durum').textContent = m(katkiAcik() ? 'arsivAcik' : 'arsivKapali');
     if (tur === 'bekle') bekleBasla(); else bekleBitir(tur === 'tamam');
     $('od-tekrar').hidden = tur !== 'hata' || /GIRIS|DOGRULANMAMIS|KAPALI|KOTA|YENI_HESAP|BUYUK/.test(okumaKod);
     $('od-giris-git').hidden = !(tur === 'hata' && (okumaKod === 'GIRIS_YOK' || okumaKod === 'GIRIS'));
@@ -307,7 +324,7 @@
     }).then(function (s) {
       if (no !== okumaNo || durum !== d) return;   // bu arada sayfadan çıkıldı ya da yeniden başlandı
       if (s.durum !== 200 || !s.j || !Array.isArray(s.j.noktalar)) { hataYaz((s.j && s.j.hata) || 'DIGER'); return; }
-      d.okuma = { noktalar: s.j.noktalar, ham: s.j.ham || [], model: s.j.model || '', saglayici: s.j.saglayici || '' };
+      d.okuma = { noktalar: s.j.noktalar, ham: s.j.ham || [], model: s.j.model || '', saglayici: s.j.saglayici || '', fis: s.j.fis || '' };
       if (!s.j.noktalar.length) { okumaEkran('hata', m('hicYok')); return; }
       tabloCiz(s.j.noktalar);
       var t = m('okundu').replace('{n}', s.j.noktalar.length);
@@ -378,7 +395,9 @@
       var e = { db: n.db }; if (n.maskeli) e.maskeli = true; if (n.yanitYok) e.nr = true;
       if (esik[n.kulak] && esik[n.kulak][n.yol]) esik[n.kulak][n.yol][String(n.frekans)] = e;
     });
-    var taslak = { esik: esik, baslik: m('taslakBaslik'), notlar: m('taslakNot').replace('{model}', durum.okuma.model || 'yapay zekâ') };
+    var gorselBlob = durum.sonuc, fis = durum.okuma.fis;
+    var taslak = { esik: esik, baslik: m('taslakBaslik'), notlar: m('taslakNot').replace('{model}', durum.okuma.model || 'yapay zekâ'),
+      kaydedilince: function (v) { if (katkiAcik() && fis) arsiveGonder(gorselBlob, fis, v.esik); } };
     window.addEventListener('hashchange', function bir() {   // sekme geçişi bittikten sonra formu aç
       window.removeEventListener('hashchange', bir); setTimeout(function () { window.OdyoVakalar.taslakAc(taslak); }, 0);
     });
@@ -402,7 +421,7 @@
   try { var kayitli = localStorage.getItem(ODA); if (kayitli !== null) { acik = kayitli === '1'; acikBilinen = true; } } catch (e) {}
   function izinli() { return acik || yonetici; }
   function gorunurluk() {
-    $('od-giris').hidden = !izinli();
+    $('od-giris').hidden = !izinli(); $('ayar-arsiv').hidden = !izinli();
     var kutu = $('od-acik'); if (kutu) kutu.checked = acik;
     // Kapalıyken adresle gelen yönetici dışı kişi Vakalarım'a döner (değer ya da giriş durumu henüz bilinmiyorsa bekler)
     if (location.hash.indexOf('#odyodetect') === 0 && acikBilinen && yetkiBilinen && !izinli()) location.replace('#vakalarim');
@@ -429,6 +448,34 @@
       msg.textContent = ac ? 'Odyo-DETECT herkese açıldı.' : 'Odyo-DETECT kapatıldı; yalnızca yönetici görür.'; msg.className = 'msg ok';
     }, function () { kutu.checked = acik; msg.textContent = 'Kaydedilemedi.'; msg.className = 'msg err'; });
   });
+
+  /* ---------- arşiv katkısı (Aşama 7, 2026-12-05) ----------
+     Ayarlar → "Odyo-DETECT arşivine katkı" (yalnızca bu cihaz, odybot:arsivKatki; varsayılan kapalı). Açıksa Odyo-DETECT'ten
+     gelen vaka kaydedilince: temizlenmiş görsel + kayıttaki (onaylanmış) eşikler + okuma makbuzu sunucuya gider.
+     Kimlik, notlar, tarih gitmez. KATKI_SURUMU sunucudakiyle aynı olmalı (metin değişirse ikisi birlikte artar). */
+  var KATKI = 'odybot:arsivKatki', KATKI_SURUMU = 'k1';
+  function katkiAcik() { try { return localStorage.getItem(KATKI) === '1'; } catch (e) { return false; } }
+  $('ayar-arsiv-acik').checked = katkiAcik();
+  $('ayar-arsiv-acik').addEventListener('change', function () {
+    try { if (this.checked) localStorage.setItem(KATKI, '1'); else localStorage.removeItem(KATKI); } catch (e) {}
+  });
+  function arsiveGonder(blob, fis, esik) {
+    var noktalar = [];
+    ['sag', 'sol'].forEach(function (k) { ['hava', 'kemik'].forEach(function (y) {
+      var o = (esik[k] && esik[k][y]) || {};
+      Object.keys(o).forEach(function (f) { noktalar.push({ kulak: k, yol: y, frekans: +f, db: o[f].db, maskeli: !!o[f].maskeli, yanitYok: !!o[f].nr }); });
+    }); });
+    if (!noktalar.length) return;
+    var kul = null; try { kul = window.firebase.auth().currentUser; } catch (e) {}
+    if (!kul) return;
+    Promise.all([kul.getIdToken(), veriUrl(blob)]).then(function (r) {
+      return fetch(OKUMA_ADRESI, { method: 'POST', headers: { 'Authorization': 'Bearer ' + r[0], 'Content-Type': 'application/json' },
+        body: JSON.stringify({ islem: 'arsiv', gorsel: r[1], fis: fis, esikler: noktalar, onay: KATKI_SURUMU }) });
+    }).then(function (y) {
+      if (!y.ok) throw new Error(String(y.status));
+      if (U.bildirim) setTimeout(function () { U.bildirim(m('arsivGitti')); }, 4200);   // "Vaka kaydedildi" bildiriminden sonra
+    }).catch(function () { if (U.bildirim) setTimeout(function () { U.bildirim(m('arsivHata'), 'hata'); }, 4200); });
+  }
 
   // Testler için: bu dosyanın iç durumu dışarı açılmaz; yalnızca sıfırlama ve aç/kapa durumu.
   window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; } };
