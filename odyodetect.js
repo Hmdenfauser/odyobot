@@ -395,9 +395,9 @@
       var e = { db: n.db }; if (n.maskeli) e.maskeli = true; if (n.yanitYok) e.nr = true;
       if (esik[n.kulak] && esik[n.kulak][n.yol]) esik[n.kulak][n.yol][String(n.frekans)] = e;
     });
-    var gorselBlob = durum.sonuc, fis = durum.okuma.fis;
+    var gorselBlob = durum.sonuc, fis = durum.okuma.fis, model = durum.okuma.model;
     var taslak = { esik: esik, baslik: m('taslakBaslik'), notlar: m('taslakNot').replace('{model}', durum.okuma.model || 'yapay zekâ'),
-      kaydedilince: function (v) { if (katkiAcik() && fis) arsiveGonder(gorselBlob, fis, v.esik); } };
+      kaydedilince: function (v) { taslakKaydedildi(gorselBlob, fis, model, v); } };
     window.addEventListener('hashchange', function bir() {   // sekme geçişi bittikten sonra formu aç
       window.removeEventListener('hashchange', bir); setTimeout(function () { window.OdyoVakalar.taslakAc(taslak); }, 0);
     });
@@ -460,22 +460,134 @@
   $('ayar-arsiv-acik').addEventListener('change', function () {
     try { if (this.checked) localStorage.setItem(KATKI, '1'); else localStorage.removeItem(KATKI); } catch (e) {}
   });
-  function arsiveGonder(blob, fis, esik) {
+  /* ---------- arşiv yedeği ve senkron (2026-12-05) ----------
+     Odyo-DETECT'ten gelen her vaka kaydedilince temizlenmiş görsel + okuma makbuzu bu cihazda IndexedDB'de saklanır
+     (odybot-arsiv/kayit, anahtar vaka kimliği; sunucuya kendiliğinden gitmez). Katkı açıksa hemen gönderilir; olmazsa
+     Vakalarım → "Senkronize et" ile sonradan. Durumlar: bekliyor (gönderilmedi), tamam (arşivde), hata (son deneme
+     başarısız, kod saklanır), silindi (arşivden silinmiş; yeniden ancak vaka sayfasındaki düğmeyle gönderilir).
+     Vaka sonradan düzenlenirse (guncelleme > esikZaman) senkron eşikleri sunucuda günceller. */
+  var ARSIV_DB = 'odybot-arsiv', arsivHarita = {}, senkronda = false;
+  function adb() {
+    return new Promise(function (ok, red) {
+      if (!window.indexedDB) { red(new Error('IDB')); return; }
+      var r = indexedDB.open(ARSIV_DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kayit', { keyPath: 'vaka' }); };
+      r.onsuccess = function () { ok(r.result); }; r.onerror = function () { red(r.error); };
+    });
+  }
+  function adbIs(yaz, fn) {
+    return adb().then(function (d) {
+      return new Promise(function (ok, red) {
+        var t = d.transaction('kayit', yaz ? 'readwrite' : 'readonly'), s = t.objectStore('kayit'), sonuc;
+        var q = fn(s); if (q) q.onsuccess = function () { sonuc = q.result; };
+        t.oncomplete = function () { d.close(); ok(sonuc); }; t.onerror = t.onabort = function () { d.close(); red(t.error); };
+      });
+    });
+  }
+  function kayitAl(id) { return adbIs(false, function (s) { return s.get(id); }); }
+  function kayitYaz(k) {
+    arsivHarita[k.vaka] = { durum: k.durum, kod: k.kod || '', g: k.g, ez: k.esikZaman || 0 };
+    return adbIs(true, function (s) { s.put(k); }).then(arsivBildir);
+  }
+  function kayitSil(id) { delete arsivHarita[id]; return adbIs(true, function (s) { s.delete(id); }); }
+  function hepsiAl() { return adbIs(false, function (s) { return s.getAll(); }).then(function (l) { return l || []; }); }
+  function arsivBildir() { try { window.dispatchEvent(new CustomEvent('odyo:arsiv')); } catch (e) {} }
+  hepsiAl().then(function (l) {
+    l.forEach(function (k) { arsivHarita[k.vaka] = { durum: k.durum, kod: k.kod || '', g: k.g, ez: k.esikZaman || 0 }; }); arsivBildir();
+  }, function () {});
+  function blobOzet(blob) {
+    return blob.arrayBuffer().then(function (b) { return crypto.subtle.digest('SHA-256', b); }).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function noktaListesi(esik) {
     var noktalar = [];
     ['sag', 'sol'].forEach(function (k) { ['hava', 'kemik'].forEach(function (y) {
-      var o = (esik[k] && esik[k][y]) || {};
+      var o = (esik && esik[k] && esik[k][y]) || {};
       Object.keys(o).forEach(function (f) { noktalar.push({ kulak: k, yol: y, frekans: +f, db: o[f].db, maskeli: !!o[f].maskeli, yanitYok: !!o[f].nr }); });
     }); });
-    if (!noktalar.length) return;
-    var kul = null; try { kul = window.firebase.auth().currentUser; } catch (e) {}
-    if (!kul) return;
-    Promise.all([kul.getIdToken(), veriUrl(blob)]).then(function (r) {
-      return fetch(OKUMA_ADRESI, { method: 'POST', headers: { 'Authorization': 'Bearer ' + r[0], 'Content-Type': 'application/json' },
-        body: JSON.stringify({ islem: 'arsiv', gorsel: r[1], fis: fis, esikler: noktalar, onay: KATKI_SURUMU }) });
-    }).then(function (y) {
-      if (!y.ok) throw new Error(String(y.status));
-      if (U.bildirim) setTimeout(function () { U.bildirim(m('arsivGitti')); }, 4200);   // "Vaka kaydedildi" bildiriminden sonra
-    }).catch(function () { if (U.bildirim) setTimeout(function () { U.bildirim(m('arsivHata'), 'hata'); }, 4200); });
+    return noktalar;
+  }
+  // Tek vakayı gönderir; kayıt durumunu günceller. Başarısızsa kodla reddeder.
+  function kayitGonder(k, vaka) {
+    var noktalar = noktaListesi(vaka.esik);
+    if (!noktalar.length) return Promise.reject({ kod: 'ESIK' });
+    return veriUrl(k.blob).then(function (url) {
+      return sunucu({ islem: 'arsiv', gorsel: url, fis: k.fis, esikler: noktalar, onay: KATKI_SURUMU });
+    }).then(function () {
+      k.durum = 'tamam'; k.kod = ''; k.gonderim = Date.now(); k.esikZaman = vaka.guncelleme || Date.now();
+      return kayitYaz(k);
+    }, function (e) {
+      k.durum = k.durum === 'tamam' ? 'tamam' : 'hata'; k.kod = (e && e.kod) || 'AG';
+      if (k.durum === 'tamam') k.esikZaman = 0;   // arşivde ama güncel değil: sonraki senkron yeniden dener
+      return kayitYaz(k).then(function () { throw e; });
+    });
+  }
+  // Odyo-DETECT taslağı kaydedilince (vakalarim.js → taslakGeri)
+  function taslakKaydedildi(blob, fis, model, vaka) {
+    if (!blob || !fis) return;
+    blobOzet(blob).then(function (g) {
+      var k = { vaka: vaka.id, blob: blob, fis: fis, g: g, model: model || '', durum: 'bekliyor', kod: '', gonderim: 0, esikZaman: 0, olusturma: Date.now() };
+      return kayitYaz(k).then(function () {
+        if (!katkiAcik()) return;
+        return kayitGonder(k, vaka).then(function () {
+          if (U.bildirim) setTimeout(function () { U.bildirim(m('arsivGitti')); }, 4200);   // "Vaka kaydedildi" bildiriminden sonra
+        }, function (e) {
+          if (U.bildirim) setTimeout(function () { U.bildirim(m('arsivHata') + ' ' + hataAciklama(e && e.kod), 'hata'); }, 4200);
+        });
+      });
+    }).catch(function () { if (U.bildirim) setTimeout(function () { U.bildirim(m('arsivYerelHata'), 'hata'); }, 4200); });
+  }
+  function hataAciklama(kod) {
+    var el = KOK.querySelector('[data-k="od.m.ae.' + kod + '"]') || KOK.querySelector('[data-k="od.m.e.' + kod + '"]');
+    return (el ? el.textContent : m('ae.DIGER')) + (kod ? ' (' + kod + ')' : '');
+  }
+  function vakalariAl() { return window.VakaDeposu ? window.VakaDeposu.hepsi() : Promise.resolve([]); }
+  // Senkronize et: sunucudaki listeyle karşılaştır, eksik/eski olanları gönder. Sonuç: { gonderilen, guncel, hata, silindi }
+  function senkron() {
+    if (senkronda) return Promise.reject({ kod: 'MESGUL' });
+    if (!katkiAcik()) return Promise.reject({ kod: 'KATKI_KAPALI' });
+    senkronda = true; arsivBildir();
+    var sonuc = { gonderilen: 0, guncel: 0, hata: 0, silindi: 0, sonKod: '' };
+    return Promise.all([sunucu({ islem: 'arsivim' }), hepsiAl(), vakalariAl()]).then(function (r) {
+      var sunucuda = {}; (r[0].kayitlar || []).forEach(function (x) { if (x.g) sunucuda[x.g] = true; });
+      var vakalar = {}; r[2].forEach(function (v) { vakalar[v.id] = v; });
+      var sira = Promise.resolve();
+      r[1].forEach(function (k) {
+        var v = vakalar[k.vaka];
+        if (!v) { sira = sira.then(function () { return kayitSil(k.vaka); }); return; }   // vaka silinmiş: cihazdaki görsel de silinir (arşivdeki kalır)
+        if (k.durum === 'silindi') { sonuc.silindi++; return; }
+        if (sunucuda[k.g] && k.durum === 'tamam' && (k.esikZaman || 0) >= (v.guncelleme || 0)) { sonuc.guncel++; return; }
+        if (!sunucuda[k.g] && k.durum === 'tamam') {   // arşivden (başka cihazda ya da Arşivim'de) silinmiş: kendiliğinden geri yüklenmez
+          sonuc.silindi++; k.durum = 'silindi'; sira = sira.then(function () { return kayitYaz(k); }); return;
+        }
+        sira = sira.then(function () {
+          return kayitGonder(k, v).then(function () { sonuc.gonderilen++; }, function (e) { sonuc.hata++; sonuc.sonKod = (e && e.kod) || ''; });
+        });
+      });
+      return sira.then(function () { return sonuc; });
+    }).then(function (s) { senkronda = false; arsivBildir(); return s; }, function (e) { senkronda = false; arsivBildir(); throw e; });
+  }
+  // Vaka sayfasındaki "Arşive yedekle": silinmiş ya da hatalı kaydı yeniden gönderir.
+  function tekYedekle(id) {
+    if (!katkiAcik()) return Promise.reject({ kod: 'KATKI_KAPALI' });
+    return Promise.all([kayitAl(id), vakalariAl()]).then(function (r) {
+      var k = r[0], v = r[1].filter(function (x) { return x.id === id; })[0];
+      if (!k || !v) throw { kod: 'YOK' };
+      if (k.durum === 'silindi') k.durum = 'bekliyor';
+      return kayitGonder(k, v);
+    });
+  }
+  // Arşivim'de silinen kayıt bu cihazdaki vakaysa durumu "silindi" olur.
+  function arsivdenSilindi(g) {
+    hepsiAl().then(function (l) { l.forEach(function (k) { if (k.g === g) { k.durum = 'silindi'; k.kod = ''; kayitYaz(k); } }); }, function () {});
+  }
+  // Vakalarım için: { durum, metin, aciklama } ya da null (Odyo-DETECT'ten gelmeyen vaka)
+  function arsivDurum(id, guncelleme) {
+    var d = arsivHarita[id]; if (!d) return null;
+    if (d.durum === 'tamam' && guncelleme && d.ez < guncelleme) return { durum: 'bekliyor', metin: m('as.degisti'), aciklama: m('as.degistiNot') };
+    var tur = d.durum === 'tamam' ? 'tamam' : d.durum === 'silindi' ? 'silindi' : 'bekliyor';
+    return { durum: tur, metin: m('as.' + tur), aciklama: d.durum === 'hata' ? hataAciklama(d.kod) : m('as.' + tur + 'Not') };
   }
 
   /* ---------- Arşivim (#odyodetect/arsiv, 2026-12-05): kullanıcının kendi arşiv kayıtları (yedek) ----------
@@ -555,7 +667,7 @@
       if (!onay) { onay = true; sil.textContent = m('aySilOnay'); setTimeout(function () { onay = false; sil.textContent = m('aySil'); }, 4000); return; }
       sil.disabled = true;
       sunucu({ islem: 'arsivSil', id: k.id }).then(function () {
-        kart.remove(); if (U.bildirim) U.bildirim(m('aySilindi'));
+        kart.remove(); if (U.bildirim) U.bildirim(m('aySilindi')); if (k.g) arsivdenSilindi(k.g);
         var kalan = $('od-arsivim-liste').children.length;
         $('od-arsivim-durum').textContent = kalan ? m('aySayi').replace('{n}', kalan) : m('ayBos');
       }, function () { sil.disabled = false; if (U.bildirim) U.bildirim(m('aySilHata'), 'hata'); });
@@ -570,7 +682,8 @@
   }
 
   // Testler için: bu dosyanın iç durumu dışarı açılmaz; yalnızca sıfırlama ve aç/kapa durumu.
-  window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; }, hesapSil: hesapSil };
+  window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; }, hesapSil: hesapSil,
+    arsiv: { durum: arsivDurum, senkron: senkron, yedekle: tekYedekle, mesgul: function () { return senkronda; }, hata: hataAciklama, metin: m } };
   gorunurluk();
   adimGoster(1);
 })();

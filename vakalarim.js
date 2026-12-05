@@ -755,12 +755,54 @@
   $('v-secim-vazgec').addEventListener('click', secimKapat);
   $('v-bota').addEventListener('click', function () { var l = secilen.slice(); secimKapat(); botaGonder(l); });
 
+  /* Odyo-DETECT arşiv durumu (2026-12-05): durum ve senkron odyodetect.js'te (OdyoDetect.arsiv); burada yalnızca gösterim. */
+  function arsivApi() { return window.OdyoDetect && window.OdyoDetect.arsiv; }
+  function arsivSatiri(v) {
+    var A = arsivApi(), d = A && A.durum(v.id, v.guncelleme);
+    return d ? h('div', { 'class': 'meta varsiv ' + d.durum, text: d.metin }) : null;
+  }
+  function senkronCiz() {
+    var A = arsivApi(), b = $('v-senkron');
+    var var_ = !!A && vakalar.some(function (v) { return !!A.durum(v.id); });
+    b.hidden = !var_ || secimModu;
+    if (!A) return;
+    b.disabled = A.mesgul(); b.textContent = A.metin(A.mesgul() ? 'sn.suruyor' : 'sn.dugme');
+  }
+  $('v-senkron').addEventListener('click', function () {
+    var A = arsivApi(); if (!A) return;
+    var p = A.senkron(); senkronCiz();
+    p.then(function (s) {
+      if (s.hata) bildirimGoster(A.metin('sn.hata').replace('{h}', s.hata).replace('{neden}', A.hata(s.sonKod)), true);
+      else bildirimGoster(A.metin('sn.tamam').replace('{g}', s.gonderilen).replace('{u}', s.guncel), false);
+    }, function (e) { bildirimGoster(A.hata(e && e.kod), true); });
+  });
+  function arsivKarti(v) {
+    var A = arsivApi(), d = A && A.durum(v.id, v.guncelleme);
+    if (!d) return null;
+    var parca = [h('h4', { text: A.metin('as.baslik') }), h('div', { 'class': 'varsiv ' + d.durum, text: d.metin }), h('p', { text: d.aciklama })];
+    if (d.durum !== 'tamam') {
+      var b = h('button', { 'class': 'btn', type: 'button', text: A.metin('sn.yedekle') });
+      b.addEventListener('click', function () {
+        b.disabled = true;
+        A.yedekle(v.id).then(function () { bildirimGoster(A.metin('sn.yedeklendi'), false); },
+          function (e) { b.disabled = false; bildirimGoster(A.hata(e && e.kod), true); });
+      });
+      parca.push(b);
+    }
+    return h('div', { 'class': 'varsiv-kart', id: 'v-arsiv' }, parca);
+  }
+  window.addEventListener('odyo:arsiv', function () {
+    if (ekran === 'liste') listeCiz();
+    else if (ekran === 'detay') { var eski = $('v-arsiv'), v = bul(acikId), yeni = v && arsivKarti(v); if (eski && yeni) eski.replaceWith(yeni); else if (!eski && yeni) ayrintiCiz(); }
+  });
+
   function listeCiz() {
     var box = $('v-liste');
     $('v-sayi').textContent = vakalar.length ? vakalar.length + ' vaka' : '';
     hatirlatmaGoster();
     if (!vakalar.length) secimModu = false;
     secimCiz();
+    senkronCiz();
     if (!vakalar.length) {
       box.replaceChildren(h('div', { 'class': 'empty', text: 'Henüz kayıtlı vaka yok. "Yeni vaka ekle" ile başla.' }));
       return;
@@ -778,6 +820,7 @@
       if (secimModu) alan.setAttribute('aria-pressed', secili ? 'true' : 'false');
       var ek = ekOzet(v);
       if (ek) alan.appendChild(h('div', { 'class': 'meta vek', text: ek }));
+      var ars = arsivSatiri(v); if (ars) alan.appendChild(ars);
       var kart = h('div', { 'class': 'item vkart' + (secimModu ? ' secimde' : '') + (secili ? ' secili' : '') }, [alan]);
       if (!secimModu) {
         var gonder = h('button', { 'class': 'btn bot-gonder kart-gonder', type: 'button', 'aria-label': v.kimlik + ' vakasını OdyoBOT\'a gönder' }, [
@@ -896,6 +939,7 @@
       ekTablosu(v)
     ].concat(TESTLER.map(function (m) { return m.ayrinti(v[m.alan]); }));
     if (v.notlar) parca.push(h('h4', { text: 'Notlar' }), h('p', { 'class': 'vnot', text: v.notlar }));
+    parca.push(arsivKarti(v));
     var bota = h('button', { 'class': 'btn bot-gonder', type: 'button', text: 'OdyoBOT\'a gönder' });
     bota.addEventListener('click', function () { botaGonder([v.id]); });
     parca.push(bota, $('v-cikti'), h('div', { 'class': 'admin-bar' }, [duzenle, sil]), msg);

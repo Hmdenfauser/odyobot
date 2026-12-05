@@ -1495,6 +1495,33 @@
         <span data-k="od.m.arsivKapali">Arşive katkı kapalı. Açarsan okuma modelinin gelişmesine yardım edersin (Ayarlar → Odyo-DETECT arşivine katkı).</span>
         <span data-k="od.m.arsivGitti">Odyogram anonim olarak arşive gönderildi. Teşekkürler!</span>
         <span data-k="od.m.arsivHata">Vaka kaydedildi ama arşive gönderilemedi.</span>
+        <span data-k="od.m.arsivYerelHata">Vaka kaydedildi ama arşiv için görsel bu cihazda saklanamadı.</span>
+        <span data-k="od.m.as.tamam">Arşivde</span>
+        <span data-k="od.m.as.tamamNot">Bu vakanın görseli ve değerleri arşivinde yedekli.</span>
+        <span data-k="od.m.as.bekliyor">Arşive gönderilmedi</span>
+        <span data-k="od.m.as.bekliyorNot">"Senkronize et" ile arşivine gönderebilirsin.</span>
+        <span data-k="od.m.as.silindi">Arşivden silindi</span>
+        <span data-k="od.m.as.silindiNot">Bu vaka arşivinden silinmiş. İstersen yeniden yedekleyebilirsin.</span>
+        <span data-k="od.m.as.degisti">Arşivdeki hâli eski</span>
+        <span data-k="od.m.as.degistiNot">Vakayı düzenledin; "Senkronize et" arşivdeki değerleri günceller.</span>
+        <span data-k="od.m.as.baslik">Odyo-DETECT arşivi</span>
+        <span data-k="od.m.ae.GIRIS_YOK">Arşiv için giriş yapman gerekiyor.</span>
+        <span data-k="od.m.ae.ONAY">Sunucudaki fonksiyon güncel değil.</span>
+        <span data-k="od.m.ae.FIS">Okuma makbuzu geçersiz (okuma, sunucu güncellenmeden önce yapılmış olabilir).</span>
+        <span data-k="od.m.ae.FIS_ESKI">Okuma makbuzunun süresi dolmuş.</span>
+        <span data-k="od.m.ae.ESIK">Vakada gönderilecek eşik değeri yok.</span>
+        <span data-k="od.m.ae.ARSIV">Sunucu kaydı yazamadı.</span>
+        <span data-k="od.m.ae.SUNUCU">Sunucuda bir sorun oldu.</span>
+        <span data-k="od.m.ae.KATKI_KAPALI">Arşive katkı kapalı (Ayarlar → Odyo-DETECT arşivine katkı).</span>
+        <span data-k="od.m.ae.MESGUL">Senkronizasyon zaten sürüyor.</span>
+        <span data-k="od.m.ae.YOK">Bu vakanın görseli bu cihazda yok.</span>
+        <span data-k="od.m.ae.DIGER">Bilinmeyen bir sorun oldu.</span>
+        <span data-k="od.m.sn.dugme">Senkronize et</span>
+        <span data-k="od.m.sn.suruyor">Senkronize ediliyor…</span>
+        <span data-k="od.m.sn.tamam">Arşiv güncel. Gönderilen: {g}, zaten arşivde: {u}.</span>
+        <span data-k="od.m.sn.hata">{h} vaka gönderilemedi: {neden}</span>
+        <span data-k="od.m.sn.yedekle">Arşive yedekle</span>
+        <span data-k="od.m.sn.yedeklendi">Vaka arşive yedeklendi.</span>
         <span data-k="od.m.ayBaslik">Arşivim</span>
         <span data-k="od.m.ayYukleniyor">Arşivin yükleniyor…</span>
         <span data-k="od.m.ayBos">Arşivinde henüz odyogram yok. Ayarlar'da arşive katkıyı açıp Odyo-DETECT ile okuduğun bir vakayı kaydedince burada görünür.</span>
@@ -1550,7 +1577,7 @@
           <span id="v-hatirlatma-metin"></span>
           <button class="linkbtn" type="button" id="v-hatirlatma-kapat">Kapat</button>
         </div>
-        <div class="row liste-bas"><h3 data-k="vakalarim.listeBaslik">Kayıtlı vakalar</h3><span class="kicker" id="v-sayi"></span><button class="btn kucuk-btn" type="button" id="v-sec" aria-pressed="false" hidden>Seç</button></div>
+        <div class="row liste-bas"><h3 data-k="vakalarim.listeBaslik">Kayıtlı vakalar</h3><span class="kicker" id="v-sayi"></span><button class="btn kucuk-btn" type="button" id="v-senkron" hidden>Senkronize et</button><button class="btn kucuk-btn" type="button" id="v-sec" aria-pressed="false" hidden>Seç</button></div>
         <div class="secim-bar" id="v-secim-bar" hidden>
           <span class="note" id="v-secim-metin" data-k="vakalarim.secimNot">OdyoBOT'a göndermek ya da silmek istediğin vakalara dokun.</span>
           <div class="admin-bar">

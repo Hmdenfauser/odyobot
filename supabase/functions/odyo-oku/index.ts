@@ -30,7 +30,7 @@ const IZINLI_KOKENLER = ["https://odyobot.com", "https://www.odyobot.com", "http
 const EN_COK_GORSEL = 2 * 1024 * 1024; // 2 MB (çözülmüş)
 const YAPAY_ZEKA_SURE = 90_000; // ms
 const KATKI_SURUMU = "k2";        // uygulamadaki arşiv katkı metninin sürümü (metin değişirse ikisi birlikte artar)
-const FIS_SURE = 48 * 3600_000;   // makbuz geçerliliği
+const FIS_SURE = 365 * 24 * 3600_000;   // makbuz geçerliliği (Vakalarım → Senkronize et sonradan da gönderebilsin)
 
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 
@@ -283,17 +283,23 @@ async function arsivle(govde: Record<string, unknown>, b64: string, kim: string,
     });
     if (!r.ok) {
       const t = await r.text();
-      if (!(r.status === 409 || /Duplicate|already exists/i.test(t))) throw new Error("DEPO_" + r.status);
-      // Görsel zaten var: kaydı da varsa yeni kayıt açılmaz (önceki denemede kayıt yazılamadıysa şimdi yazılır)
-      const var_ = await sb("arsiv?gorsel=eq." + ad + "&select=id&limit=1");
-      if (var_?.length) return yanit({ tamam: true, zaten: true }, 200, koken);
+      if (!(r.status === 409 || /Duplicate|already exists/i.test(t))) throw new Error("DEPO_" + r.status + " " + t.slice(0, 80));
+      // Görsel zaten var: kaydı da varsa yeni kayıt açılmaz (önceki denemede kayıt yazılamadıysa şimdi yazılır).
+      // Kayıt bu üyeninse eşikleri güncellenir (Vakalarım'da vaka düzeltilip yeniden senkronize edilince).
+      const var_ = await sb("arsiv?gorsel=eq." + ad + "&select=id,sahip&limit=1");
+      if (var_?.length) {
+        if (var_[0].sahip !== kim) return yanit({ tamam: true, zaten: true }, 200, koken);
+        const g = await sbIstek("/rest/v1/arsiv?id=eq." + var_[0].id + "&sahip=eq." + kim, "PATCH", { esikler }, { Prefer: "return=minimal" });
+        if (!g.ok) throw new Error("GUNCELLE_" + g.status);
+        return yanit({ tamam: true, guncellendi: true }, 200, koken);
+      }
     }
     const k = await fetch(SB_URL + "/rest/v1/arsiv", {
       method: "POST",
       headers: { apikey: SB_ANAHTAR, Authorization: "Bearer " + SB_ANAHTAR, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ gorsel: ad, esikler, ham_okuma: Array.isArray(f.h) ? f.h : [], model: f.m, onay_surumu: KATKI_SURUMU, sahip: kim }),
     });
-    if (!k.ok) throw new Error("KAYIT_" + k.status);
+    if (!k.ok) throw new Error("KAYIT_" + k.status + " " + (await k.text()).slice(0, 80));
     return yanit({ tamam: true }, 200, koken);
   } catch (e) {
     console.error("arşiv hatası:", String((e as Error).message).slice(0, 120));
@@ -323,7 +329,8 @@ async function arsivim(kim: string, koken: string | null) {
       if (r.ok) for (const x of await r.json()) if (x.signedURL) adres[x.path] = SB_URL + "/storage/v1" + x.signedURL;
     }
     return yanit({ kayitlar: (kayitlar ?? []).map((k: Record<string, unknown>) => ({
-      id: k.id, ay: k.ay, eklenme: k.eklenme, esikler: k.esikler, model: k.model, gorsel: adres[String(k.gorsel)] ?? null })) }, 200, koken);
+      id: k.id, ay: k.ay, eklenme: k.eklenme, esikler: k.esikler, model: k.model, g: String(k.gorsel).replace(/\.jpg$/, ""),
+      gorsel: adres[String(k.gorsel)] ?? null })) }, 200, koken);
   } catch (e) { console.error("arşivim hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
 }
 async function arsivSil(kim: string, id: string, koken: string | null) {

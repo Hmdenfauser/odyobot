@@ -1664,3 +1664,15 @@ a.btn.od-arsivim-bag { align-self: stretch; }
 .od-ak-bilgi small { grid-column: 1; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .od-ak-bilgi .vmini { grid-column: 2; grid-row: 1 / span 2; width: 132px; }
 .od-ak-bilgi .vmini svg { display: block; width: 100%; height: auto; }
+
+/* Vakalarım: Odyo-DETECT arşiv durumu (2026-12-05) */
+.varsiv { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+.varsiv::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
+.varsiv.tamam::before { background: var(--akis-gecti); }
+.varsiv.bekliyor::before { background: var(--akis-kaldi); }
+.varsiv-kart { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
+.varsiv-kart h4 { margin: 0 0 6px; }
+.varsiv-kart .varsiv { font-weight: 600; }
+.varsiv-kart p { margin: 6px 0 10px; color: var(--muted); }
+.liste-bas { flex-wrap: wrap; gap: 8px; }
+#v-senkron[disabled] { opacity: .6; }
