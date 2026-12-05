@@ -819,6 +819,7 @@
     if (dug.length) parca.push(h('div', { 'class': 'admin-bar' }, dug));
     return h('div', { 'class': 'varsiv-kart', id: 'v-arsiv' }, parca);
   }
+  window.addEventListener('odyo:odyodetect', function () { if (ekran === 'liste') listeCiz(); });   // aç/kapa değişince kırmızı noktalar
   window.addEventListener('odyo:arsiv', function () {
     if (ekran === 'liste') listeCiz();
     else if (ekran === 'detay') { var eski = $('v-arsiv'), v = bul(acikId), yeni = v && arsivKarti(v); if (eski && yeni) eski.replaceWith(yeni); else if (!eski && yeni) ayrintiCiz(); }
