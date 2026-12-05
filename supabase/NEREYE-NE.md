@@ -39,4 +39,4 @@ Her satırda "yapıştırıldı mı?" sütununu sen söyleyince Claude işaretle
 | 2026-12-05 | `functions/odyo-oku/index.ts` | Vaka yedeği: `vakaCek`, `vakaYaz`, `vakaSilHepsi` (AES-GCM şifreleme); hesap silinince vaka yedeği de silinir | ✅ |
 | 2026-12-05 | `sql-editor.sql` | Gizlilik: kişiye ait günlük okuma sayaçları 30 günden sonra kendiliğinden silinir (`kota_al`). Yalnızca SQL; fonksiyon değişmedi. | ✅ |
 | 2026-12-05 | `functions/odyo-oku/index.ts` | Arşiv: bir kayıt silinirken görsel başka bir kayıtta da kullanılıyorsa dosya silinmez; Arşivim görseli depoda olmayan kaydı `eksik` diye bildirir ve aynı görsel yeniden gelince dosya yüklenir, kayıt ikilenmez. SQL değişmedi. | ✅ |
-| 2026-12-05 | `functions/odyo-oku/index.ts` | Odyo-DETECT erişimi üç seçenek: Firestore `ayar/odyodetect.mod` = herkes / yonetici / kapali (kapalıda yönetici de okuyamaz). Eski `acik` alanı da okunur. SQL değişmedi. | ⏳ |
+| 2026-12-05 | `functions/odyo-oku/index.ts` | Odyo-DETECT erişimi üç seçenek: Firestore `ayar/odyodetect.mod` = herkes / yonetici / kapali (kapalıda yönetici de okuyamaz). Eski `acik` alanı da okunur. SQL değişmedi. | ✅ |
