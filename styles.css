@@ -1844,3 +1844,21 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .og-dokun-isik { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); animation: og-isik 1.6s ease-out infinite; }
 @keyframes og-isik { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 7px transparent; } }
 @media (prefers-reduced-motion: reduce) { .og-dokun-isik { animation: none; } }
+/* Sembol tuşları (dokunma modu, 2026-12-05) */
+.og-dokun-ust { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.og-dokun-ust[hidden] { display: none; }
+.og-dokun-ust .og-dokun-rozet { margin: 0 auto 2px; }
+.og-dokun-ust .og-dokun-durum { text-align: center; font-size: 13.5px; }
+.og-palet { display: flex; flex-direction: column; gap: 4px; }
+.og-palet-bas { margin: 2px 2px 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.og-palet-sira { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.og-stus, .og-nr-tus { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 2px;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; line-height: 1.15;
+  cursor: pointer; box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent); -webkit-tap-highlight-color: transparent; }
+.og-stus { flex-direction: column; }
+.og-stus .og-stus-svg { width: 30px; height: 24px; }
+.og-stus[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); font-weight: 700; }
+.og-nr-tus { min-height: 44px; gap: 8px; margin-top: 2px; font-size: 13.5px; }
+.og-nr-tus .og-stus-svg { width: 28px; height: 22px; }
+.og-nr-tus[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); font-weight: 700; }
+.og-stus:focus-visible, .og-nr-tus:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

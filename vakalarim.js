@@ -494,7 +494,7 @@
   function kulakSec(k) {
     seciliKulak = k;
     bas($('v-kulak-sag'), k === 'sag'); bas($('v-kulak-sol'), k === 'sol');
-    if ($('v-dokun-durum') && !dokun) dokunDurum();
+    if ($('v-dokun-durum') && !dokun) { dokunPaletCiz(); if (dokunYol) dokunDurum(); }
     document.querySelectorAll('#v-form .esik-blok').forEach(function (b) { b.hidden = b.getAttribute('data-kulak') !== k; });
     araclariCiz();
   }
@@ -659,22 +659,53 @@
      hücreye yazılır; basılı tutup kaydırınca güncellenir; aynı değere dokunup kaldırınca silinir. Kulak tek grafikte
      tablonun seçili kulağı, ayrı grafiklerde dokunulan grafik. Tablo esas kalır (kayıt biçimi aynı). SVG her çizimde
      yenilendiği için dinleyiciler kalıcı kapta (#v-grafik-cizim). */
-  var dokunYol = 'hava', dokun = null, dokunCizim = 0;
+  // Seçili sembol: kulak + yol + maskeli; ayrıca "yanıt yok" anahtarı. Üstteki sembol tuşlarıyla seçilir.
+  var dokunYol = 'hava', dokunMaske = false, dokunNr = false, dokun = null, dokunCizim = 0;
   function dokunAcik() { return ekran === 'form' && $('v-dokun-acik').checked; }
   function DM(k) { var el = document.querySelector('#v-dokun-metinler [data-k="vakalarim.dokun.' + k + '"]'); return el ? el.textContent : k; }
-  function dokunDurum(t) { $('v-dokun-durum').textContent = t || (grafikAyri ? DM('kulakAyri') : DM('kulakTek').replace('{kulak}', KULAK_AD[seciliKulak])); }
+  function dokunTusu(k) { return document.querySelector('#v-dokun-ust [data-tus="' + k + ' ' + dokunYol + ' ' + (dokunMaske ? 1 : 0) + '"]'); }
+  function dokunSembolAd() {
+    var b = dokunTusu(seciliKulak), ad = b ? b.querySelector('[data-k]').textContent : '';
+    if (dokunMaske) ad += ' ' + DM('maskeliEk');
+    if (dokunNr) ad += ', ' + DM('nrEk');
+    return ad;
+  }
+  function dokunDurum(t) { dokunPaletCiz(); $('v-dokun-durum').textContent = t || DM(grafikAyri ? 'seciliAyri' : 'secili').replace('{sembol}', dokunSembolAd()); }
+  function dokunPaletCiz() {
+    if (!dokunYol) return;   // ilk yüklemede (kulakSec erken çağrılır)
+    var sec = dokunTusu(seciliKulak);
+    document.querySelectorAll('#v-dokun-ust .og-stus').forEach(function (b) { bas(b, b === sec); });
+    bas($('v-dokun-nr'), dokunNr);
+  }
   function dokunAyarCiz() {
     var acik = $('v-dokun-acik').checked;
     $('v-dokun-ayar').hidden = !acik;
+    $('v-dokun-ust').hidden = !acik;
     $('v-grafik-cizim').classList.toggle('dokun-acik', acik);
-    $('v-dokun-rozet').hidden = !acik;
-    bas($('v-dokun-hava'), dokunYol === 'hava'); bas($('v-dokun-kemik'), dokunYol === 'kemik');
-    dokunDurum();
+    dokunPaletCiz(); dokunDurum();
   }
   $('v-dokun-acik').checked = ayarOku('odybot:dokunGiris') === '1';
   $('v-dokun-acik').addEventListener('change', function () { ayarYaz('odybot:dokunGiris', $('v-dokun-acik').checked ? '1' : '0'); dokunAyarCiz(); formdanCiz(); });
-  $('v-dokun-hava').addEventListener('click', function () { dokunYol = 'hava'; dokunAyarCiz(); });
-  $('v-dokun-kemik').addEventListener('click', function () { dokunYol = 'kemik'; dokunAyarCiz(); });
+  document.querySelectorAll('#v-dokun-ust [data-tus-sembol]').forEach(function (yer) {
+    var tn = yer.getAttribute('data-tus-sembol'), svg;
+    if (tn === 'nr') {   // yanıt yok: gri daire + aşağı eğik ok, kutuya sığacak biçimde
+      svg = s('svg', { viewBox: '0 0 28 22', 'aria-hidden': 'true' });
+      var gn = s('g', { 'class': 'og-kulak notr' }); sembolCiz(gn, 10, 7, 'sol', 'hava', false, true, 4); svg.appendChild(gn);
+      gn.firstChild && gn.replaceChild(s('circle', { 'class': 'os sol', cx: 10, cy: 7, r: 4 }), gn.firstChild);
+      if (gn.childNodes[1] && gn.childNodes[1].tagName === 'line') gn.removeChild(gn.childNodes[1]);
+    } else svg = lejantSembol(tn);
+    svg.setAttribute('class', 'lj-svg og-stus-svg');
+    yer.replaceWith(svg);
+  });
+  document.querySelectorAll('#v-dokun-ust .og-stus').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.getAttribute('data-tus').split(' ');
+      dokunYol = p[1]; dokunMaske = p[2] === '1';
+      if (p[0] !== seciliKulak) kulakSec(p[0]);   // tablo da o kulağa geçer
+      dokunPaletCiz(); dokunDurum();
+    });
+  });
+  $('v-dokun-nr').addEventListener('click', function () { dokunNr = !dokunNr; dokunPaletCiz(); dokunDurum(); });
   // Ekrandaki noktayı (istemci koordinatı) {kulak, frekans, dB}'ye çevirir; grafiğin dışındaysa null.
   function dokunNokta(e, sabitSvg) {
     var svgs = $('v-grafik-cizim').querySelectorAll('svg.odyogram'), svg = null, i;
@@ -690,8 +721,9 @@
     return t;
   }
   function hucreYaz(a, db) {
-    if (db == null) { a.giris.value = ''; a.maskeli = false; a.nr = false; a.maskMetin = ''; hucreIsaret(a); }
-    else a.giris.value = String(db);
+    if (db == null) { a.giris.value = ''; a.maskeli = false; a.nr = false; a.maskMetin = ''; }
+    else { a.giris.value = String(db); a.maskeli = dokunMaske; a.nr = dokunNr; if (!a.maskeli) a.maskMetin = ''; }
+    hucreIsaret(a);
     alanDogrula(a); formDegisti = true;
     if (a.k !== seciliKulak) kulakSec(a.k);
     if (secili !== a) hucreSec(a); else araclariCiz();
@@ -699,7 +731,9 @@
   }
   function dokunMetin(a, db) {
     var t = DM(db == null ? 'silindi' : 'eklendi');
-    return t.replace('{kulak}', KULAK_AD[a.k]).replace('{yol}', YOL_AD[a.y].toLowerCase()).replace('{f}', a.f).replace('{db}', db);
+    t = t.replace('{kulak}', KULAK_AD[a.k]).replace('{yol}', YOL_AD[a.y].toLowerCase()).replace('{f}', a.f).replace('{db}', db);
+    if (db != null) t += (a.maskeli ? ' · ' + DM('maskeliEk') : '') + (a.nr ? ' · ' + DM('nrEk') : '');
+    return t;
   }
   var kap_ = $('v-grafik-cizim');
   kap_.addEventListener('pointerdown', function (e) {
@@ -797,7 +831,7 @@
     $('v-form').hidden = e !== 'form';
     $('v-detay').hidden = e !== 'detay';
     $('v-dokun').hidden = e !== 'form';
-    if (e !== 'form') { $('v-dokun-rozet').hidden = true; $('v-grafik-cizim').classList.remove('dokun-acik'); }
+    if (e !== 'form') { $('v-dokun-ust').hidden = true; $('v-grafik-cizim').classList.remove('dokun-acik'); }
     if (e === 'form') {   // grafik paneli formda kulak seçiminin hemen üstünde durur
       var seg = document.querySelector('#v-form .seg2');
       seg.parentNode.insertBefore($('v-grafik'), seg);

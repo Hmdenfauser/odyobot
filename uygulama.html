@@ -1714,21 +1714,29 @@
             <button type="button" id="v-tek" aria-pressed="true">Tek grafik</button>
             <button type="button" id="v-ayri" aria-pressed="false">Ayrı grafikler</button>
           </div>
-          <p class="og-dokun-rozet" id="v-dokun-rozet" role="status" hidden><span class="og-dokun-isik" aria-hidden="true"></span><span data-k="vakalarim.dokun.aktif">Dokunma modu aktif</span></p>
+          <!-- Dokunma modu üst bölümü (2026-12-05): rozet, sembol tuşları, durum. Önce sembol seçilir, sonra grafiğe dokunulur. -->
+          <div class="og-dokun-ust" id="v-dokun-ust" hidden>
+            <p class="og-dokun-rozet" id="v-dokun-rozet"><span class="og-dokun-isik" aria-hidden="true"></span><span data-k="vakalarim.dokun.aktif">Dokunma modu aktif</span></p>
+            <div class="og-palet" role="group" aria-label="Eklenecek sembol">
+              <p class="og-palet-bas" data-k="vakalarim.dokun.maskesiz">Maskesiz</p>
+              <div class="og-palet-sira"><button type="button" class="og-stus" data-tus="sag hava 0" aria-pressed="false"><i data-tus-sembol="sag hava 0"></i><span data-k="vakalarim.dokun.t.sagHava">Sağ hava</span></button><button type="button" class="og-stus" data-tus="sol hava 0" aria-pressed="false"><i data-tus-sembol="sol hava 0"></i><span data-k="vakalarim.dokun.t.solHava">Sol hava</span></button><button type="button" class="og-stus" data-tus="sag kemik 0" aria-pressed="false"><i data-tus-sembol="sag kemik 0"></i><span data-k="vakalarim.dokun.t.sagKemik">Sağ kemik</span></button><button type="button" class="og-stus" data-tus="sol kemik 0" aria-pressed="false"><i data-tus-sembol="sol kemik 0"></i><span data-k="vakalarim.dokun.t.solKemik">Sol kemik</span></button></div>
+              <p class="og-palet-bas" data-k="vakalarim.dokun.maskeli">Maskeli</p>
+              <div class="og-palet-sira"><button type="button" class="og-stus" data-tus="sag hava 1" aria-pressed="false"><i data-tus-sembol="sag hava 1"></i><span data-k="vakalarim.dokun.t.sagHavaM">Sağ hava</span></button><button type="button" class="og-stus" data-tus="sol hava 1" aria-pressed="false"><i data-tus-sembol="sol hava 1"></i><span data-k="vakalarim.dokun.t.solHavaM">Sol hava</span></button><button type="button" class="og-stus" data-tus="sag kemik 1" aria-pressed="false"><i data-tus-sembol="sag kemik 1"></i><span data-k="vakalarim.dokun.t.sagKemikM">Sağ kemik</span></button><button type="button" class="og-stus" data-tus="sol kemik 1" aria-pressed="false"><i data-tus-sembol="sol kemik 1"></i><span data-k="vakalarim.dokun.t.solKemikM">Sol kemik</span></button></div>
+              <button type="button" class="og-nr-tus" id="v-dokun-nr" aria-pressed="false"><i data-tus-sembol="nr"></i><span data-k="vakalarim.dokun.nr">Yanıt yok (NR)</span></button>
+            </div>
+            <p class="og-dokun-durum" id="v-dokun-durum" role="status" aria-live="polite"></p>
+          </div>
           <div id="v-grafik-cizim"></div>
           <!-- Grafiğe dokunarak eşik girme (2026-12-05): yalnızca formda görünür (vakalarim.js → dokunGiris) -->
           <div class="og-dokun" id="v-dokun" hidden>
             <label class="yp-anahtar"><span data-k="vakalarim.dokun.anahtar">Grafiğe dokunarak eşik gir</span><input type="checkbox" role="switch" id="v-dokun-acik"></label>
             <div class="og-dokun-ayar" id="v-dokun-ayar" hidden>
-              <div class="seg seg2" role="group" aria-label="Eklenecek yol">
-                <button type="button" id="v-dokun-hava" aria-pressed="true" data-k="vakalarim.dokun.hava">Hava yolu</button>
-                <button type="button" id="v-dokun-kemik" aria-pressed="false" data-k="vakalarim.dokun.kemik">Kemik yolu</button>
-              </div>
-              <p class="og-dokun-durum" id="v-dokun-durum" role="status" aria-live="polite"></p>
-              <p class="note" data-k="vakalarim.dokun.not">Dokun: en yakın frekansa 5 dB adımlarla eklenir. Parmağını basılı tutup kaydırarak ayarla. Aynı noktaya yeniden dokun: siler. Maskeli ve yanıt yok tablodan işaretlenir.</p>
+              <p class="note" data-k="vakalarim.dokun.not">Önce üstten sembolü seç, sonra grafiğe dokun: en yakın frekansa 5 dB adımlarla eklenir. Parmağını basılı tutup kaydırarak ayarla. Aynı noktaya yeniden dokun: siler.</p>
               <div hidden id="v-dokun-metinler">
-                <span data-k="vakalarim.dokun.kulakTek">Kulak: {kulak} (grafiğin altındaki seçim)</span>
-                <span data-k="vakalarim.dokun.kulakAyri">Kulak: dokunduğun grafik</span>
+                <span data-k="vakalarim.dokun.secili">Seçili: {sembol}. Grafiğe dokun.</span>
+                <span data-k="vakalarim.dokun.seciliAyri">Seçili: {sembol}. Kulak, dokunduğun grafikten alınır.</span>
+                <span data-k="vakalarim.dokun.maskeliEk">maskeli</span>
+                <span data-k="vakalarim.dokun.nrEk">yanıt yok</span>
                 <span data-k="vakalarim.dokun.eklendi">{kulak} {yol} {f} Hz: {db} dB</span>
                 <span data-k="vakalarim.dokun.silindi">{kulak} {yol} {f} Hz silindi</span>
               </div>
