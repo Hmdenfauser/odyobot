@@ -14,6 +14,14 @@ Yanlışlıkla yapıştırıp çalıştırırsan Supabase hata verir ve hiçbir 
 `config.toml` yapıştırılmaz (yalnızca komut satırından yayın için).
 Gizli anahtarlar (OpenAI vb.) hiçbir dosyada yok; yalnızca **Edge Functions → Secrets**'ta durur (`OPENAI_API_KEY`).
 
+## Bilgisayarda çalıştırılan: arşivi indirme
+`arsiv-indir.mjs` Supabase'e yapıştırılmaz; arşivi bilgisayara indirir (yalnızca okur, sunucuda hiçbir şeyi değiştirmez).
+1. Supabase → **Project Settings → API Keys** → gizli anahtarı kopyala (eski tür: **service_role** → Reveal; yeni tür: **Secret keys**).
+   Bu anahtar her şeye erişir: sohbete, bir dosyaya ya da GitHub'a **yapıştırma**.
+2. Proje klasöründe PowerShell aç → `node supabase/arsiv-indir.mjs` → anahtarı sorduğunda yapıştır (ekranda görünmez) → Enter.
+3. Sonuç `ham-gorseller/odyo-detect-arsiv/` klasöründe (git dışı): `gorseller/`, `arsiv.json`, `esikler.csv` (Excel), `OZET.txt` (doğruluk).
+   Üye kodu ve ekleme zamanı indirilmez; arşivden silinen kayıtların görselleri bir sonraki indirmede bu klasörden de silinir.
+
 ## Güncelleme geçmişi
 Her satırda "yapıştırıldı mı?" sütununu sen söyleyince Claude işaretler.
 
