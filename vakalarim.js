@@ -1,5 +1,5 @@
 /* Vakalarım: odyometri vaka kayıtları.
-   Kayıtlar yalnızca bu cihazda (tarayıcının yerel deposunda) tutulur, hiçbir sunucuya gönderilmez (CLAUDE.md §5, §8).
+   Kayıtlar yalnızca bu cihazda (tarayıcının yerel deposunda) tutulur, sunucuya gönderilmez; istisna isteğe bağlı eşitleme (vaka-esitle.js) ve Odyo-DETECT arşivi (CLAUDE.md §5, §8).
    Bölümler: sabitler → veri temizleme → veri katmanı (VakaDeposu) → form → liste ve ayrıntı → yedekleme. */
 (function () {
   'use strict';

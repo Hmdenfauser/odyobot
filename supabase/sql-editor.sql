@@ -6,6 +6,7 @@
 -- Not: 'ayar' tablosundaki mevcut değerler (günlük sınır vb.) yeniden çalıştırınca değişmez; panelden düzenlenir.
 -- Geçmiş: 2026-12-04 ilk kurulum (Aşama 1), proje sahibi çalıştırdı.
 --         2026-12-05 yedek: arsiv.sahip (üye kodu) ve arsiv.eklenme; listeleme/silme/bağış için yetkiler.
+--         2026-12-05 gizlilik: kota_al kişiye ait 30 günden eski sayaçları siler.
 --
 -- İlke: tarayıcıdan (anon / authenticated) hiçbir tabloya, fonksiyona ya da dosyaya doğrudan erişim YOK.
 -- Her şey Edge Function üzerinden geçer; o da isteği yapan kişinin gerçek bir OdyoBOT üyesi olduğunu
@@ -39,6 +40,8 @@ declare
   g date := (now() at time zone 'Europe/Istanbul')::date;
   n integer;
 begin
+  -- Kişiye ait sayaçlar 30 günden uzun tutulmaz (gizlilik metninde söz verildi, 2026-12-05); '*' toplamları kalır.
+  delete from kullanim where kim <> '*' and gun < g - 30;
   insert into kullanim (kim, gun, sayi) values ('*', g, 1)
     on conflict (kim, gun) do update set sayi = kullanim.sayi + 1 returning sayi into n;
   if n > p_toplam then raise exception 'KOTA_TOPLAM'; end if;

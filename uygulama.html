@@ -943,7 +943,7 @@
         </div>
         <div class="stack" id="ayar-uye-giris" style="gap:8px" hidden>
           <h3 data-k="uye.ayar.baslik">Hesap</h3>
-          <p class="note" data-k="uye.ayar.not">Üyelik isteğe bağlıdır. Giriş yapınca favori notların ve sözlükteki ilerlemen telefonun ile bilgisayarın arasında eşitlenir. Vaka kayıtların hiçbir zaman sunucuya gönderilmez.</p>
+          <p class="note" data-k="uye.ayar.not">Üyelik isteğe bağlıdır. Giriş yapınca favori notların ve sözlükteki ilerlemen telefonun ile bilgisayarın arasında eşitlenir. Vaka kayıtların, Vakalarım'da eşitlemeyi açmadıkça sunucuya gönderilmez.</p>
         </div>
         <a class="btn ayar-giris-btn" href="#giris" id="login-link">Yönetici girişi</a>
       </div>
@@ -1084,17 +1084,19 @@
         <p data-k="yasal.uyari.1">OdyoBOT, odyoloji öğrencileri ve klinisyenler için hazırlanmış bir eğitim ve başvuru uygulamasıdır. Tıbbi cihaz değildir; tanı koymaz, tedavi önermez ve klinik değerlendirmenin yerine geçmez.</p>
         <ul class="yasal-liste">
           <li data-k="yasal.uyari.2">OdyoBOT asistanının önerileri (maskeleme kararları, akustik refleks yorumu) girilen değerlere göre sabit kurallarla hesaplanır. Sonuçlar bir yardımcıdır; klinik karar ve sorumluluk uygulayan uzmana aittir.</li>
+          <li data-k="yasal.uyari.2b">Odyo-DETECT odyogram görselini yapay zekâ ile okur; okuma hatalı olabilir. Okunan değerleri kaydetmeden önce görselle karşılaştırıp kontrol etmek senin sorumluluğundur.</li>
           <li data-k="yasal.uyari.3">Ders notları, terimler sözlüğü, şemalar, 3D modeller ve animasyonlar şematik ve eğitim amaçlıdır. Klinik sınır değerler kaynağa, yaşa ve kliniğe göre değişebilir; her zaman kendi kaynağınla doğrula.</li>
-          <li data-k="yasal.uyari.4">Vakalarım bölümüne girilen kayıtlar yalnızca senin cihazında saklanır. Hasta adı, kimlik numarası, doğum tarihi gibi tanımlayıcı bilgiler girme.</li>
+          <li data-k="yasal.uyari.4">Vakalarım bölümüne girilen kayıtlar varsayılan olarak yalnızca senin cihazında saklanır (isteğe bağlı eşitleme ve Odyo-DETECT arşivi için Gizlilik politikasına bak). Hasta adı, kimlik numarası, doğum tarihi gibi tanımlayıcı bilgiler girme.</li>
           <li data-k="yasal.uyari.5">Topluluk bölümünde yazılanlar üyelerin kişisel görüşleridir; tıbbi tavsiye değildir.</li>
         </ul>
-        <p class="note yasal-tarih" data-k="yasal.uyari.tarih">Son güncelleme: 21 Kasım 2026 (taslak)</p>
+        <p class="note yasal-tarih" data-k="yasal.uyari.tarih">Son güncelleme: 5 Aralık 2026 (taslak)</p>
       </article>
       <article class="yasal-sayfa" data-yasal="kosullar" hidden>
         <h2 data-k="yasal.kosullar.baslik" class="yasal-baslik">Kullanım koşulları</h2>
         <p data-k="yasal.kosullar.1">Bu koşullar OdyoBOT uygulamasının (bundan sonra "uygulama") kullanımını düzenler. Uygulamayı kullanarak ve hesap oluşturarak bu koşulları kabul etmiş olursun.</p>
         <h3 data-k="yasal.kosullar.2">1. Hizmet</h3>
-        <p data-k="yasal.kosullar.3">Uygulama ücretsizdir ve eğitim amaçlıdır (bkz. Tıbbi uyarı). Uygulamanın her bölümü üyeliksiz kullanılabilir; üyelik yalnızca cihazlar arası eşitleme ve Topluluk bölümünde yazmak için gereklidir. Hizmet "olduğu gibi" sunulur; kesintisiz ya da hatasız çalışacağı garanti edilmez.</p>
+        <p data-k="yasal.kosullar.3">Uygulama ücretsizdir ve eğitim amaçlıdır (bkz. Tıbbi uyarı). Uygulamanın bölümleri üyeliksiz kullanılabilir; üyelik yalnızca cihazlar arası eşitleme, Odyo-DETECT ve Topluluk bölümünde yazmak için gereklidir. Hizmet "olduğu gibi" sunulur; kesintisiz ya da hatasız çalışacağı garanti edilmez.</p>
+        <p data-k="yasal.kosullar.3b">Odyo-DETECT (odyogram görselinden okuma) üyelere günlük sınırla sunulur; sınırlar ve özelliğin açık olup olmadığı değiştirilebilir. Gönderdiğin görselde kişisel bilgi bırakmamak ve okunan değerleri kontrol etmek senin sorumluluğundur. Uygulamayı ya da Odyo-DETECT'i otomatik ya da aşırı isteklerle kullanmak yasaktır.</p>
         <h3 data-k="yasal.kosullar.4">2. Hesap</h3>
         <ul class="yasal-liste">
           <li data-k="yasal.kosullar.5">Hesap oluşturmak için 18 yaşını doldurmuş olmalısın.</li>
@@ -1115,7 +1117,7 @@
         <p data-k="yasal.kosullar.17">Uygulamadaki bilgilere dayanılarak verilen kararlardan, uygulamanın kullanılamamasından ya da kullanıcıların paylaştığı içeriklerden doğan zararlardan, yasaların izin verdiği ölçüde uygulamanın sahibi sorumlu tutulamaz.</p>
         <h3 data-k="yasal.kosullar.18">6. Değişiklikler ve iletişim</h3>
         <p data-k="yasal.kosullar.19">Bu koşullar güncellenebilir; önemli değişiklikler uygulama içinde duyurulur. Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Sorular için: iletisim@odyobot.com.</p>
-        <p class="note yasal-tarih" data-k="yasal.kosullar.tarih">Son güncelleme: 21 Kasım 2026 (taslak)</p>
+        <p class="note yasal-tarih" data-k="yasal.kosullar.tarih">Son güncelleme: 5 Aralık 2026 (taslak)</p>
       </article>
       <article class="yasal-sayfa" data-yasal="kvkk" hidden>
         <h2 data-k="yasal.kvkk.baslik" class="yasal-baslik">KVKK aydınlatma metni</h2>
@@ -1131,31 +1133,44 @@
           <li data-k="yasal.kvkk.7c">Geri bildirim (isteğe bağlı): tanıtım sayfasındaki formdan gönderdiğin mesaj, konu ve yazarsan e-posta adresin.</li>
           <li data-k="yasal.kvkk.8">İşlem güvenliği: hesap kimliği, giriş kayıtları ve hizmet sağlayıcıların tuttuğu teknik kayıtlar (ör. IP adresi).</li>
         </ul>
-        <p data-k="yasal.kvkk.9">Vakalarım bölümüne girilen vaka kayıtları ve fotoğraflar yalnızca cihazında saklanır, sunucuya hiçbir zaman gönderilmez. Uygulama sağlık verisi toplamaz; Topluluk bölümünde hasta bilgisi paylaşılması yasaktır. Uygulamada reklam ya da kullanım ölçümü (analitik) çerezi yoktur.</p>
+        <p data-k="yasal.kvkk.9">Vakalarım bölümüne girilen vaka kayıtları ve test görüntüleri varsayılan olarak yalnızca cihazında saklanır; yalnızca aşağıda 3. bölümde anlatılan isteğe bağlı özellikleri açarsan sunucuya gönderilir. Uygulama hastaların kimlik bilgilerini toplamaz; vaka kayıtlarına ve görsellere hasta adı, kimlik numarası, doğum tarihi gibi tanımlayıcı bilgi girilmemelidir. Topluluk bölümünde hasta bilgisi paylaşılması yasaktır. Uygulamada kullanım ölçümü (analitik) çerezi yoktur.</p>
         <p class="reklam-yalniz" data-k="yasal.kvkk.reklam">Reklam çerezleri: Reklam gösterimi için Google AdSense kullanılır. Reklam çerezleri ve reklam betiği yalnızca açık rızan ("Kabul et") ile yüklenir; rızanı Ayarlar → Reklam çerezleri'nden istediğin zaman geri alabilirsin. Bu veriler yurt dışında (Google) işlenebilir.</p>
-        <h3 data-k="yasal.kvkk.10">3. İşleme amaçları ve hukuki sebepler</h3>
+        <h3 data-k="yasal.kvkk.od.baslik">3. Vaka verileri ve Odyo-DETECT (isteğe bağlı)</h3>
+        <p data-k="yasal.kvkk.od.giris">Aşağıdaki özelliklerin hepsi isteğe bağlıdır ve üyelik gerektirir. Kullanmazsan vaka verilerin cihazından çıkmaz.</p>
+        <ul class="yasal-liste">
+          <li data-k="yasal.kvkk.od.1">Odyo-DETECT ile odyogram okuma: Seçtiğin odyogram görseli önce cihazında kırpılır; basılı yazılar (ad, tarih, numara gibi) kendiliğinden karartılır, gözden kaçanları sen elle kapatırsın. Görselde kişisel bilgi kalmadığını onaylamadan gönderilemez. Görsel, okunmak üzere OdyoBOT sunucusu (Supabase) üzerinden yapay zekâ servisine (OpenAI) gönderilir ve okunan eşik değerleri sana geri döner. Arşive katkı kapalıysa görsel sunucuda saklanmaz. Günlük okuma sınırını uygulamak için o gün kaç okuma yaptığın üye kodunla sayılır.</li>
+          <li data-k="yasal.kvkk.od.2">Odyo-DETECT arşivine katkı (varsayılan kapalı, Ayarlar'dan açılır): Odyo-DETECT ile okuduğun ya da bir vakaya eklediğin odyogram görseli (karartılmış ve sıkıştırılmış), onayladığın eşik değerleri, yapay zekânın ilk okuması, okumayı yapan model ve ay bilgisi sunucuda saklanır. Kayıt adınla ya da e-postanla değil, hesap kimliğinden türetilen ve geri çözülemeyen bir üye koduyla ilişkilendirilir; böylece "Arşivim"den yalnızca sen görür, geri yükler ve silebilirsin. Vaka kimliği, notlar ve cihaz bilgisi gönderilmez.</li>
+          <li data-k="yasal.kvkk.od.3">Vakalarımı hesabımla eşitle (varsayılan kapalı, Vakalarım'dan açılır): vakaların (vaka kimliği, tarih, notlar ve bütün test değerleri) ve varsa arşivdeki odyogram fotoğrafına bağlantı, üye koduna bağlı olarak sunucuda şifreli saklanır. Diğer test görüntüleri (fotoğraf, PDF) eşitlenmez. Bu yedek araştırma arşivine girmez ve model eğitiminde kullanılmaz.</li>
+          <li data-k="yasal.kvkk.od.4">Yedek dosyası: Vakalarım'dan aldığın JSON yedeği (test görüntüleri dahil) ve CSV tablosu yalnızca sen istediğinde cihazına indirilir ya da senin seçtiğin uygulamayla paylaşılır; dosyanın güvenliği sana aittir.</li>
+        </ul>
+        <p data-k="yasal.kvkk.od.5">Vaka kayıtları ve odyogramlar bir hastanın sağlık bilgisini içerir; kişiyi tanımlayabilecek bir bilgiyle birlikte bulunurlarsa özel nitelikli kişisel veri (sağlık verisi) sayılırlar. Bu yüzden uygulama tanımlayıcı bilgi girilmemesini ister ve görsellerdeki yazıları karartır. [Hasta verileri bakımından veri sorumlusu / veri işleyen ayrımı ve klinisyenin hastasından alması gereken izin bir hukukçuyla netleştirilecek.]</p>
+        <h3 data-k="yasal.kvkk.10">4. İşleme amaçları ve hukuki sebepler</h3>
         <ul class="yasal-liste">
           <li data-k="yasal.kvkk.11">Üyelik hesabının oluşturulması ve yönetilmesi, cihazlar arası eşitleme, Topluluk özelliklerinin sunulması: üyelik sözleşmesinin kurulması ve ifası (KVKK m. 5/2-c).</li>
           <li data-k="yasal.kvkk.12">Güvenliğin sağlanması, kötüye kullanımın önlenmesi, şikâyetlerin incelenmesi ve moderasyon: veri sorumlusunun meşru menfaati (KVKK m. 5/2-f).</li>
           <li data-k="yasal.kvkk.12b">Geri bildirimlerin değerlendirilmesi ve istersen sana cevap verilmesi: veri sorumlusunun meşru menfaati (KVKK m. 5/2-f).</li>
+          <li data-k="yasal.kvkk.13a">Odyo-DETECT okumasının yapılması ve günlük okuma sınırının uygulanması: hizmetin sunulması için sözleşmenin ifası (KVKK m. 5/2-c); görselde kalabilecek sağlık verisi bakımından göndermeden önce verdiğin açık onay (KVKK m. 6).</li>
+          <li data-k="yasal.kvkk.13b">Arşive katkı, okuma modelinin geliştirilmesi ve bilimsel çalışmalar: açık rıza (KVKK m. 5/1 ve m. 6; Ayarlar'daki "Arşive katkıda bulun" anahtarı). Rızanı istediğin zaman anahtarı kapatarak geri alabilirsin; geri almak o ana kadarki işlemeyi etkilemez, eski kayıtlarını Arşivim'den silebilirsin.</li>
+          <li data-k="yasal.kvkk.13c">Vakaların hesabınla eşitlenmesi: açık rıza (KVKK m. 5/1 ve m. 6; Vakalarım'daki eşitleme anahtarı). Anahtarı kapatırken sunucudaki yedeğin silinmesini seçebilirsin.</li>
           <li data-k="yasal.kvkk.13">Yasal yükümlülüklerin yerine getirilmesi ve yetkili kurumların taleplerinin karşılanması: hukuki yükümlülük (KVKK m. 5/2-ç).</li>
         </ul>
-        <h3 data-k="yasal.kvkk.14">4. Toplama yöntemi</h3>
+        <h3 data-k="yasal.kvkk.14">5. Toplama yöntemi</h3>
         <p data-k="yasal.kvkk.15">Kişisel verilerin, uygulamayı kullanırken senin girdiğin bilgilerden ve hizmet sağlayıcıların sistemlerince otomatik yollarla, elektronik ortamda toplanır.</p>
-        <h3 data-k="yasal.kvkk.16">5. Aktarım</h3>
-        <p data-k="yasal.kvkk.17">Uygulama şu hizmet sağlayıcılar aracılığıyla çalışır ve verilerin bu amaçla onların sunucularında işlenir: Google (Firebase Authentication ve Cloud Firestore; veritabanı Avrupa'da, giriş hizmeti ABD dahil farklı ülkelerde), GitHub (uygulamanın yayınlanması; teknik erişim kayıtları). Bu nedenle kişisel verilerin yurt dışına aktarılmaktadır. Aktarım KVKK m. 9 kapsamında yapılır. [Hukuki dayanak — ör. standart sözleşme — bir hukukçuyla netleştirilecek.] Kişisel verilerin bunun dışında üçüncü kişilere satılmaz, kiralanmaz; yalnızca yasal zorunluluk hâlinde yetkili kamu kurumlarıyla paylaşılır.</p>
-        <h3 data-k="yasal.kvkk.18">6. Saklama süresi</h3>
+        <h3 data-k="yasal.kvkk.16">6. Aktarım</h3>
+        <p data-k="yasal.kvkk.17">Uygulama şu hizmet sağlayıcılar aracılığıyla çalışır ve verilerin bu amaçla onların sunucularında işlenir: Google (Firebase Authentication ve Cloud Firestore; veritabanı Avrupa'da, giriş hizmeti ABD dahil farklı ülkelerde), Supabase (Odyo-DETECT sunucusu, arşiv ve vaka yedeği; sunucular Almanya'da (Frankfurt), şirket ABD'de), OpenAI (yalnızca Odyo-DETECT okuması sırasında görselin okunması; ABD; OpenAI'nin API koşullarına göre gönderilen veriler model eğitiminde kullanılmaz, kötüye kullanımın izlenmesi için en çok 30 gün saklanabilir; uygulama okuma sonucunun OpenAI'de saklanmamasını ister), GitHub (uygulamanın yayınlanması; teknik erişim kayıtları). Bu nedenle kişisel verilerin yurt dışına aktarılmaktadır. Aktarım KVKK m. 9 kapsamında yapılır. [Hukuki dayanak — ör. standart sözleşme ve Kurul'a bildirimi ya da açık rızaya dayalı arızi aktarım — bir hukukçuyla netleştirilecek.] Kişisel verilerin bunun dışında üçüncü kişilere satılmaz, kiralanmaz; yalnızca yasal zorunluluk hâlinde yetkili kamu kurumlarıyla paylaşılır. Arşivdeki kayıtlar bilimsel çalışmalar için paylaşılırsa üye kodu ve tarih çıkarılarak anonim olarak paylaşılır.</p>
+        <h3 data-k="yasal.kvkk.18">7. Saklama süresi</h3>
         <p data-k="yasal.kvkk.19">Hesap bilgilerin hesabın açık olduğu sürece saklanır. Hesabını sildiğinde hesap, profil ve eşitleme bilgilerin hemen silinir. Topluluk yazıların "Silinmiş üye" adıyla görünmeye devam eder; tamamen silinmesini istersen hesabını silmeden önce kendin silebilir ya da iletisim@odyobot.com adresinden talep edebilirsin. Şikâyet kayıtları incelendikten sonra silinir.</p>
-        <h3 data-k="yasal.kvkk.20">7. Hakların (KVKK m. 11)</h3>
+        <p data-k="yasal.kvkk.19b">Odyo-DETECT'e okunmak üzere gönderilen görsel, arşive katkı kapalıysa sunucuda saklanmaz. Günlük okuma sayaçları 30 gün sonra silinir. Arşiv kayıtların, Arşivim'den silene ya da hesabını silene kadar saklanır; hesabını silerken bağışlamayı seçersen kayıtlarından üye kodu ve ekleme tarihi silinir, anonim hâle gelen kayıtlar bilimsel çalışmalar için süresiz saklanabilir (artık sana ait olarak bulunamadıkları için sonradan silinemezler). Vaka yedeğin, eşitlemeyi kapatırken silmeyi seçene ya da hesabını silene kadar saklanır; hesabını silersen (bağış seçsen bile) silinir.</p>
+        <h3 data-k="yasal.kvkk.20">8. Hakların (KVKK m. 11)</h3>
         <p data-k="yasal.kvkk.21">Veri sorumlusuna başvurarak kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde ya da yurt dışında aktarıldığı üçüncü kişileri bilme, eksik ya da yanlış işlenmişse düzeltilmesini, KVKK m. 7 şartlarıyla silinmesini ya da yok edilmesini ve bu işlemlerin aktarıldığı kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğrarsan zararın giderilmesini talep etme haklarına sahipsin.</p>
         <p data-k="yasal.kvkk.22">Başvurularını iletisim@odyobot.com adresine iletebilirsin. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır. Yanıtı yeterli bulmazsan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
-        <p class="note yasal-tarih" data-k="yasal.kvkk.tarih">Son güncelleme: 3 Aralık 2026 (taslak)</p>
+        <p class="note yasal-tarih" data-k="yasal.kvkk.tarih">Son güncelleme: 5 Aralık 2026 (taslak)</p>
       </article>
       <article class="yasal-sayfa" data-yasal="gizlilik" hidden>
         <h2 data-k="yasal.gizlilik.baslik" class="yasal-baslik">Gizlilik politikası</h2>
         <p data-k="yasal.gizlilik.1">Bu sayfa, OdyoBOT'un bilgilerini nasıl kullandığını kısaca anlatır. Ayrıntılar ve hakların için KVKK aydınlatma metnine bak.</p>
         <h3 data-k="yasal.gizlilik.2">Üyelik olmadan</h3>
-        <p data-k="yasal.gizlilik.3">Uygulamanın tüm bölümleri üyeliksiz kullanılabilir. Bu durumda sunucuya senin hakkında bilgi gönderilmez; ayarların, favorilerin, sözlük ilerlemen ve vaka kayıtların yalnızca cihazında (tarayıcı depolamasında) kalır.</p>
+        <p data-k="yasal.gizlilik.3">Uygulamanın bölümleri üyeliksiz kullanılabilir; Topluluk'ta yazmak, Odyo-DETECT ve vaka eşitleme için üyelik gerekir. Üyeliksiz kullanımda sunucuya senin hakkında bilgi gönderilmez; ayarların, favorilerin, sözlük ilerlemen ve vaka kayıtların yalnızca cihazında (tarayıcı depolamasında) kalır.</p>
         <h3 data-k="yasal.gizlilik.4">Üye olursan</h3>
         <ul class="yasal-liste">
           <li data-k="yasal.gizlilik.5">Giriş için e-posta adresin Google Firebase'de saklanır. Görünen adın, meslek durumun ve çalışma alanın (isteğe bağlı), favori notların, sözlük ilerlemen ve engellediğin üyeler hesabında tutulur.</li>
@@ -1163,23 +1178,31 @@
           <li data-k="yasal.gizlilik.7">Hesap bilgilerine yalnızca sen erişebilirsin; uygulama yöneticisi de dahil kimse başka bir üyenin hesap bilgilerini (favoriler, sözlük ilerlemesi, engellenenler) göremez.</li>
           <li data-k="yasal.gizlilik.7b">Topluluk düzenini sağlamak için uygulama yöneticisi üye listesinde yalnızca şunları görür: görünen adın, meslek durumun, çalışma alanın, e-posta adresin, kayıt ve son giriş zamanın, e-postanın doğrulanıp doğrulanmadığı, giriş yolun (e-posta ya da Google) ve son yazma zamanın. Bu bilgiler başka hiçbir kullanıcıya gösterilmez.</li>
         </ul>
+        <h3 data-k="yasal.gizlilik.v.baslik">Vakaların ve Odyo-DETECT</h3>
+        <ul class="yasal-liste">
+          <li data-k="yasal.gizlilik.v1">Vaka kayıtların ve test görüntülerin varsayılan olarak yalnızca cihazında kalır.</li>
+          <li data-k="yasal.gizlilik.v2">Odyo-DETECT ile okutmak istediğin odyogram görselindeki basılı yazılar önce cihazında karartılır; sen onaylamadan hiçbir şey gönderilmez. Görsel okunmak üzere OdyoBOT sunucusundan yapay zekâ servisine (OpenAI) gider; arşive katkı kapalıysa saklanmaz.</li>
+          <li data-k="yasal.gizlilik.v3">Arşive katkıyı açarsan (Ayarlar) karartılmış görsel ve onayladığın eşikler, adın ya da e-postan olmadan, çözülemeyen bir üye koduyla saklanır ve okuma modelini geliştirmek için kullanılır. Arşivim'den görebilir ve silebilirsin.</li>
+          <li data-k="yasal.gizlilik.v4">"Vakalarımı hesabımla eşitle"yi açarsan vakaların sunucuda şifreli yedeklenir; araştırma ya da model eğitimi için kullanılmaz. Kapatırken silmeyi seçebilirsin; hesabını silersen silinir.</li>
+          <li data-k="yasal.gizlilik.v5">Görsele, vaka kimliğine ve notlara hasta adı, kimlik numarası, doğum tarihi gibi bilgi yazma. Karartma el yazısını tanımaz; el yazısıyla yazılmış ad ya da tarihi göndermeden önce parmağınla kapat.</li>
+        </ul>
         <h3 data-k="yasal.gizlilik.8">Hiçbir zaman yapılmayanlar</h3>
         <ul class="yasal-liste">
-          <li data-k="yasal.gizlilik.9">Vaka kayıtların sunucuya gönderilmez.</li>
+          <li data-k="yasal.gizlilik.9">Vaka kayıtların sen açmadıkça sunucuya gönderilmez; hiçbir zaman satılmaz ve reklam için kullanılmaz.</li>
           <li class="reklam-yalniz" data-k="yasal.gizlilik.10r">Bilgilerin satılmaz. Kullanım ölçümü (analitik) çerezi yoktur. Reklam çerezleri yalnızca izin verirsen kullanılır (aşağıda "Reklamlar").</li>
           <li class="reklam-yok" data-k="yasal.gizlilik.10">Bilgilerin satılmaz, reklam amacıyla kullanılmaz; uygulamada reklam ve kullanım ölçümü (analitik) çerezi yoktur.</li>
         </ul>
         <h3 class="reklam-yalniz" data-k="yasal.gizlilik.r1">Reklamlar</h3>
         <p class="reklam-yalniz" data-k="yasal.gizlilik.r2">Ana sayfada, ders notlarında, Kütüphane'de ve tanıtım sayfasında Google AdSense reklamları gösterilir. Reklam betiği ve reklam çerezleri yalnızca açılan pencerede "Kabul et" dersen yüklenir; reddedersen yüklenmez. Google, reklamları göstermek ve ölçmek için çerez ve cihaz bilgisi kullanabilir; bu verileri Google kendi gizlilik politikasına göre işler (policies.google.com/technologies/ads). Vakalarım ve OdyoBOT bölümlerinde reklam yoktur. Tercihini Ayarlar → Reklam çerezleri'nden istediğin zaman değiştirebilirsin.</p>
         <h3 data-k="yasal.gizlilik.11">Güvenlik</h3>
-        <p data-k="yasal.gizlilik.12">Bağlantılar şifrelidir (HTTPS). Veritabanı erişimi kurallarla korunur: her üye yalnızca kendi hesap bilgisine erişir; yönetici yalnızca yukarıda sayılan üye listesi bilgilerini görür. Hiçbir sistem tam güvenli değildir; şifreni kimseyle paylaşma.</p>
+        <p data-k="yasal.gizlilik.12">Bağlantılar şifrelidir (HTTPS). Veritabanı erişimi kurallarla korunur: her üye yalnızca kendi hesap bilgisine erişir; yönetici yalnızca yukarıda sayılan üye listesi bilgilerini görür. Odyo-DETECT sunucusundaki tablolara ve dosyalara tarayıcıdan doğrudan erişilemez; her istek giriş kimliğinle doğrulanır ve vaka yedekleri şifreli saklanır. Arşiv kayıtlarına yalnızca uygulama sahibi sunucu panelinden erişebilir. Hiçbir sistem tam güvenli değildir; şifreni kimseyle paylaşma.</p>
         <h3 data-k="yasal.gizlilik.15">Topluluk güvenliği</h3>
         <p data-k="yasal.gizlilik.16">Topluluk'ta art arda çok hızlı yazılamaz, bir yazıda en çok bir bağlantı paylaşılabilir (yeni üyeler ilk 24 saat hiç paylaşamaz) ve uygun olmayan sözcükler içeren yazılar gönderilemez. Birden fazla üyenin şikâyet ettiği yazılar yönetici bakana kadar gizlenir. Kurallara uymayan üyelerin hesabı yönetici tarafından askıya alınabilir; askıdaki üye okuyabilir ama yazamaz.</p>
         <h3 data-k="yasal.gizlilik.17">Geri bildirim formu</h3>
         <p data-k="yasal.gizlilik.18">odyobot.com tanıtım sayfasındaki geri bildirim formuyla gönderdiğin mesaj, seçtiğin konu ve (yazarsan) e-posta adresin Google Firebase'de saklanır ve yalnızca uygulama yöneticisi tarafından görülür. E-posta adresin yalnızca sana cevap vermek için kullanılır. Mesajın değerlendirildikten sonra silinir; daha önce silinmesini istersen iletisim@odyobot.com adresine yaz. Mesajına hasta bilgisi yazma.</p>
         <h3 data-k="yasal.gizlilik.13">Hesabı silme ve değişiklikler</h3>
-        <p data-k="yasal.gizlilik.14">Hesabını Ayarlar → Hesabım → Hesabı sil ile istediğin zaman silebilirsin. Bu politika güncellenirse uygulama içinde duyurulur. Sorular için: iletisim@odyobot.com.</p>
-        <p class="note yasal-tarih" data-k="yasal.gizlilik.tarih">Son güncelleme: 3 Aralık 2026 (taslak)</p>
+        <p data-k="yasal.gizlilik.14">Hesabını Ayarlar → Hesabım → Hesabı sil ile istediğin zaman silebilirsin. Silerken Odyo-DETECT arşivindeki kayıtlarını silmeyi ya da bilimsel çalışmalara anonim olarak bağışlamayı seçersin; vaka yedeğin her durumda silinir. Bu politika güncellenirse uygulama içinde duyurulur. Sorular için: iletisim@odyobot.com.</p>
+        <p class="note yasal-tarih" data-k="yasal.gizlilik.tarih">Son güncelleme: 5 Aralık 2026 (taslak)</p>
       </article>
     </div>
   </section>
@@ -1200,7 +1223,7 @@
         <div class="admin-bar"><button class="btn primary" type="submit" id="hs-kaydet">Kaydet</button></div>
         <div class="msg" id="hs-msg" role="status"></div>
       </form>
-      <p class="note" data-k="uye.hesap.esitleme">Eşitlenenler: favori notların ve sözlükteki öğrenme durumun. Vaka kayıtların yalnızca bu cihazda kalır, hiçbir zaman sunucuya gönderilmez.</p>
+      <p class="note" data-k="uye.hesap.esitleme">Eşitlenenler: favori notların ve sözlükteki öğrenme durumun. Vaka kayıtların, Vakalarım'da "Vakalarımı hesabımla eşitle"yi açmadıkça yalnızca bu cihazda kalır.</p>
       <div class="admin-bar"><button class="btn" type="button" id="hs-sifre">Şifre sıfırlama e-postası gönder</button><button class="btn" type="button" id="hs-cikis2">Çıkış yap</button></div>
       <div class="stack" id="hs-engelli" style="gap:6px" hidden>
         <h3 data-k="uye.hesap.engelliBaslik">Engellediğin üyeler</h3>

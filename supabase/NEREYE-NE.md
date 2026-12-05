@@ -29,3 +29,4 @@ Her satırda "yapıştırıldı mı?" sütununu sen söyleyince Claude işaretle
 | 2026-12-05 | `functions/odyo-oku/index.ts` | Elle girilen vakanın fotoğrafı: makbuzsuz arşiv (`kaynak: "elle"`, model "elle", üye başına 24 saatte 20 yeni kayıt), fotoğraf değişince eskisini görsel özetiyle silme. SQL değişmedi. | ✅ |
 | 2026-12-05 | `sql-editor.sql` | Vaka yedeği: `vaka_yedek` tablosu (şifreli vaka, üye koduna bağlı), güvenlik ve yetkiler. Kontrol sorgusu artık 4 satır. **Fonksiyondan önce çalıştır.** | ✅ |
 | 2026-12-05 | `functions/odyo-oku/index.ts` | Vaka yedeği: `vakaCek`, `vakaYaz`, `vakaSilHepsi` (AES-GCM şifreleme); hesap silinince vaka yedeği de silinir | ✅ |
+| 2026-12-05 | `sql-editor.sql` | Gizlilik: kişiye ait günlük okuma sayaçları 30 günden sonra kendiliğinden silinir (`kota_al`). Yalnızca SQL; fonksiyon değişmedi. | ⏳ |
