@@ -299,6 +299,20 @@
     });
     if (!kucuk) svg.appendChild(s('text', { 'class': 'og-yazi og-birim', x: 2, y: T - 8, text: 'dB HL' }));
     svg.appendChild(s('rect', { 'class': 'og-cerceve', x: L, y: T, width: W - L - R, height: H - T - B }));
+    if (!kucuk) {   // dokunarak giriş için ters dönüşüm: SVG koordinatı → en yakın görünen frekans ve 5 dB'ye yuvarlanmış düzey
+      svg.odyoKulak = kulaklar.length === 1 ? kulaklar[0] : null;
+      svg.odyoTers = function (x, y) {
+        if (x < L - 6 || x > W - R + 6 || y < T - 12 || y > H - B + 12) return null;
+        var oktav = (x - L - pad) / (W - L - R - 2 * pad) * 6, ara = !!($('v-ara') && $('v-ara').checked), en = null, fark = 1e9;
+        TUM_FREKANSLAR.forEach(function (f) {
+          if (araMi(f) && !ara) return;
+          var d = Math.abs(Math.log(f / 125) / Math.LN2 - oktav); if (d < fark) { fark = d; en = f; }
+        });
+        var db = DB_EN_AZ + (y - T) / (H - T - B) * (DB_EN_COK - DB_EN_AZ);
+        db = Math.max(DB_EN_AZ, Math.min(DB_EN_COK, Math.round(db / 5) * 5));
+        return { f: en, db: db };
+      };
+    }
 
     var esik = (v && v.esik) || {};
     kulaklar.forEach(function (k) {
@@ -471,6 +485,7 @@
   function kulakSec(k) {
     seciliKulak = k;
     bas($('v-kulak-sag'), k === 'sag'); bas($('v-kulak-sol'), k === 'sol');
+    if ($('v-dokun-durum') && !dokun) dokunDurum();
     document.querySelectorAll('#v-form .esik-blok').forEach(function (b) { b.hidden = b.getAttribute('data-kulak') !== k; });
     araclariCiz();
   }
@@ -630,6 +645,79 @@
 
   /* ---------- odyogram paneli: tek / ayrı grafik ---------- */
   var grafikAyri = ayarOku('odybot:grafik') === 'ayri';
+  /* ---------- grafiğe dokunarak eşik girme (2026-12-05) ----------
+     Formda, anahtar açıkken: dokunulan noktanın en yakın (görünen) frekansı ve 5 dB'ye yuvarlanmış düzeyi tablodaki
+     hücreye yazılır; basılı tutup kaydırınca güncellenir; aynı değere dokunup kaldırınca silinir. Kulak tek grafikte
+     tablonun seçili kulağı, ayrı grafiklerde dokunulan grafik. Tablo esas kalır (kayıt biçimi aynı). SVG her çizimde
+     yenilendiği için dinleyiciler kalıcı kapta (#v-grafik-cizim). */
+  var dokunYol = 'hava', dokun = null, dokunCizim = 0;
+  function dokunAcik() { return ekran === 'form' && $('v-dokun-acik').checked; }
+  function DM(k) { var el = document.querySelector('#v-dokun-metinler [data-k="vakalarim.dokun.' + k + '"]'); return el ? el.textContent : k; }
+  function dokunDurum(t) { $('v-dokun-durum').textContent = t || (grafikAyri ? DM('kulakAyri') : DM('kulakTek').replace('{kulak}', KULAK_AD[seciliKulak])); }
+  function dokunAyarCiz() {
+    var acik = $('v-dokun-acik').checked;
+    $('v-dokun-ayar').hidden = !acik;
+    $('v-grafik-cizim').classList.toggle('dokun-acik', acik);
+    bas($('v-dokun-hava'), dokunYol === 'hava'); bas($('v-dokun-kemik'), dokunYol === 'kemik');
+    dokunDurum();
+  }
+  $('v-dokun-acik').checked = ayarOku('odybot:dokunGiris') === '1';
+  $('v-dokun-acik').addEventListener('change', function () { ayarYaz('odybot:dokunGiris', $('v-dokun-acik').checked ? '1' : '0'); dokunAyarCiz(); });
+  $('v-dokun-hava').addEventListener('click', function () { dokunYol = 'hava'; dokunAyarCiz(); });
+  $('v-dokun-kemik').addEventListener('click', function () { dokunYol = 'kemik'; dokunAyarCiz(); });
+  // Ekrandaki noktayı (istemci koordinatı) {kulak, frekans, dB}'ye çevirir; grafiğin dışındaysa null.
+  function dokunNokta(e, sabitSvg) {
+    var svgs = $('v-grafik-cizim').querySelectorAll('svg.odyogram'), svg = null, i;
+    if (sabitSvg != null) svg = svgs[sabitSvg];
+    else for (i = 0; i < svgs.length; i++) { var r = svgs[i].getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { svg = svgs[i]; break; } }
+    if (!svg || !svg.odyoTers) return null;
+    var m = svg.getScreenCTM(); if (!m) return null;
+    var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(m.inverse());
+    var t = svg.odyoTers(p.x, p.y);
+    if (!t) return null;
+    t.svg = Array.prototype.indexOf.call(svgs, svg);
+    t.k = svg.odyoKulak || seciliKulak;
+    return t;
+  }
+  function hucreYaz(a, db) {
+    if (db == null) { a.giris.value = ''; a.maskeli = false; a.nr = false; a.maskMetin = ''; hucreIsaret(a); }
+    else a.giris.value = String(db);
+    alanDogrula(a); formDegisti = true;
+    if (a.k !== seciliKulak) kulakSec(a.k);
+    if (secili !== a) hucreSec(a); else araclariCiz();
+    if (!dokunCizim) dokunCizim = requestAnimationFrame(function () { dokunCizim = 0; formdanCiz(); });
+  }
+  function dokunMetin(a, db) {
+    var t = DM(db == null ? 'silindi' : 'eklendi');
+    return t.replace('{kulak}', KULAK_AD[a.k]).replace('{yol}', YOL_AD[a.y].toLowerCase()).replace('{f}', a.f).replace('{db}', db);
+  }
+  var kap_ = $('v-grafik-cizim');
+  kap_.addEventListener('pointerdown', function (e) {
+    if (!dokunAcik() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var t = dokunNokta(e); if (!t) return;
+    e.preventDefault();
+    try { kap_.setPointerCapture(e.pointerId); } catch (x) {}
+    var a = alanlar[t.k][dokunYol][t.f], eski = a.giris.value.trim();
+    dokun = { id: e.pointerId, svg: t.svg, k: t.k, a: a, sil: eski !== '' && +eski === t.db, oynadi: false, son: t.f + ':' + t.db };
+    if (!dokun.sil) { hucreYaz(a, t.db); dokunDurum(dokunMetin(a, t.db)); }
+  });
+  kap_.addEventListener('pointermove', function (e) {
+    if (!dokun || e.pointerId !== dokun.id) return;
+    var t = dokunNokta(e, dokun.svg); if (!t) return;
+    var anahtar = t.f + ':' + t.db; if (anahtar === dokun.son) return;
+    dokun.son = anahtar; dokun.oynadi = true;
+    var a = alanlar[dokun.k][dokunYol][t.f];
+    dokun.a = a; dokun.sil = false;
+    hucreYaz(a, t.db); dokunDurum(dokunMetin(a, t.db));
+  });
+  function dokunBitir(e) {
+    if (!dokun || e.pointerId !== dokun.id) return;
+    if (dokun.sil && !dokun.oynadi && e.type === 'pointerup') { hucreYaz(dokun.a, null); dokunDurum(dokunMetin(dokun.a, null)); }
+    dokun = null;
+  }
+  kap_.addEventListener('pointerup', dokunBitir);
+  kap_.addEventListener('pointercancel', dokunBitir);
+
   function grafikCiz(v) {
     bas($('v-tek'), !grafikAyri); bas($('v-ayri'), grafikAyri);
     var kap = $('v-grafik-cizim');
@@ -640,6 +728,7 @@
   }
   function grafikDuzeni(ayri) {
     grafikAyri = ayri; ayarYaz('odybot:grafik', ayri ? 'ayri' : 'tek');
+    if (ekran === 'form') dokunDurum();
     if (ekran === 'form') formdanCiz(); else if (ekran === 'detay' && bul(acikId)) grafikCiz(bul(acikId));
   }
   $('v-tek').addEventListener('click', function () { grafikDuzeni(false); });
@@ -697,12 +786,13 @@
     $('v-vaka-ekran').hidden = e === 'liste';
     $('v-form').hidden = e !== 'form';
     $('v-detay').hidden = e !== 'detay';
+    $('v-dokun').hidden = e !== 'form';
     if (e === 'form') {   // grafik paneli formda kulak seçiminin hemen üstünde durur
       var seg = document.querySelector('#v-form .seg2');
       seg.parentNode.insertBefore($('v-grafik'), seg);
       var notFld = $('v-notlar').closest('.fld');      // sonuç kartı eşiklerin hemen altında
       notFld.parentNode.insertBefore($('v-sonuc'), notFld);
-      formdanCiz();
+      formdanCiz(); dokunAyarCiz();
     }
     try { window.scrollTo(0, 0); } catch (x) {}
   }
@@ -862,7 +952,7 @@
   }
   $('v-durum-cip').addEventListener('click', function () { var el = $('v-esit'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   $('v-esit-acik').addEventListener('change', function () { setTimeout(ustCiz, 0); });
-  $('v-ara').addEventListener('input', function () { araMetin = kucuk($('v-ara').value.trim()); listeCiz(); });
+  $('v-arama').addEventListener('input', function () { araMetin = kucuk($('v-arama').value.trim()); listeCiz(); });
   // Kartta yapılan testlerin kısa adları (çip)
   function testCipleri(v) {
     var c = [];
@@ -886,7 +976,7 @@
     secimCiz();
     senkronCiz();
     $('v-ara-kap').hidden = vakalar.length < 4;
-    if (vakalar.length < 4 && araMetin) { araMetin = ''; $('v-ara').value = ''; }
+    if (vakalar.length < 4 && araMetin) { araMetin = ''; $('v-arama').value = ''; }
     if (!vakalar.length) {
       box.replaceChildren(h('div', { 'class': 'vk-bos' }, [
         h('span', { 'class': 'vk-bos-simge', 'aria-hidden': 'true' }, [kucukGrafik({ esik: { sag: { hava: {}, kemik: {} }, sol: { hava: {}, kemik: {} } } })]),
