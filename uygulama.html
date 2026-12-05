@@ -1003,9 +1003,19 @@
           </div>
           <div class="yp-kart stack">
             <h3>Odyo-DETECT</h3>
-            <p class="note">Açınca Vakalarım'daki "Odyogramdan oku" düğmesi herkese görünür. Kapalıyken yalnızca sen (yönetici) görür ve deneyebilirsin. Seçim herkese yansır.</p>
-            <label class="yp-anahtar"><input type="checkbox" role="switch" id="od-acik"><span>Odyo-DETECT herkese açık</span></label>
+            <p class="note" data-k="od.mod.not">Herkese açık: Vakalarım'daki "Odyogramdan oku" düğmesi herkese görünür. Yalnızca yöneticiler: yalnızca sen görür ve deneyebilirsin. Kapalı: kimse göremez, sunucu da okuma yapmaz (sen de). Üyeler Arşivim'e her durumda ulaşıp kayıtlarını silebilir. Seçim herkese yansır.</p>
+            <div class="seg seg3" role="group" aria-label="Odyo-DETECT erişimi">
+              <button type="button" id="od-mod-herkes" aria-pressed="false" data-k="od.mod.herkes">Herkese açık</button>
+              <button type="button" id="od-mod-yonetici" aria-pressed="true" data-k="od.mod.yonetici">Yalnızca yöneticiler</button>
+              <button type="button" id="od-mod-kapali" aria-pressed="false" data-k="od.mod.kapali">Kapalı</button>
+            </div>
             <div class="msg" id="od-acik-msg" role="status"></div>
+            <div hidden id="od-mod-metinler">
+              <span data-k="od.mod.kayit.herkes">Odyo-DETECT herkese açıldı.</span>
+              <span data-k="od.mod.kayit.yonetici">Odyo-DETECT artık yalnızca yöneticilere açık.</span>
+              <span data-k="od.mod.kayit.kapali">Odyo-DETECT kapatıldı; kimse göremez, sunucu okuma yapmaz.</span>
+              <span data-k="od.mod.hata">Kaydedilemedi.</span>
+            </div>
           </div>
           <div class="yp-kart stack">
             <h3>Renk teması</h3>

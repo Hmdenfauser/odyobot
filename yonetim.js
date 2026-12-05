@@ -216,7 +216,7 @@
       h('h3', { text: 'Durum' }),
       h('div', { 'class': 'yp-durum' }, [
         h('span', { text: 'Yeni üye kaydı' }), rozet(acik ? 'Açık' : 'Kapalı', acik ? 'iyi' : 'notr'),
-        h('span', { text: 'Odyo-DETECT' }), (function (od) { return rozet(od ? 'Herkese açık' : 'Yalnızca yönetici', od ? 'iyi' : 'notr'); })(window.OdyoDetect && window.OdyoDetect.acik()),
+        h('span', { text: 'Odyo-DETECT' }), (function (od) { return rozet(od === 'herkes' ? 'Herkese açık' : od === 'kapali' ? 'Kapalı' : 'Yalnızca yöneticiler', od === 'herkes' ? 'iyi' : 'notr'); })(window.OdyoDetect && window.OdyoDetect.mod ? window.OdyoDetect.mod() : 'yonetici'),
         h('span', { text: 'Düzenleme modu' }), rozet(O.duzenModu && O.duzenModu() ? 'Açık' : 'Kapalı', O.duzenModu && O.duzenModu() ? 'iyi' : 'notr'),
         h('span', { text: 'Şikâyet eşiği' }), rozet(esik() + ' şikâyet', 'notr')
       ]),

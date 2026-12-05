@@ -414,27 +414,37 @@
   window.addEventListener('resize', function () { if (!$('od-a2').hidden) kirpCiz(); if (!$('od-a3').hidden) temizCiz(); });
   window.addEventListener('hashchange', function () { if (location.hash.indexOf('#odyodetect') !== 0 && durum) sifirla(); });   // Arşivim'e geçiş de aynı sayfada (gorunurluk → arsivimKip)   // sayfadan çıkınca görsel bellekten atılır
 
-  /* ---------- aç/kapa (2026-12-05) ----------
-     Firestore ayar/odyodetect { acik }: yönetim paneli → Ayarlar'dan. Kapalıyken düğme ve sayfa yalnızca yöneticiye.
+  /* ---------- aç/kapa (2026-12-05; üç seçenek 2026-12-05 akşam) ----------
+     Firestore ayar/odyodetect { mod: 'herkes' | 'yonetici' | 'kapali', acik } — yönetim paneli → Ayarlar'dan.
+     herkes: herkese görünür; yonetici: yalnızca yönetici görür ve dener; kapali: kimse (yönetici de) görmez, sunucu da okumaz.
+     Eski kayıtlarda yalnızca acik vardı (true = herkes, false = yonetici). acik alanı eski sürümler için mod ile birlikte yazılır.
+     Arşivim (#odyodetect/arsiv) her durumda açılabilir: üye kendi kayıtlarını görüp silebilsin.
      Son bilinen değer cihazda (odybot:odAcik) tutulur; internetsiz açılışta da doğru görünsün diye. */
-  var ODA = 'odybot:odAcik', db = null;
-  var acik = false, acikBilinen = false, yonetici = !!U.yonetici, yetkiBilinen = !!U.yetkiBilinen;
-  try { var kayitli = localStorage.getItem(ODA); if (kayitli !== null) { acik = kayitli === '1'; acikBilinen = true; } } catch (e) {}
-  function izinli() { return acik || yonetici; }
+  var ODA = 'odybot:odAcik', db = null, MODLAR = ['herkes', 'yonetici', 'kapali'];
+  var mod = 'yonetici', acikBilinen = false, yonetici = !!U.yonetici, yetkiBilinen = !!U.yetkiBilinen;
+  function modOku(v) { return v === '1' ? 'herkes' : v === '0' ? 'yonetici' : MODLAR.indexOf(v) >= 0 ? v : 'yonetici'; }
+  try { var kayitli = localStorage.getItem(ODA); if (kayitli !== null) { mod = modOku(kayitli); acikBilinen = true; } } catch (e) {}
+  function izinli() { return mod === 'herkes' || (mod === 'yonetici' && yonetici); }
+  function modDugmeleri() {
+    MODLAR.forEach(function (m) { var b = $('od-mod-' + m); if (b) b.setAttribute('aria-pressed', m === mod ? 'true' : 'false'); });
+  }
   function gorunurluk() {
-    $('od-giris').hidden = !izinli(); $('ayar-arsiv').hidden = !izinli(); $('hp-od').hidden = !izinli(); $('hs-bagis-kap').hidden = !izinli();
+    // Arşive katkı vermiş kişi, Odyo-DETECT kapalıyken de Arşivim'e (Ayarlar'daki kart) ve hesap silerken bağış seçeneğine ulaşır.
+    var arsivli = izinli() || katkiAcik();
+    $('od-giris').hidden = !izinli(); $('ayar-arsiv').hidden = !arsivli; $('hp-od').hidden = !izinli(); $('hs-bagis-kap').hidden = !arsivli;
     arsivimKip(location.hash === '#odyodetect/arsiv');
-    var kutu = $('od-acik'); if (kutu) kutu.checked = acik;
-    // Kapalıyken adresle gelen yönetici dışı kişi Vakalarım'a döner (değer ya da giriş durumu henüz bilinmiyorsa bekler)
+    modDugmeleri();
+    // İzin yokken adresle gelen kişi Vakalarım'a döner (değer ya da giriş durumu henüz bilinmiyorsa bekler)
     if (location.hash.indexOf('#odyodetect') === 0 && location.hash !== '#odyodetect/arsiv' && acikBilinen && yetkiBilinen && !izinli()) location.replace('#vakalarim');
-    try { window.dispatchEvent(new CustomEvent('odyo:odyodetect', { detail: acik })); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('odyo:odyodetect', { detail: mod })); } catch (e) {}
   }
   function dbBagla(d) {
     if (db || !d) return; db = d;
     db.collection('ayar').doc('odyodetect').onSnapshot(function (s) {
       if (!s.exists && s.metadata && s.metadata.fromCache) return;   // internetsiz ve önbellekte yok: son bilinen değer kalsın
-      acik = !!(s.exists && s.data() && s.data().acik === true); acikBilinen = true;
-      try { localStorage.setItem(ODA, acik ? '1' : '0'); } catch (e) {}
+      var v = s.exists ? (s.data() || {}) : {};
+      mod = MODLAR.indexOf(v.mod) >= 0 ? v.mod : (v.acik === true ? 'herkes' : 'yonetici'); acikBilinen = true;
+      try { localStorage.setItem(ODA, mod); } catch (e) {}
       gorunurluk();
     }, function () {});
   }
@@ -442,14 +452,19 @@
   window.addEventListener('odyo:db', function (e) { dbBagla(e.detail); });
   window.addEventListener('odyo:yetki', function (e) { yonetici = !!e.detail; yetkiBilinen = true; gorunurluk(); });
   window.addEventListener('hashchange', gorunurluk);
-  $('od-acik').addEventListener('change', function () {
-    var kutu = this, ac = kutu.checked, msg = $('od-acik-msg');
-    if (!db || !yonetici) { kutu.checked = acik; return; }
-    var zaman = window.firebase && window.firebase.firestore ? window.firebase.firestore.FieldValue.serverTimestamp() : new Date();
-    db.collection('ayar').doc('odyodetect').set({ acik: ac, guncelleme: zaman }).then(function () {
-      msg.textContent = ac ? 'Odyo-DETECT herkese açıldı.' : 'Odyo-DETECT kapatıldı; yalnızca yönetici görür.'; msg.className = 'msg ok';
-    }, function () { kutu.checked = acik; msg.textContent = 'Kaydedilemedi.'; msg.className = 'msg err'; });
+  function ODM(k) { var el = document.querySelector('#od-mod-metinler [data-k="od.mod.' + k + '"]'); return el ? el.textContent : k; }
+  MODLAR.forEach(function (m) {
+    var b = $('od-mod-' + m); if (!b) return;
+    b.addEventListener('click', function () {
+      var msg = $('od-acik-msg');
+      if (!db || !yonetici || m === mod) return;
+      var zaman = window.firebase && window.firebase.firestore ? window.firebase.firestore.FieldValue.serverTimestamp() : new Date();
+      db.collection('ayar').doc('odyodetect').set({ mod: m, acik: m === 'herkes', guncelleme: zaman }).then(function () {
+        msg.textContent = ODM('kayit.' + m); msg.className = 'msg ok';
+      }, function () { modDugmeleri(); msg.textContent = ODM('hata'); msg.className = 'msg err'; });
+    });
   });
+  modDugmeleri();
 
   /* ---------- arşiv katkısı (Aşama 7, 2026-12-05) ----------
      Ayarlar → "Odyo-DETECT arşivine katkı" (yalnızca bu cihaz, odybot:arsivKatki; varsayılan kapalı). Açıksa Odyo-DETECT'ten
@@ -796,7 +811,7 @@
   }
 
   // Testler için: bu dosyanın iç durumu dışarı açılmaz; yalnızca sıfırlama ve aç/kapa durumu.
-  window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; }, hesapSil: hesapSil, sunucu: sunucu,
+  window.OdyoDetect = { sifirla: sifirla, acik: function () { return mod === 'herkes'; }, mod: function () { return mod; }, hesapSil: hesapSil, sunucu: sunucu,
     arsiv: { durum: arsivDurum, senkron: senkron, yedekle: tekYedekle, mesgul: function () { return senkronda; }, hata: hataAciklama, metin: m,
       gorsel: fotoGorsel, izinli: function () { return izinli(); }, bilgi: arsivBilgi, uzaktan: arsivUzaktan,
       yedekAl: yedekAl, yedekGecerli: yedekGecerli, yedekYukle: yedekYukle } };

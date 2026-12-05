@@ -8,7 +8,7 @@
 // Ayarlar (servis, model, sınırlar, aç/kapa) tablo public.ayar → 'okuma' satırında (bkz. supabase/sql-editor.sql).
 // Servis değiştirmek: ayar.okuma.saglayici + model. Yeni servis ya da kendi modelin: aşağıdaki SAGLAYICILAR'a bir giriş.
 //
-// Akış: CORS → Firebase giriş belgesi (ID token) doğrulama → ayarlar → Firestore ayar/odyodetect (kapalıysa yalnızca yönetici)
+// Akış: CORS → Firebase giriş belgesi (ID token) doğrulama → ayarlar → Firestore ayar/odyodetect (mod: herkes / yonetici / kapali)
 //       → görsel denetimi (≤2 MB JPEG) → günlük hak (kota_al) → yapay zekâ → değerleri düzenle → yanıt.
 //       Yapay zekâ hata verirse hak geri verilir (kota_iade).
 // Arşiv (Aşama 7, 2026-12-05): { islem: "arsiv", gorsel, fis, esikler, onay } — kullanıcı Ayarlar'da katkıyı açtıysa,
@@ -91,14 +91,17 @@ async function sb(yol: string, govde?: unknown) {
   return t ? JSON.parse(t) : null;
 }
 
-// Firestore ayar/odyodetect { acik } — herkese açık okunur (yönetim paneli → Ayarlar'daki anahtar)
-async function firestoreAcik(): Promise<boolean> {
+// Firestore ayar/odyodetect { mod: herkes | yonetici | kapali, acik } — herkese açık okunur (yönetim paneli → Ayarlar).
+// Eski kayıt yalnızca acik içerir: true = herkes, false = yonetici. Okunamazsa en kısıtlı güvenli hâl: yonetici.
+async function firestoreMod(): Promise<"herkes" | "yonetici" | "kapali"> {
   try {
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJE}/databases/(default)/documents/ayar/odyodetect`);
-    if (!r.ok) return false;
+    if (!r.ok) return "yonetici";
     const j = await r.json();
-    return j?.fields?.acik?.booleanValue === true;
-  } catch { return false; }
+    const m = j?.fields?.mod?.stringValue;
+    if (m === "herkes" || m === "yonetici" || m === "kapali") return m;
+    return j?.fields?.acik?.booleanValue === true ? "herkes" : "yonetici";
+  } catch { return "yonetici"; }
 }
 
 // --- DUZEN BASI --- (testler/odyooku-test.mjs bu bloğu ayrıca dener; içinde dışarıya bağımlılık olmamalı)
@@ -216,7 +219,8 @@ Deno.serve(async (istek) => {
     ayar = satir?.[0]?.deger ?? {};
   } catch { return hata("SUNUCU", 500, koken); }
   if (ayar.acik === false) return hata("KAPALI", 503, koken);
-  if (!yonetici && !(await firestoreAcik())) return hata("KAPALI", 503, koken);
+  const mod = await firestoreMod();   // kapali: yönetici de okuyamaz; yonetici: yalnızca yönetici
+  if (mod === "kapali" || (mod === "yonetici" && !yonetici)) return hata("KAPALI", 503, koken);
   // Yeni hesap bekleme süresi (ayar.yeniHesapSaat): hesabın oluşturulma zamanı Firebase'den sorulur
   const bekle = Number(ayar.yeniHesapSaat ?? 0);
   if (!yonetici && bekle > 0) {
