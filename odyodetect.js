@@ -271,9 +271,69 @@
   $('od-onay').addEventListener('change', function () { $('od-onay-dev').disabled = !this.checked; });
   $('od-onay-dev').addEventListener('click', function () {
     if (!$('od-onay').checked || !durum || !durum.sonuc) return;
-    $('od-hazir-boyut').textContent = Math.max(1, Math.round(durum.sonuc.size / 1024)) + ' KB';
-    adimGoster(5);   // Aşama 3'te burada okuma başlayacak
+    adimGoster(5); oku();
   });
+
+  /* ---------- 5) Yapay zekâ ile okuma (Aşama 3, 2026-12-05) ----------
+     Yalnızca temizlenmiş JPEG gider (Supabase Edge Function "odyo-oku"; kod supabase/functions/odyo-oku/index.ts).
+     Kimlik: Firebase giriş belgesi (ID token). Sunucu görseli saklamaz. Sonuç durum.okuma'da (Aşama 4: kontrol ekranı). */
+  var OKUMA_ADRESI = 'https://qyfdfbkwxywovbuvmtsg.supabase.co/functions/v1/odyo-oku';
+  var FREK = [125, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000];
+  function okumaEkran(tur, metin) {
+    $('od-ok-baslik').textContent = m(tur === 'bekle' ? 'bOkunuyor' : tur === 'tamam' ? 'bOkundu' : 'bHata');
+    $('od-ok-metin').textContent = metin || '';
+    $('od-ok-metin').classList.toggle('od-uyari', tur === 'hata');
+    $('od-sonuc').hidden = tur !== 'tamam'; $('od-ok-not').hidden = tur !== 'tamam';
+    $('od-tekrar').hidden = tur !== 'hata' || /GIRIS|DOGRULANMAMIS|KAPALI|KOTA|YENI_HESAP|BUYUK/.test(okumaKod);
+    $('od-giris-git').hidden = !(tur === 'hata' && (okumaKod === 'GIRIS_YOK' || okumaKod === 'GIRIS'));
+  }
+  var okumaKod = '', okumaNo = 0;
+  function hataYaz(kod) { okumaKod = kod; var el = KOK.querySelector('[data-k="od.m.e.' + kod + '"]'); okumaEkran('hata', el ? el.textContent : m('e.DIGER')); }
+  function veriUrl(blob) {
+    return new Promise(function (ok, red) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = red; r.readAsDataURL(blob); });
+  }
+  function oku() {
+    if (!durum || !durum.sonuc) return;
+    var no = ++okumaNo, d = durum; okumaKod = '';
+    var kul = null; try { kul = window.firebase && window.firebase.auth ? window.firebase.auth().currentUser : null; } catch (e) {}
+    if (!kul) { hataYaz('GIRIS_YOK'); return; }
+    okumaEkran('bekle', m('okunuyor'));
+    Promise.all([kul.getIdToken(), veriUrl(d.sonuc)]).then(function (r) {
+      return fetch(OKUMA_ADRESI, { method: 'POST', headers: { 'Authorization': 'Bearer ' + r[0], 'Content-Type': 'application/json' }, body: JSON.stringify({ gorsel: r[1] }) })
+        .then(function (y) { return y.json().catch(function () { return {}; }).then(function (j) { return { durum: y.status, j: j }; }); },
+          function () { return { durum: 0, j: { hata: 'AG' } }; });
+    }).then(function (s) {
+      if (no !== okumaNo || durum !== d) return;   // bu arada sayfadan çıkıldı ya da yeniden başlandı
+      if (s.durum !== 200 || !s.j || !Array.isArray(s.j.noktalar)) { hataYaz((s.j && s.j.hata) || 'DIGER'); return; }
+      d.okuma = { noktalar: s.j.noktalar, ham: s.j.ham || [], model: s.j.model || '', saglayici: s.j.saglayici || '' };
+      if (!s.j.noktalar.length) { okumaEkran('hata', m('hicYok')); return; }
+      tabloCiz(s.j.noktalar);
+      var t = m('okundu').replace('{n}', s.j.noktalar.length);
+      if (typeof s.j.kalan === 'number') t += ' ' + m('kalan').replace('{n}', Math.max(0, s.j.kalan));
+      okumaEkran('tamam', t);
+    }, function () { if (no === okumaNo && durum === d) hataYaz('DIGER'); });
+  }
+  function tabloCiz(noktalar) {
+    var kap = $('od-sonuc'); kap.textContent = '';
+    ['sag', 'sol'].forEach(function (kulak) {
+      var bu = noktalar.filter(function (n) { return n.kulak === kulak; });
+      if (!bu.length) return;
+      var fr = FREK.filter(function (f) { return bu.some(function (n) { return n.frekans === f; }); });
+      var tablo = document.createElement('table'); tablo.className = 'od-tablo od-' + kulak;
+      var bas = tablo.insertRow(); var b0 = document.createElement('th'); b0.textContent = m(kulak); bas.appendChild(b0);
+      fr.forEach(function (f) { var th = document.createElement('th'); th.textContent = f >= 1000 ? (f / 1000) + 'k' : String(f); bas.appendChild(th); });
+      ['hava', 'kemik'].forEach(function (yol) {
+        var tr = tablo.insertRow(), th = document.createElement('th'); th.textContent = m(yol); tr.appendChild(th);
+        fr.forEach(function (f) {
+          var n = bu.filter(function (x) { return x.yol === yol && x.frekans === f; })[0], td = tr.insertCell();
+          td.textContent = n ? n.db + (n.maskeli ? 'M' : '') + (n.yanitYok ? '↓' : '') : '–';
+        });
+      });
+      var sar = document.createElement('div'); sar.className = 'od-tablo-kap'; sar.appendChild(tablo); kap.appendChild(sar);
+    });
+    var not = document.createElement('p'); not.className = 'note'; not.textContent = m('tabloNot'); kap.appendChild(not);
+  }
+  $('od-tekrar').addEventListener('click', oku);
 
   /* ---------- gezinme ---------- */
   KOK.querySelectorAll('[data-od-geri]').forEach(function (b) {
@@ -301,6 +361,7 @@
   function dbBagla(d) {
     if (db || !d) return; db = d;
     db.collection('ayar').doc('odyodetect').onSnapshot(function (s) {
+      if (!s.exists && s.metadata && s.metadata.fromCache) return;   // internetsiz ve önbellekte yok: son bilinen değer kalsın
       acik = !!(s.exists && s.data() && s.data().acik === true); acikBilinen = true;
       try { localStorage.setItem(ODA, acik ? '1' : '0'); } catch (e) {}
       gorunurluk();

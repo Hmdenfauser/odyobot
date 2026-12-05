@@ -1,0 +1,4 @@
+# Supabase CLI ayarı (yalnızca komut satırından yayınlarken okunur).
+# odyo-oku girişi Firebase ile doğrular; Supabase'in kendi JWT denetimi kapalı olmalı.
+[functions.odyo-oku]
+verify_jwt = false

@@ -1,0 +1,221 @@
+// OdyoBOT · Odyo-DETECT · Supabase Edge Function "odyo-oku" (Aşama 3, 2026-12-05)
+// Temizlenmiş odyogram görselini alır, yapay zekâya okutur, yalnızca eşik değerlerini (JSON) döndürür.
+// Görsel hiçbir yere kaydedilmez ve günlüğe yazılmaz; yalnızca istek süresince bellekte durur.
+//
+// Gizli bilgiler YALNIZCA Supabase → Edge Functions → Secrets'ta durur (koda/GitHub'a yazılmaz):
+//   OPENAI_API_KEY             OpenAI anahtarı
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   Supabase kendiliğinden verir
+// Ayarlar (servis, model, sınırlar, aç/kapa) tablo public.ayar → 'okuma' satırında (bkz. supabase-rules.sql).
+// Servis değiştirmek: ayar.okuma.saglayici + model. Yeni servis ya da kendi modelin: aşağıdaki SAGLAYICILAR'a bir giriş.
+//
+// Akış: CORS → Firebase giriş belgesi (ID token) doğrulama → ayarlar → Firestore ayar/odyodetect (kapalıysa yalnızca yönetici)
+//       → görsel denetimi (≤2 MB JPEG) → günlük hak (kota_al) → yapay zekâ → değerleri düzenle → yanıt.
+//       Yapay zekâ hata verirse hak geri verilir (kota_iade).
+// Yayın: "Verify JWT" KAPALI olmalı (giriş Firebase ile; Supabase girişi kullanılmıyor). Bkz. config.toml.
+
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
+
+const FIREBASE_PROJE = "odyobot-c7a30";
+// Firebase web anahtarı gizli değildir (firebase-config.js ile aynı, herkese açık tanımlayıcı)
+const FIREBASE_WEB_ANAHTAR = "AIzaSyAKs-ivOXgbQtY9ee20x9m5peLzvOUKsmY";
+const YONETICI_UID = "gkXwWVHUirZTWZd7gYwRUqXUCUv2"; // firebase-config.js ve firestore.rules ile aynı
+const IZINLI_KOKENLER = ["https://odyobot.com", "https://www.odyobot.com", "http://127.0.0.1:8765", "http://localhost:8765"];
+const EN_COK_GORSEL = 2 * 1024 * 1024; // 2 MB (çözülmüş)
+const YAPAY_ZEKA_SURE = 90_000; // ms
+
+const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
+
+function cors(koken: string | null): Record<string, string> {
+  const k = koken && IZINLI_KOKENLER.includes(koken) ? koken : IZINLI_KOKENLER[0];
+  return {
+    "Access-Control-Allow-Origin": k,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin",
+  };
+}
+function yanit(govde: unknown, durum: number, koken: string | null) {
+  return new Response(JSON.stringify(govde), { status: durum, headers: { ...cors(koken), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+}
+function hata(kod: string, durum: number, koken: string | null) { return yanit({ hata: kod }, durum, koken); }
+
+async function ozet(metin: string) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(metin));
+  return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// Supabase REST (service_role ile; tarayıcıdan bu tablolara erişim yok)
+const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SB_ANAHTAR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+async function sb(yol: string, govde?: unknown) {
+  const r = await fetch(SB_URL + "/rest/v1/" + yol, {
+    method: govde === undefined ? "GET" : "POST",
+    headers: { apikey: SB_ANAHTAR, Authorization: "Bearer " + SB_ANAHTAR, "Content-Type": "application/json" },
+    body: govde === undefined ? undefined : JSON.stringify(govde),
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error("SB:" + t.slice(0, 200));
+  return t ? JSON.parse(t) : null;
+}
+
+// Firestore ayar/odyodetect { acik } — herkese açık okunur (yönetim paneli → Ayarlar'daki anahtar)
+async function firestoreAcik(): Promise<boolean> {
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJE}/databases/(default)/documents/ayar/odyodetect`);
+    if (!r.ok) return false;
+    const j = await r.json();
+    return j?.fields?.acik?.booleanValue === true;
+  } catch { return false; }
+}
+
+// --- DUZEN BASI --- (testler/odyooku-test.mjs bu bloğu ayrıca dener; içinde dışarıya bağımlılık olmamalı)
+const FREKANSLAR = [125, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000];
+function noktalariDuzenle(ham: unknown) {
+  const liste = Array.isArray(ham) ? ham : [];
+  const sonuc: { kulak: string; yol: string; frekans: number; db: number; maskeli: boolean; yanitYok: boolean }[] = [];
+  const gorulen = new Set<string>();
+  for (const n of liste.slice(0, 200)) {
+    if (!n || typeof n !== "object") continue;
+    const o = n as Record<string, unknown>;
+    const kulak = o.kulak === "sag" || o.kulak === "sol" ? o.kulak : null;
+    const yol = o.yol === "hava" || o.yol === "kemik" ? o.yol : null;
+    const f = Number(o.frekans), d = Number(o.db);
+    if (!kulak || !yol || !Number.isFinite(f) || !Number.isFinite(d)) continue;
+    // En yakın standart frekans (±%8 içinde), değilse at
+    let frekans = 0;
+    for (const s of FREKANSLAR) if (Math.abs(f - s) <= s * 0.08) frekans = s;
+    if (!frekans) continue;
+    const db = Math.round(d / 5) * 5;
+    if (db < -10 || db > 120) continue;
+    const anahtar = kulak + "|" + yol + "|" + frekans;
+    if (gorulen.has(anahtar)) continue; // aynı yerde ikinci sembol: ilki kalır (kontrol ekranında düzeltilir)
+    gorulen.add(anahtar);
+    sonuc.push({ kulak, yol, frekans, db, maskeli: o.maskeli === true, yanitYok: o.yanitYok === true });
+  }
+  return sonuc;
+}
+// --- DUZEN SONU ---
+
+// Yapay zekâ servisleri. Her biri: (görsel data URL, model, ayar) → ham nokta listesi. Yeni servis buraya eklenir.
+const YONERGE = `This is a pure-tone audiogram image (hand-drawn or printed). Report ONLY the marked thresholds; no interpretation or diagnosis.
+For every symbol give: kulak (sag = right, sol = left), yol (hava = air, kemik = bone), frekans in Hz, db (dB HL, multiple of 5), maskeli (true/false), yanitYok (no response, true/false).
+Standard symbols: O right air, X left air, < right bone, > left bone, Δ right masked air, □ left masked air, [ right masked bone, ] left masked bone. A downward slanted arrow attached to a symbol = no response (threshold = level of the symbol).
+If colour is used: red = right, blue = left. Without colour decide by symbol shape; if the form has two separate graphs, use their titles (R/L, Rechts/Links).
+Bone symbols are drawn beside the frequency line: assign them to the nearest frequency. Include inter-octave frequencies (750, 1500, 3000, 6000) if plotted. Read the dB labels printed on the left of each graph.`;
+const SEMA = { type: "object", additionalProperties: false, required: ["noktalar"], properties: { noktalar: { type: "array", items: {
+  type: "object", additionalProperties: false, required: ["kulak", "yol", "frekans", "db", "maskeli", "yanitYok"],
+  properties: { kulak: { type: "string", enum: ["sag", "sol"] }, yol: { type: "string", enum: ["hava", "kemik"] },
+    frekans: { type: "integer" }, db: { type: "integer" }, maskeli: { type: "boolean" }, yanitYok: { type: "boolean" } } } } } };
+
+type Saglayici = (gorsel: string, model: string, ayar: Record<string, unknown>, sinyal: AbortSignal) => Promise<unknown>;
+const SAGLAYICILAR: Record<string, Saglayici> = {
+  openai: async (gorsel, model, _ayar, sinyal) => {
+    const anahtar = Deno.env.get("OPENAI_API_KEY");
+    if (!anahtar) throw new Error("ANAHTAR_YOK");
+    const r = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST", signal: sinyal,
+      headers: { Authorization: "Bearer " + anahtar, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model, store: false,
+        input: [{ role: "user", content: [{ type: "input_image", image_url: gorsel, detail: "high" }, { type: "input_text", text: YONERGE }] }],
+        text: { format: { type: "json_schema", name: "odyogram", schema: SEMA, strict: true } },
+      }),
+    });
+    if (!r.ok) throw new Error("OPENAI_" + r.status);
+    const j = await r.json();
+    const metin = j.output_text ?? (j.output ?? []).flatMap((o: { content?: { type: string; text?: string }[] }) => o.content ?? []).find((c: { type: string }) => c.type === "output_text")?.text;
+    return JSON.parse(metin ?? "{}").noktalar;
+  },
+  // İleride kendi modelin: ayar.okuma = {"saglayici": "ozel", "model": "<ad>", "url": "https://..."}; anahtar secrets'ta OZEL_MODEL_ANAHTARI.
+  ozel: async (gorsel, model, ayar, sinyal) => {
+    const url = String(ayar.url ?? "");
+    if (!url.startsWith("https://")) throw new Error("OZEL_URL_YOK");
+    const r = await fetch(url, {
+      method: "POST", signal: sinyal,
+      headers: { Authorization: "Bearer " + (Deno.env.get("OZEL_MODEL_ANAHTARI") ?? ""), "Content-Type": "application/json" },
+      body: JSON.stringify({ model, gorsel }),
+    });
+    if (!r.ok) throw new Error("OZEL_" + r.status);
+    return (await r.json()).noktalar;
+  },
+};
+
+Deno.serve(async (istek) => {
+  const koken = istek.headers.get("Origin");
+  if (istek.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(koken) });
+  if (istek.method !== "POST") return hata("YONTEM", 405, koken);
+  if (koken && !IZINLI_KOKENLER.includes(koken)) return hata("KOKEN", 403, koken);
+
+  // 1) Giriş: Firebase ID token (imza, proje, süre)
+  const belge = (istek.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  let uid = "", dogrulandi = false;
+  try {
+    const { payload } = await jwtVerify(belge, JWKS, { issuer: "https://securetoken.google.com/" + FIREBASE_PROJE, audience: FIREBASE_PROJE });
+    uid = String(payload.sub ?? "");
+    const saglayici = (payload.firebase as { sign_in_provider?: string } | undefined)?.sign_in_provider;
+    dogrulandi = payload.email_verified === true || saglayici === "google.com";
+  } catch { return hata("GIRIS", 401, koken); }
+  if (!uid) return hata("GIRIS", 401, koken);
+  const yonetici = uid === YONETICI_UID;
+  if (!dogrulandi && !yonetici) return hata("DOGRULANMAMIS", 403, koken);
+
+  // 2) Ayarlar
+  let ayar: Record<string, unknown>;
+  try {
+    const satir = await sb("ayar?anahtar=eq.okuma&select=deger");
+    ayar = satir?.[0]?.deger ?? {};
+  } catch { return hata("SUNUCU", 500, koken); }
+  if (ayar.acik === false) return hata("KAPALI", 503, koken);
+  if (!yonetici && !(await firestoreAcik())) return hata("KAPALI", 503, koken);
+  // Yeni hesap bekleme süresi (ayar.yeniHesapSaat): hesabın oluşturulma zamanı Firebase'den sorulur
+  const bekle = Number(ayar.yeniHesapSaat ?? 0);
+  if (!yonetici && bekle > 0) {
+    try {
+      const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FIREBASE_WEB_ANAHTAR, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: belge }) });
+      const olusturma = Number((await r.json())?.users?.[0]?.createdAt ?? 0);
+      if (!olusturma || Date.now() - olusturma < bekle * 3600_000) return hata("YENI_HESAP", 403, koken);
+    } catch { return hata("SUNUCU", 500, koken); }
+  }
+
+  // 3) Görsel: JSON { gorsel: "data:image/jpeg;base64,..." }, ≤ 2 MB, gerçekten JPEG
+  const uzunluk = Number(istek.headers.get("Content-Length") ?? 0);
+  if (uzunluk > EN_COK_GORSEL * 1.4 + 1000) return hata("BUYUK", 413, koken);
+  let gorsel = "";
+  try { gorsel = String((await istek.json())?.gorsel ?? ""); } catch { return hata("ISTEK", 400, koken); }
+  const on = "data:image/jpeg;base64,";
+  if (!gorsel.startsWith(on)) return hata("BICIM", 400, koken);
+  let bayt: Uint8Array;
+  try { bayt = Uint8Array.from(atob(gorsel.slice(on.length, on.length + 16)), (c) => c.charCodeAt(0)); } catch { return hata("BICIM", 400, koken); }
+  if (bayt[0] !== 0xff || bayt[1] !== 0xd8 || bayt[2] !== 0xff) return hata("BICIM", 400, koken);
+  if ((gorsel.length - on.length) * 0.75 > EN_COK_GORSEL) return hata("BUYUK", 413, koken);
+
+  // 4) Günlük hak
+  const kim = await ozet(uid);
+  const kisi = yonetici ? 1000 : Number(ayar.kisiGunluk ?? 3);
+  const toplam = Number(ayar.toplamGunluk ?? 100);
+  let kalan = 0;
+  try { kalan = await sb("rpc/kota_al", { p_kim: kim, p_kisi: kisi, p_toplam: toplam }); }
+  catch (e) {
+    const m = String((e as Error).message);
+    if (m.includes("KOTA_KISI")) return hata("KOTA_KISI", 429, koken);
+    if (m.includes("KOTA_TOPLAM")) return hata("KOTA_TOPLAM", 429, koken);
+    return hata("SUNUCU", 500, koken);
+  }
+
+  // 5) Yapay zekâ
+  const saglayiciAd = String(ayar.saglayici ?? "openai"), model = String(ayar.model ?? "");
+  const calistir = SAGLAYICILAR[saglayiciAd];
+  const iptal = new AbortController(); const sayac = setTimeout(() => iptal.abort(), YAPAY_ZEKA_SURE);
+  try {
+    if (!calistir || !model) throw new Error("AYAR");
+    const ham = await calistir(gorsel, model, ayar, iptal.signal);
+    const noktalar = noktalariDuzenle(ham);
+    return yanit({ noktalar, ham: Array.isArray(ham) ? ham.slice(0, 200) : [], model, saglayici: saglayiciAd, kalan: yonetici ? null : kalan }, 200, koken);
+  } catch (e) {
+    console.error("okuma hatası:", String((e as Error).message).slice(0, 120)); // görsel ya da kimlik yazılmaz
+    try { await sb("rpc/kota_iade", { p_kim: kim }); } catch { /* yoksay */ }
+    return hata(iptal.signal.aborted ? "ZAMAN" : "OKUMA", 502, koken);
+  } finally { clearTimeout(sayac); }
+});

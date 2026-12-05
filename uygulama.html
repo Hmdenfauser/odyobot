@@ -5,7 +5,7 @@
 <!-- Güvenlik kuralı (CSP): yalnızca kendi dosyalarımız ve Firebase adresleri çalışabilir/bağlanabilir.
      GitHub Pages sunucu başlığı göndermeye izin vermediği için meta satırı olarak yazıldı.
      Firebase'e yeni bir servis eklenirse (ör. Storage) adresi connect-src'ye eklenmeli. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://odyobot-c7a30.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://qyfdfbkwxywovbuvmtsg.supabase.co https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://odyobot-c7a30.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>OdyoBOT</title>
@@ -1435,11 +1435,14 @@
       </div>
 
       <div class="stack" id="od-a5" hidden>
-        <div class="card">
-          <h3 data-k="od.hazirBaslik">Görsel hazır</h3>
-          <p data-k="od.hazirMetin">Temizlenmiş görsel hazırlandı. Okuma bölümü yakında eklenecek; şimdilik hiçbir yere gönderilmedi.</p>
-          <p class="note"><span data-k="od.boyut">Boyut:</span> <span id="od-hazir-boyut"></span></p>
+        <div class="card stack">
+          <h3 id="od-ok-baslik"></h3>
+          <p class="od-durum" id="od-ok-metin" role="status"></p>
+          <div class="stack" id="od-sonuc" hidden></div>
+          <p class="note" id="od-ok-not" hidden data-k="od.okNot">Bunlar yapay zekânın ilk okumasıdır, yanlış olabilir. Odyogramla karşılaştırıp düzeltme ekranı bir sonraki aşamada eklenecek.</p>
         </div>
+        <button class="btn primary" type="button" id="od-tekrar" hidden data-k="od.tekrar">Yeniden dene</button>
+        <a class="btn" id="od-giris-git" href="#ayarlar" hidden data-k="od.girisGit">Giriş yap</a>
         <button class="btn" type="button" id="od-yeniden" data-k="od.yeniden">Başka bir görselle başla</button>
       </div>
 
@@ -1453,6 +1456,30 @@
         <span data-k="od.m.taraniyor">Yazılar taranıyor (ilk seferde dil dosyası iner, biraz sürebilir)…</span>
         <span data-k="od.m.karartildi">{n} yazı karartıldı. Yine de görseli dikkatlice kontrol et.</span>
         <span data-k="od.m.yaziYok">Karartılacak yazı bulunmadı. Yine de görseli dikkatlice kontrol et.</span>
+        <span data-k="od.m.bOkunuyor">Okunuyor</span>
+        <span data-k="od.m.bOkundu">Okunan değerler</span>
+        <span data-k="od.m.bHata">Okunamadı</span>
+        <span data-k="od.m.okunuyor">Görsel gönderildi, yapay zekâ okuyor. Bu 30–60 saniye sürebilir; sayfadan ayrılma.</span>
+        <span data-k="od.m.okundu">{n} nokta okundu.</span>
+        <span data-k="od.m.hicYok">Görselde eşik değeri bulunamadı. Kırpmanın grafiği tam içerdiğinden emin olup yeniden dene.</span>
+        <span data-k="od.m.kalan">Bugün kalan okuma hakkın: {n}.</span>
+        <span data-k="od.m.sag">Sağ kulak</span>
+        <span data-k="od.m.sol">Sol kulak</span>
+        <span data-k="od.m.hava">Hava</span>
+        <span data-k="od.m.kemik">Kemik</span>
+        <span data-k="od.m.tabloNot">M: maskeli · ↓: yanıt yok</span>
+        <span data-k="od.m.e.GIRIS_YOK">Okuma için giriş yapman gerekiyor.</span>
+        <span data-k="od.m.e.GIRIS">Oturumun doğrulanamadı. Çıkış yapıp yeniden giriş yap.</span>
+        <span data-k="od.m.e.DOGRULANMAMIS">Okuma için e-posta adresini doğrulaman gerekiyor (Ayarlar → Hesabım).</span>
+        <span data-k="od.m.e.YENI_HESAP">Yeni açılan hesaplar ilk 24 saat okuma yapamaz.</span>
+        <span data-k="od.m.e.KAPALI">Odyo-DETECT şu an kapalı.</span>
+        <span data-k="od.m.e.KOTA_KISI">Bugünkü okuma hakkın doldu. Yarın yeniden deneyebilirsin.</span>
+        <span data-k="od.m.e.KOTA_TOPLAM">Bugün için genel okuma sınırı doldu. Yarın yeniden deneyebilirsin.</span>
+        <span data-k="od.m.e.BUYUK">Görsel çok büyük, gönderilemedi.</span>
+        <span data-k="od.m.e.ZAMAN">Okuma çok uzun sürdü. Hakkın geri verildi; yeniden dene.</span>
+        <span data-k="od.m.e.OKUMA">Okuma yapılamadı. Hakkın geri verildi; yeniden dene.</span>
+        <span data-k="od.m.e.AG">Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene.</span>
+        <span data-k="od.m.e.DIGER">Bir sorun oldu. Biraz sonra yeniden dene.</span>
         <span data-k="od.m.taramaHata">Yazı taraması yapılamadı (internet gerekebilir). Kişisel bilgileri parmağınla boyayarak kapat.</span>
       </div>
     </div>
