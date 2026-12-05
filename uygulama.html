@@ -1577,19 +1577,59 @@
 
   <section id="vakalarim" data-tab hidden>
     <div class="stack">
-      <div class="stack" style="gap:6px" id="v-ust">
-        <h2 data-k="vakalarim.baslik">Vakalarım</h2>
-        <p class="lead" data-k="vakalarim.lead">Odyometri vakalarının kaydı. Kayıtlar bu cihazda saklanır; istersen aşağıdaki anahtarla hesabına şifreli yedekleyebilirsin.</p>
+      <!-- Vakalarım yeniden tasarım (2026-12-05): üst bölge (ana sayfadaki gibi), sayılar, iki büyük işlem; altta liste ve yedek -->
+      <div class="ana-hero vk-hero" id="v-ust">
+        <div class="vk-hero-ust">
+          <h2 data-k="vakalarim.baslik">Vakalarım</h2>
+          <button type="button" class="vk-durum" id="v-durum-cip" hidden></button>
+        </div>
+        <p class="ana-alt-baslik" data-k="vakalarim.lead">Odyometri vakalarının kaydı. Kayıtlar bu cihazda saklanır.</p>
+        <div class="vk-istat" id="v-istat" aria-live="polite">
+          <div class="vk-istat-k"><b id="v-ist-toplam">0</b><span data-k="vakalarim.ist.toplam">vaka</span></div>
+          <div class="vk-istat-k"><b id="v-ist-ay">0</b><span data-k="vakalarim.ist.ay">bu ay</span></div>
+          <div class="vk-istat-k"><b id="v-ist-son">–</b><span data-k="vakalarim.ist.son">son kayıt</span></div>
+        </div>
+        <div class="vk-islem">
+          <button class="vk-islem-k ana" type="button" id="v-yeni">
+            <span class="vk-islem-simge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            <span class="vk-islem-yazi"><b data-k="vakalarim.yeni">Yeni vaka</b><small data-k="vakalarim.yeniAlt">Eşikleri elle gir</small></span>
+          </button>
+          <a class="vk-islem-k od-giris" id="od-giris" href="#odyodetect" hidden>
+            <span class="vk-islem-simge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 14l3-3 3 2 4-4"/></svg></span>
+            <span class="vk-islem-yazi"><b data-k="vakalarim.odyodetect">Odyogramdan oku</b><small data-k="vakalarim.odyodetectAlt">Odyo-DETECT</small></span>
+          </a>
+        </div>
       </div>
 
       <!-- Liste görünümü -->
-      <div class="stack" id="v-liste-ekran">
-        <button class="btn primary" type="button" id="v-yeni">Yeni vaka ekle</button>
-        <a class="btn od-giris" id="od-giris" href="#odyodetect" hidden data-k="vakalarim.odyodetect">Odyogramdan oku (Odyo-DETECT)</a>
+      <div class="stack vk-liste-ekran" id="v-liste-ekran">
         <div class="hatirlatma" id="v-hatirlatma" role="status" hidden>
           <span id="v-hatirlatma-metin"></span>
           <button class="linkbtn" type="button" id="v-hatirlatma-kapat">Kapat</button>
         </div>
+        <section class="vk-bolum">
+          <div class="vk-bolum-bas liste-bas">
+            <h3 data-k="vakalarim.listeBaslik">Kayıtlı vakalar</h3><span class="kicker" id="v-sayi" hidden></span>
+            <button class="vk-kucuk" type="button" id="v-senkron" hidden>Senkronize et</button>
+            <button class="vk-kucuk" type="button" id="v-sec" aria-pressed="false" hidden>Seç</button>
+          </div>
+          <div class="ara-kutu vk-ara" role="search" id="v-ara-kap" hidden>
+            <svg class="ara-simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/></svg>
+            <input id="v-ara" type="search" autocomplete="off" aria-label="Vaka ara" placeholder="Vaka kimliğinde ara">
+          </div>
+          <div class="secim-bar" id="v-secim-bar" hidden>
+          <span class="note" id="v-secim-metin" data-k="vakalarim.secimNot">OdyoBOT'a göndermek ya da silmek istediğin vakalara dokun.</span>
+          <div class="admin-bar">
+            <button class="btn primary" type="button" id="v-bota" disabled>OdyoBOT'a gönder</button>
+            <button class="btn" type="button" id="v-coklu-sil" disabled>Sil</button>
+            <button class="btn" type="button" id="v-secim-vazgec">Vazgeç</button>
+          </div>
+        </div>
+          <div class="board vk-board" id="v-liste"><div class="empty">Yükleniyor…</div></div>
+        </section>
+
+        <section class="vk-bolum">
+          <div class="vk-bolum-bas"><h3 data-k="vakalarim.yedekBolum">Yedek ve eşitleme</h3></div>
         <!-- Vakalarımı hesabımla eşitle (2026-12-05; vaka-esitle.js). İsteğe bağlı, varsayılan kapalı. -->
         <div class="card v-esit" id="v-esit">
           <label class="yp-anahtar"><input type="checkbox" role="switch" id="v-esit-acik"><span data-k="vakalarim.esit.anahtar">Vakalarımı hesabımla eşitle</span></label>
@@ -1610,17 +1650,6 @@
             <span data-k="vakalarim.esit.silHata">Sunucudaki yedek silinemedi. Anahtarı açıp kapatarak yeniden dene.</span>
           </div>
         </div>
-        <div class="row liste-bas"><h3 data-k="vakalarim.listeBaslik">Kayıtlı vakalar</h3><span class="kicker" id="v-sayi"></span><button class="btn kucuk-btn" type="button" id="v-senkron" hidden>Senkronize et</button><button class="btn kucuk-btn" type="button" id="v-sec" aria-pressed="false" hidden>Seç</button></div>
-        <div class="secim-bar" id="v-secim-bar" hidden>
-          <span class="note" id="v-secim-metin" data-k="vakalarim.secimNot">OdyoBOT'a göndermek ya da silmek istediğin vakalara dokun.</span>
-          <div class="admin-bar">
-            <button class="btn primary" type="button" id="v-bota" disabled>OdyoBOT'a gönder</button>
-            <button class="btn" type="button" id="v-coklu-sil" disabled>Sil</button>
-            <button class="btn" type="button" id="v-secim-vazgec">Vazgeç</button>
-          </div>
-        </div>
-        <div class="board" id="v-liste"><div class="empty">Yükleniyor…</div></div>
-
         <details class="compose" id="v-yedek">
           <summary data-k="vakalarim.yedekBaslik">Yedekle / Geri yükle</summary>
           <div class="yedek-ic">
@@ -1644,6 +1673,7 @@
             <div class="msg" id="v-yedek-msg" role="status"></div>
           </div>
         </details>
+        </section>
       </div>
 
       <!-- Tek vaka görünümü (form veya ayrıntı) -->
@@ -1884,12 +1914,21 @@
 
       <!-- Kaydetme bildirimleri (ekranın üstünde kısa süre görünür): yalnızca yöneticiye görünür, buradan düzenlenir. {n} yerine sayı gelir. -->
       <details class="compose b-metinler" id="v-metinler">
-        <summary>Vaka kaydetme bildirimleri (yönetici)</summary>
+        <summary>Vakalarım yazıları ve bildirimleri (yönetici)</summary>
         <div class="yedek-ic">
           <p data-k="vakalarim.b.kaydedildi" data-m="kaydedildi">Vaka kaydedildi.</p>
           <p data-k="vakalarim.b.guncellendi" data-m="guncellendi">Değişiklikler kaydedildi.</p>
           <p data-k="vakalarim.b.hataAlan" data-m="hataAlan">Kaydedilmedi: kırmızı alanları düzelt ({n} alan).</p>
           <p data-k="vakalarim.b.hataKimlik" data-m="hataKimlik">Kaydedilmedi: vaka kimliği gerekli.</p>
+          <p data-k="vakalarim.l.durumEsit" data-m="durumEsit">Hesapla eşitleniyor</p>
+          <p data-k="vakalarim.l.durumYerel" data-m="durumYerel">Yalnızca bu cihazda</p>
+          <p data-k="vakalarim.l.bos" data-m="bos">Henüz kayıtlı vaka yok</p>
+          <p data-k="vakalarim.l.bosAlt" data-m="bosAlt">"Yeni vaka" ile ilk vakanı ekle. Kayıtlar yalnızca bu cihazda tutulur.</p>
+          <p data-k="vakalarim.l.araBos" data-m="araBos">Aramaya uyan vaka yok.</p>
+          <p data-k="vakalarim.l.konusma" data-m="konusma">Konuşma</p>
+          <p data-k="vakalarim.l.gorselSayi" data-m="gorselSayi">{n} görüntü</p>
+          <p data-k="vakalarim.l.gonder" data-m="gonder">OdyoBOT'a gönder</p>
+          <p data-k="vakalarim.l.duzenle" data-m="duzenle">Düzenle</p>
           <p data-k="vakalarim.b.hataDepo" data-m="hataDepo">Kaydedilemedi. Tarayıcının depolama alanı dolu ya da kapalı olabilir (örneğin gizli sekmede).</p>
         </div>
       </details>

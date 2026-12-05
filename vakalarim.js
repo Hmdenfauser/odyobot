@@ -843,36 +843,77 @@
     else if (ekran === 'detay') { var eski = $('v-arsiv'), v = bul(acikId), yeni = v && arsivKarti(v); if (eski && yeni) eski.replaceWith(yeni); else if (!eski && yeni) ayrintiCiz(); }
   });
 
+  /* ---------- liste ekranı (yeniden tasarım 2026-12-05) ---------- */
+  var araMetin = '';
+  function kucuk(t) { return String(t || '').toLocaleLowerCase('tr'); }
+  function buyukBas(t) { t = String(t || ''); return t.charAt(0).toLocaleUpperCase('tr') + t.slice(1); }
+  var AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  function kisaTarih(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? (+m[3]) + ' ' + AYLAR[+m[2] - 1] : '–'; }
+  function esitAcik() { try { return !!(JSON.parse(localStorage.getItem('odybot:vakaEsitle') || '{}') || {}).acik; } catch (e) { return false; } }
+  function ustCiz() {
+    var simdi = U.todayISO().slice(0, 7), son = '';
+    vakalar.forEach(function (v) { if (v.tarih && v.tarih > son) son = v.tarih; });
+    $('v-ist-toplam').textContent = vakalar.length;
+    $('v-ist-ay').textContent = vakalar.filter(function (v) { return (v.tarih || '').slice(0, 7) === simdi; }).length;
+    $('v-ist-son').textContent = son ? kisaTarih(son) : '–';
+    var cip = $('v-durum-cip'), acik = esitAcik();
+    cip.hidden = false; cip.classList.toggle('acik', acik);
+    cip.textContent = BM(acik ? 'durumEsit' : 'durumYerel');
+  }
+  $('v-durum-cip').addEventListener('click', function () { var el = $('v-esit'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  $('v-esit-acik').addEventListener('change', function () { setTimeout(ustCiz, 0); });
+  $('v-ara').addEventListener('input', function () { araMetin = kucuk($('v-ara').value.trim()); listeCiz(); });
+  // Kartta yapılan testlerin kısa adları (çip)
+  function testCipleri(v) {
+    var c = [];
+    if (ekVarMi(v)) c.push(BM('konusma'));
+    TESTLER.forEach(function (m) {
+      var x = v[m.alan]; if (!x || !(m.ozet && m.ozet(x))) return;
+      c.push(m.alan === 'ekler' ? BM('gorselSayi').replace('{n}', x.length) : m.baslik());
+    });
+    return c;
+  }
+  function kulakSatiri(v, k) {
+    var t = kulakBos(v, k) ? 'eşik yok' : Hesap.kisaOzet(Hesap.degerlendir(v.esik[k], ptaTur));
+    return h('div', { 'class': 'vkart-kulak ' + k }, [h('b', { text: KULAK_AD[k] }), h('span', { text: buyukBas(t) })]);
+  }
   function listeCiz() {
     var box = $('v-liste');
     $('v-sayi').textContent = vakalar.length ? vakalar.length + ' vaka' : '';
+    ustCiz();
     hatirlatmaGoster();
     if (!vakalar.length) secimModu = false;
     secimCiz();
     senkronCiz();
+    $('v-ara-kap').hidden = vakalar.length < 4;
+    if (vakalar.length < 4 && araMetin) { araMetin = ''; $('v-ara').value = ''; }
     if (!vakalar.length) {
-      box.replaceChildren(h('div', { 'class': 'empty', text: 'Henüz kayıtlı vaka yok. "Yeni vaka ekle" ile başla.' }));
+      box.replaceChildren(h('div', { 'class': 'vk-bos' }, [
+        h('span', { 'class': 'vk-bos-simge', 'aria-hidden': 'true' }, [kucukGrafik({ esik: { sag: { hava: {}, kemik: {} }, sol: { hava: {}, kemik: {} } } })]),
+        h('b', { text: BM('bos') }), h('p', { text: BM('bosAlt') })]));
       return;
     }
-    box.replaceChildren.apply(box, vakalar.map(function (v) {
+    var gorunen = araMetin ? vakalar.filter(function (v) { return kucuk(v.kimlik).indexOf(araMetin) !== -1; }) : vakalar;
+    if (!gorunen.length) { box.replaceChildren(h('div', { 'class': 'empty', text: BM('araBos') })); return; }
+    box.replaceChildren.apply(box, gorunen.map(function (v) {
       var secili = secimModu && secilen.indexOf(v.id) !== -1;
+      var cipler = testCipleri(v);
+      var bilgi = h('div', { 'class': 'vkart-bilgi' }, [
+        h('div', { 'class': 'vkart-ust' }, [h('span', { 'class': 'vkart-ad', text: v.kimlik }), h('span', { 'class': 'vkart-tarih', text: U.fmtDate(v.tarih) || 'tarihsiz' })]),
+        kulakSatiri(v, 'sag'), kulakSatiri(v, 'sol'),
+        cipler.length ? h('div', { 'class': 'vkart-cipler' }, cipler.map(function (t) { return h('span', { 'class': 'vkart-cip', text: t }); })) : null,
+        arsivSatiri(v)
+      ]);
       // Kartın açılan/seçilen bölümü (alan) ile "OdyoBOT'a gönder" düğmesi ayrı öğelerdir; iç içe düğme olmasın diye.
       var alan = h('div', { 'class': 'vkart-ac', role: 'button', tabindex: '0',
         'aria-label': secimModu ? v.kimlik + ' vakasını seç' : v.kimlik + ' vakasını aç' }, [
-        h('div', { 'class': 'item-top' }, [
-          secimModu ? h('span', { 'class': 'vsec-kutu', 'aria-hidden': 'true', text: secili ? '✓' : '' }) : null,
-          h('div', { 'class': 'item-title', text: v.kimlik }), h('span', { 'class': 'tag', text: U.fmtDate(v.tarih) || 'tarihsiz' })]),
-        h('div', { 'class': 'vkart-govde' }, [kucukGrafik(v), h('div', { 'class': 'meta vozet', text: ozetMetni(v) })])
-      ]);
+        secimModu ? h('span', { 'class': 'vsec-kutu', 'aria-hidden': 'true', text: secili ? '✓' : '' }) : null,
+        kucukGrafik(v), bilgi]);
       if (secimModu) alan.setAttribute('aria-pressed', secili ? 'true' : 'false');
-      var ek = ekOzet(v);
-      if (ek) alan.appendChild(h('div', { 'class': 'meta vek', text: ek }));
-      var ars = arsivSatiri(v); if (ars) alan.appendChild(ars);
-      var kart = h('div', { 'class': 'item vkart' + (secimModu ? ' secimde' : '') + (secili ? ' secili' : '') }, [alan]);
+      var kart = h('div', { 'class': 'vkart' + (secimModu ? ' secimde' : '') + (secili ? ' secili' : '') }, [alan]);
       if (!secimModu) {
-        var gonder = h('button', { 'class': 'btn bot-gonder kart-gonder', type: 'button', 'aria-label': v.kimlik + ' vakasını OdyoBOT\'a gönder' }, [
-          h('img', { 'class': 'kart-gonder-logo', src: 'icons/logo.png', alt: '', width: '22', height: '22' }),
-          h('span', { text: 'OdyoBOT\'a gönder' })
+        var gonder = h('button', { 'class': 'kart-gonder', type: 'button', title: BM('gonder'), 'aria-label': v.kimlik + ' vakasını OdyoBOT\'a gönder' }, [
+          h('img', { 'class': 'kart-gonder-logo', src: 'icons/logo.png', alt: '', width: '26', height: '26' })
         ]);
         gonder.addEventListener('click', function () { botaGonder([v.id]); });
         kart.appendChild(gonder);
@@ -882,7 +923,7 @@
         var i = secilen.indexOf(v.id);
         if (i === -1) secilen.push(v.id); else secilen.splice(i, 1);
         listeCiz();
-        var yeni = box.children[vakalar.indexOf(v)];   // klavyeyle seçerken odak kartta kalsın
+        var yeni = box.children[gorunen.indexOf(v)];   // klavyeyle seçerken odak kartta kalsın
         if (yeni) yeni = yeni.querySelector('.vkart-ac');
         if (yeni) yeni.focus();
       }
@@ -959,9 +1000,9 @@
     var v = bul(acikId);
     if (!v) { goster('liste'); listeCiz(); return; }
     $('v-sayfa-ad').textContent = v.kimlik;
-    var duzenle = h('button', { 'class': 'btn', type: 'button', text: 'Düzenle' });
+    var duzenle = h('button', { 'class': 'btn vd-duzenle', type: 'button', text: BM('duzenle') });
     duzenle.addEventListener('click', function () { formuDoldur(v); goster('form'); });
-    var sil = h('button', { 'class': 'btn', type: 'button', text: 'Sil' });
+    var sil = h('button', { 'class': 'btn vd-sil', type: 'button', text: 'Sil' });
     var msg = h('div', { 'class': 'msg', role: 'status' });
     // 2026-12-04: onay durumu yalnızca düğmenin kendisinde değişir; ayrıntı yeniden çizilmez (eskiden sayfa en üste kayıyordu).
     function silDurum(onay) { silOnay = onay ? v.id : null; sil.classList.toggle('tehlike', !!onay); sil.textContent = onay ? 'Emin misin? Sil' : 'Sil'; }
@@ -977,19 +1018,29 @@
         msg.textContent = 'Silinemedi.'; msg.className = 'msg err';
       });
     });
+    // Yeniden tasarım (2026-12-05): üstte tarih, kulak özetleri ve iki işlem; her bölüm ayrı kart.
+    var bota = h('button', { 'class': 'btn bot-gonder vd-bota', type: 'button' }, [
+      h('img', { src: 'icons/logo.png', alt: '', width: '22', height: '22' }), h('span', { text: BM('gonder') })]);
+    bota.addEventListener('click', function () { botaGonder([v.id]); });
+    function kart(baslik, icerik) {
+      if (!icerik) return null;
+      return h('section', { 'class': 'vd-kart' }, baslik ? [h('h4', { text: baslik }), icerik] : [icerik]);
+    }
+    var ust = h('div', { 'class': 'vd-ust' }, [
+      h('div', { 'class': 'vd-tarih', text: U.fmtDate(v.tarih) || 'Tarih yok' }),
+      h('div', { 'class': 'vd-kulaklar' }, [kulakSatiri(v, 'sag'), kulakSatiri(v, 'sol')]),
+      h('div', { 'class': 'vd-islem' }, [bota, duzenle])
+    ]);
     var parca = [
-      h('div', { 'class': 'meta', text: U.fmtDate(v.tarih) || 'Tarih yok' }),
+      ust,
       buyukGrafik(v),
       sonucKarti(v),
-      h('h4', { text: 'Eşikler' }),
-      esikTablosu(v),
-      ekTablosu(v)
-    ].concat(TESTLER.map(function (m) { return m.ayrinti(v[m.alan]); }));
-    if (v.notlar) parca.push(h('h4', { text: 'Notlar' }), h('p', { 'class': 'vnot', text: v.notlar }));
+      kart('Eşikler', esikTablosu(v)),
+      kart('', ekTablosu(v))
+    ].concat(TESTLER.map(function (m) { return kart('', m.ayrinti(v[m.alan])); }));
+    if (v.notlar) parca.push(kart('Notlar', h('p', { 'class': 'vnot', text: v.notlar })));
     parca.push(arsivKarti(v));
-    var bota = h('button', { 'class': 'btn bot-gonder', type: 'button', text: 'OdyoBOT\'a gönder' });
-    bota.addEventListener('click', function () { botaGonder([v.id]); });
-    parca.push(bota, $('v-cikti'), h('div', { 'class': 'admin-bar' }, [duzenle, sil]), msg);
+    parca.push($('v-cikti'), h('div', { 'class': 'vd-alt' }, [sil]), msg);
     $('v-detay').replaceChildren.apply($('v-detay'), parca.filter(Boolean));
   }
   // Ayrıntıdaki odyogram: ortak panel (tek/ayrı düğmesi ve lejant ile) buraya taşınır.
