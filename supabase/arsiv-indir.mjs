@@ -83,10 +83,17 @@ async function main() {
       if (await var_(yol)) { vardi++; continue; }
       try {
         const r = await fetch(SB_URL + "/storage/v1/object/arsiv/" + ad, { headers: B });
-        if (!r.ok) throw new Error(String(r.status));
+        if (!r.ok) {   // depo "bulunamadı"yı 400 + {error:"not_found"} olarak döndürür
+          const govde = (await r.text()).slice(0, 300);
+          throw new Error(/not_found|not found/i.test(govde) ? "kayıt var ama görsel depoda yok" : r.status + " " + govde);
+        }
         await writeFile(yol, Buffer.from(await r.arrayBuffer()));
         indi++;
-      } catch (e) { hata++; console.warn("Görsel inmedi: " + ad + " (" + e.message + ")"); }
+      } catch (e) {
+        hata++;
+        const k = kayitlar.find((x) => x.gorsel === ad);
+        console.warn("Görsel inmedi: " + ad + " — " + e.message + (k ? " [kayıt id " + k.id + ", " + (k.model === "elle" ? "elle girilen" : "yapay zekâ") + ", " + k.ay + "]" : ""));
+      }
     }
   }
   await Promise.all(Array.from({ length: AYNI_ANDA }, isci));

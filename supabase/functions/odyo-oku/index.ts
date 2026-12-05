@@ -336,6 +336,12 @@ function sbIstek(yol: string, yontem: string, govde?: unknown, ek: Record<string
   });
 }
 async function gorselleriSil(adlar: string[]) {
+  // 2026-12-05: aynı görsel başka bir arşiv kaydında da kullanılıyorsa dosya silinmez (o kayıt görselsiz kalmasın).
+  adlar = [...new Set(adlar.filter((a) => /^[0-9a-f]{64}\.jpg$/.test(a)))];
+  if (!adlar.length) return;
+  const kalan = await sb("arsiv?gorsel=in.(" + adlar.join(",") + ")&select=gorsel");
+  const kullanilan = new Set((kalan ?? []).map((k: { gorsel: string }) => k.gorsel));
+  adlar = adlar.filter((a) => !kullanilan.has(a));
   if (!adlar.length) return;
   const r = await sbIstek("/storage/v1/object/arsiv", "DELETE", { prefixes: adlar });
   if (!r.ok) throw new Error("DEPO_SIL_" + r.status);
