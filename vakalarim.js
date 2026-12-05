@@ -315,8 +315,10 @@
     }
 
     var esik = (v && v.esik) || {};
+    // Dokunma modunda tuşlar bütün çizgilerin üstünde, bütün sembollerin altında (üst üste binen tuş sembolü örtmesin).
+    var tusG = secenek.tus ? s('g', { 'class': 'og-tuslar' }) : null, semG = [];
     kulaklar.forEach(function (k) {
-      var g = s('g', { 'class': 'og-kulak ' + k });
+      var g = s('g', { 'class': 'og-kulak ' + k }), gs = tusG ? s('g', { 'class': 'og-kulak ' + k }) : g;
       // çizgiler: hava yolu düz, kemik yolu kesikli (iki kulakta da; renk kulağı gösterir).
       // Kemik çizgisi, sembollerin kaydırıldığı konumdan geçer (sağ solda, sol sağda).
       YOLLAR.forEach(function (y) {
@@ -338,11 +340,18 @@
         var yolV = (esik[k] && esik[k][y]) || {};
         TUM_FREKANSLAR.forEach(function (f) {
           var e = yolV[String(f)];
-          if (e) sembolCiz(g, xK(f), yK(e.db), k, y, !!e.maskeli, !!e.nr, r);
+          if (!e) return;
+          if (tusG) {   // dokunma modu: sembol yuvarlak bir tuşun üstünde (sürüklenebildiği belli olsun)
+            var tx = y === 'kemik' ? xK(f) + (k === 'sag' ? -1 : 1) * r * 1.3 : xK(f);
+            tusG.appendChild(s('circle', { 'class': 'og-tus ' + k, cx: yuvarla(tx), cy: yuvarla(yK(e.db)), r: yuvarla(r * 1.85) }));
+          }
+          sembolCiz(gs, xK(f), yK(e.db), k, y, !!e.maskeli, !!e.nr, r);
         });
       });
       svg.appendChild(g);
+      if (gs !== g) semG.push(gs);
     });
+    if (tusG) { svg.appendChild(tusG); semG.forEach(function (x) { svg.appendChild(x); }); }
     return svg;
   }
 
@@ -658,11 +667,12 @@
     var acik = $('v-dokun-acik').checked;
     $('v-dokun-ayar').hidden = !acik;
     $('v-grafik-cizim').classList.toggle('dokun-acik', acik);
+    $('v-dokun-rozet').hidden = !acik;
     bas($('v-dokun-hava'), dokunYol === 'hava'); bas($('v-dokun-kemik'), dokunYol === 'kemik');
     dokunDurum();
   }
   $('v-dokun-acik').checked = ayarOku('odybot:dokunGiris') === '1';
-  $('v-dokun-acik').addEventListener('change', function () { ayarYaz('odybot:dokunGiris', $('v-dokun-acik').checked ? '1' : '0'); dokunAyarCiz(); });
+  $('v-dokun-acik').addEventListener('change', function () { ayarYaz('odybot:dokunGiris', $('v-dokun-acik').checked ? '1' : '0'); dokunAyarCiz(); formdanCiz(); });
   $('v-dokun-hava').addEventListener('click', function () { dokunYol = 'hava'; dokunAyarCiz(); });
   $('v-dokun-kemik').addEventListener('click', function () { dokunYol = 'kemik'; dokunAyarCiz(); });
   // Ekrandaki noktayı (istemci koordinatı) {kulak, frekans, dB}'ye çevirir; grafiğin dışındaysa null.
@@ -721,9 +731,9 @@
   function grafikCiz(v) {
     bas($('v-tek'), !grafikAyri); bas($('v-ayri'), grafikAyri);
     var kap = $('v-grafik-cizim');
-    if (!grafikAyri) { kap.replaceChildren(cizOdyogram(v)); return; }
+    if (!grafikAyri) { kap.replaceChildren(cizOdyogram(v, { tus: dokunAcik() })); return; }
     kap.replaceChildren.apply(kap, KULAKLAR.map(function (k) {
-      return h('div', { 'class': 'og-tek' }, [h('div', { 'class': 'og-baslik ' + k, text: KULAK_AD[k] + ' kulak' }), cizOdyogram(v, { kulaklar: [k] })]);
+      return h('div', { 'class': 'og-tek' }, [h('div', { 'class': 'og-baslik ' + k, text: KULAK_AD[k] + ' kulak' }), cizOdyogram(v, { kulaklar: [k], tus: dokunAcik() })]);
     }));
   }
   function grafikDuzeni(ayri) {
@@ -787,6 +797,7 @@
     $('v-form').hidden = e !== 'form';
     $('v-detay').hidden = e !== 'detay';
     $('v-dokun').hidden = e !== 'form';
+    if (e !== 'form') { $('v-dokun-rozet').hidden = true; $('v-grafik-cizim').classList.remove('dokun-acik'); }
     if (e === 'form') {   // grafik paneli formda kulak seçiminin hemen üstünde durur
       var seg = document.querySelector('#v-form .seg2');
       seg.parentNode.insertBefore($('v-grafik'), seg);
