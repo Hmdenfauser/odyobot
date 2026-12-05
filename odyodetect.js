@@ -421,7 +421,7 @@
   try { var kayitli = localStorage.getItem(ODA); if (kayitli !== null) { acik = kayitli === '1'; acikBilinen = true; } } catch (e) {}
   function izinli() { return acik || yonetici; }
   function gorunurluk() {
-    $('od-giris').hidden = !izinli(); $('ayar-arsiv').hidden = !izinli();
+    $('od-giris').hidden = !izinli(); $('ayar-arsiv').hidden = !izinli(); $('hp-od').hidden = !izinli();
     var kutu = $('od-acik'); if (kutu) kutu.checked = acik;
     // Kapalıyken adresle gelen yönetici dışı kişi Vakalarım'a döner (değer ya da giriş durumu henüz bilinmiyorsa bekler)
     if (location.hash.indexOf('#odyodetect') === 0 && acikBilinen && yetkiBilinen && !izinli()) location.replace('#vakalarim');

@@ -922,6 +922,7 @@
       duzenlenen = null;
       $('v-sayfa-ad').textContent = taslak.baslik || 'Yeni vaka';
       goster('form'); formDegisti = true;
+      ptaSec(4);   // Odyo-DETECT vakası: SSO 4 frekansla (500-1000-2000-4000) seçili gelir; kullanıcı formda 3'e çevirebilir
       taslakGeri = typeof taslak.kaydedilince === 'function' ? taslak.kaydedilince : null;
       $('v-kimlik').focus();
       return true;
