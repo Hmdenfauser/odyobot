@@ -3,7 +3,7 @@
    aynı hesapla başka cihazda (ya da telefon sıfırlandıktan sonra) giriş yapıp anahtarı açınca geri gelir.
    İsteğe bağlı, varsayılan kapalı. Sunucuda Supabase vaka_yedek tablosunda, Edge Function'da AES-GCM ile şifreli durur;
    Odyo-DETECT araştırma arşivinden ayrıdır, model eğitiminde kullanılmaz, hesap silinince silinir.
-   ABR kayıt fotoğrafları eşitlenmez (yalnızca cihazda). Odyogram fotoğrafı arşivdeyse bağı taşınır, görsel arşivden iner.
+   Diğer test görüntüleri (fotoğraf, PDF) eşitlenmez (yalnızca cihazda ve JSON yedekte). Odyogram fotoğrafı arşivdeyse bağı taşınır, görsel arşivden iner.
    Birleştirme: her vakada son değişen kazanır (guncelleme); silinen vaka izi (VakaDeposu.silinenler) sunucudakini de siler.
    Tercih cihazda: odybot:vakaEsitle = { acik, uid, son }. Anahtarı açan hesap dışında biri girerse eşitleme durur
    (aynı cihazı kullanan başka birinin vakaları yanlış hesaba gitmesin). */
@@ -63,7 +63,7 @@
         if (!uv) return;
         if (!l || u.guncelleme > lz) {
           uv.id = u.id; uv.guncelleme = u.guncelleme; sonuc[u.id] = uv; degisti = true;
-          if (u.veri.arsiv) arsivBag.push([u.id, u.veri.arsiv, u.guncelleme]);
+          if (u.veri.arsiv) arsivBag.push([u.id, u.veri.arsiv, uv]);
         } else if (lz > u.guncelleme) gonder.push(kayitHali(l));
       });
       Object.keys(yerel).forEach(function (id) { if (!uzakVar[id]) gonder.push(kayitHali(yerel[id])); });

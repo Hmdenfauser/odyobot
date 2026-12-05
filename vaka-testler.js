@@ -46,9 +46,10 @@
     return r;
   }
 
-  /* ---------- fotoğraf deposu (ABR kayıt fotoğrafı) ----------
-     Fotoğraflar tarayıcının cihaz içi büyük deposunda (IndexedDB "odybot-foto") tutulur; vaka kaydına yalnızca
-     fotoğraf kimlikleri yazılır (v.abr.fotolar). Hiçbir sunucuya gönderilmez. Kayıt: { id, veri (JPEG data URL), w, h, olusturma }. */
+  /* ---------- görüntü deposu ("Diğer test görüntüleri", 2026-12-05; önce yalnızca ABR kayıt fotoğrafıydı) ----------
+     Dosyalar tarayıcının cihaz içi büyük deposunda (IndexedDB "odybot-foto") tutulur; vaka kaydına yalnızca kimlikler
+     yazılır (v.ekler; eski kayıtlarda v.abr.fotolar, okunurken taşınır). Hiçbir sunucuya gönderilmez; JSON yedeğe girer.
+     Kayıt: görsel { id, veri (JPEG data URL), w, h, olusturma } ya da PDF { id, tur: 'pdf', veri (PDF data URL), boyut, olusturma }. */
   var FotoDeposu = (function () {
     var acik = null;
     function ac() {
@@ -79,7 +80,7 @@
       idler: function () { return islem('readonly', function (st) { return st.getAllKeys(); }); }
     };
   })();
-  var FOTO_EN_COK = 4, FOTO_KENAR = 1600, FOTO_ID = /^f[a-z0-9]{6,40}$/;
+  var FOTO_EN_COK = 8, FOTO_KENAR = 1600, FOTO_ID = /^f[a-z0-9]{6,40}$/, PDF_EN_BUYUK = 5 * 1024 * 1024;
   function fotoId() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   // Seçilen görseli küçültür: uzun kenar en çok 1600 px, JPEG; data URL 1,5 milyon karakteri geçmez.
   function fotoKucult(dosya) {
@@ -103,18 +104,22 @@
     });
   }
   function fotoGecerli(k) {
-    return k && typeof k === 'object' && typeof k.veri === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(k.veri) &&
+    if (!k || typeof k !== 'object' || typeof k.veri !== 'string') return false;
+    if (k.tur === 'pdf') return k.veri.length <= Math.ceil(PDF_EN_BUYUK * 4 / 3) + 40 && /^data:application\/pdf;base64,[A-Za-z0-9+\/=]+$/.test(k.veri) && tamSayiMi(k.boyut, 1, PDF_EN_BUYUK);
+    return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(k.veri) &&
       k.veri.length <= 2000000 && tamSayiMi(k.w, 1, 10000) && tamSayiMi(k.h, 1, 10000);
   }
+  function vakaEkleri(vk) { return (vk && (vk.ekler || (vk.abr && vk.abr.fotolar))) || []; }
+  function depoKaydi(id, m) { return m.tur === 'pdf' ? { id: id, tur: 'pdf', veri: m.veri, boyut: m.boyut, olusturma: Date.now() } : { id: id, veri: m.veri, w: m.w, h: m.h, olusturma: Date.now() }; }
   // Yedek ve çıktı için ortak arayüz (vakalarim.js, cikti.js).
   window.VakaFoto = {
     // Vakaların fotoğrafları: { id: { veri, w, h } }
     topla: function (l) {
       var idler = [];
-      (l || []).forEach(function (vk) { ((vk.abr && vk.abr.fotolar) || []).forEach(function (id) { if (idler.indexOf(id) === -1) idler.push(id); }); });
+      (l || []).forEach(function (vk) { vakaEkleri(vk).forEach(function (id) { if (idler.indexOf(id) === -1) idler.push(id); }); });
       var out = {};
       return Promise.all(idler.map(function (id) {
-        return FotoDeposu.al(id).then(function (k) { if (k) out[id] = { veri: k.veri, w: k.w, h: k.h }; }, function () {});
+        return FotoDeposu.al(id).then(function (k) { if (k) out[id] = k.tur === 'pdf' ? { tur: 'pdf', veri: k.veri, boyut: k.boyut } : { veri: k.veri, w: k.w, h: k.h }; }, function () {});
       })).then(function () { return out; });
     },
     // Yedek dosyasındaki fotoğrafları doğrular; sorun varsa Türkçe hata fırlatır.
@@ -127,13 +132,18 @@
       return m;
     },
     yukle: function (m) {
-      return Promise.all(Object.keys(m || {}).map(function (id) { return FotoDeposu.yaz({ id: id, veri: m[id].veri, w: m[id].w, h: m[id].h, olusturma: Date.now() }); }));
+      return Promise.all(Object.keys(m || {}).map(function (id) { return FotoDeposu.yaz(depoKaydi(id, m[id])); }));
     },
-    // Bir vakanın ABR fotoğrafları (sırasıyla): [{ veri, w, h }]
+    // Bir vakanın görselleri (çıktı için, sırasıyla; PDF'ler hariç): [{ veri, w, h }]
     liste: function (vk) {
-      var ids = (vk && vk.abr && vk.abr.fotolar) || [];
+      var ids = vakaEkleri(vk);
       return Promise.all(ids.map(function (id) { return FotoDeposu.al(id).catch(function () { return null; }); }))
-        .then(function (l) { return l.filter(Boolean); }, function () { return []; });
+        .then(function (l) { return l.filter(function (k) { return k && k.tur !== 'pdf'; }); }, function () { return []; });
+    },
+    // Bir vakanın PDF sayısı (çıktıda not için)
+    pdfSayisi: function (vk) {
+      return Promise.all(vakaEkleri(vk).map(function (id) { return FotoDeposu.al(id).catch(function () { return null; }); }))
+        .then(function (l) { return l.filter(function (k) { return k && k.tur === 'pdf'; }).length; }, function () { return 0; });
     }
   };
 
@@ -851,14 +861,7 @@
       });
       if (temiz.length) out[k] = aSirala(temiz);
     });
-    if (x.fotolar != null) {
-      if (!Array.isArray(x.fotolar) || x.fotolar.length > FOTO_EN_COK) sorun('ABR fotoğraf listesi okunamadı');
-      else {
-        var fl = x.fotolar.filter(function (id, i) { return typeof id === 'string' && FOTO_ID.test(id) && x.fotolar.indexOf(id) === i; });
-        if (fl.length !== x.fotolar.length) sorun('ABR fotoğraf kimliği geçersiz');
-        if (fl.length) out.fotolar = fl;
-      }
-    }
+    // x.fotolar (eski kayıt): vakalarim.js temizle() bunu v.ekler'e taşır; burada yazılmaz.
     return Object.keys(out).length ? out : undefined;
   }
 
@@ -913,24 +916,45 @@
       }
       if (l.length) out[k] = aSirala(l);
     });
-    if (aFotolar.length) out.fotolar = aFotolar.slice();
     return Object.keys(out).length ? out : undefined;
   }
 
-  /* ABR kayıt fotoğrafı (formda). Eklenen fotoğraf hemen cihaz deposuna yazılır; vakaya bağlanması "Kaydet" ile olur.
+  function boyutYaz(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  // PDF'i tarayıcının kendi görüntüleyicisinde açar (açılamazsa indirir).
+  function pdfAc(k) {
+    try {
+      var b = atob(k.veri.slice(k.veri.indexOf(',') + 1)), u8 = new Uint8Array(b.length);
+      for (var i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' }));
+      var w = window.open(url, '_blank');
+      if (!w) { var a = h('a', { href: url, download: 'test-goruntusu.pdf', hidden: '' }); document.body.appendChild(a); a.click(); a.remove(); }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    } catch (e) { aFotoMsg(M('vt-metinler', 'aPdfHata') || 'PDF açılamadı.', true); }
+  }
+  function dosyaVeri(dosya) {
+    return new Promise(function (ok, red) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = function () { red(fr.error); }; fr.readAsDataURL(dosya); });
+  }
+
+  /* Diğer test görüntüleri (formda; eskiden ABR kayıt fotoğrafı). Eklenen fotoğraf hemen cihaz deposuna yazılır; vakaya bağlanması "Kaydet" ile olur.
      Hiçbir vakaya bağlı olmayan fotoğraflar fotoSupur() ile silinir. */
   var aFotolar = [];
   function fotoKucukler(kap, ids, kaldirilabilir) {
     kap.replaceChildren();
     ids.forEach(function (id, i) {
-      var img = h('img', { alt: (M('vt-metinler', 'aFotoAlt') || 'ABR kayıt fotoğrafı') + ' ' + (i + 1) });
-      var ac = h('button', { type: 'button', 'class': 'a-foto-ac', 'aria-label': (M('vt-metinler', 'aFotoAc') || 'Fotoğrafı büyüt') + ' ' + (i + 1) }, [img]);
+      var img = h('img', { alt: (M('vt-metinler', 'aFotoAlt') || 'Test görüntüsü') + ' ' + (i + 1) });
+      var ac = h('button', { type: 'button', 'class': 'a-foto-ac', 'aria-label': (M('vt-metinler', 'aFotoAc') || 'Görüntüyü aç') + ' ' + (i + 1) }, [img]);
       var parca = [ac];
       FotoDeposu.al(id).then(function (k) {
-        if (!k) { img.alt = 'Fotoğraf bulunamadı'; return; }
+        if (!k) { ac.replaceChildren(h('span', { 'class': 'a-pdf', text: M('vt-metinler', 'aYok') || 'Bu cihazda yok' })); return; }
+        if (k.tur === 'pdf') {
+          ac.classList.add('a-pdf-ac');
+          ac.replaceChildren(h('span', { 'class': 'a-pdf' }, [h('b', { text: 'PDF' }), h('small', { text: boyutYaz(k.boyut) })]));
+          ac.addEventListener('click', function () { pdfAc(k); });
+          return;
+        }
         img.src = k.veri;
-        ac.addEventListener('click', function () { if (window.Goruntuleyici) window.Goruntuleyici.ac({ src: k.veri, alt: img.alt, baslik: M('vt-metinler', 'aFotoBaslik') || 'ABR kayıt fotoğrafı', geri: ac }); });
-      }, function () { img.alt = 'Fotoğraf okunamadı'; });
+        ac.addEventListener('click', function () { if (window.Goruntuleyici) window.Goruntuleyici.ac({ src: k.veri, alt: img.alt, baslik: M('vt-metinler', 'aFotoBaslik') || 'Diğer test görüntüleri', geri: ac }); });
+      }, function () { img.alt = 'Görüntü okunamadı'; });
       if (kaldirilabilir) {
         var sil = h('button', { type: 'button', 'class': 'btn a-foto-sil', text: M('vt-metinler', 'aFotoKaldir') || 'Kaldır' });
         sil.addEventListener('click', function () {
@@ -951,17 +975,24 @@
   $('v-a-foto-dosya').addEventListener('change', function () {
     var dosya = this.files && this.files[0];
     if (!dosya) return;
-    if (aFotolar.length >= FOTO_EN_COK) { aFotoMsg('En çok ' + FOTO_EN_COK + ' fotoğraf eklenebilir.', true); return; }
-    if (!/^image\//.test(dosya.type || '')) { aFotoMsg('Bir görsel dosyası seç.', true); return; }
-    aFotoMsg('Fotoğraf hazırlanıyor…');
-    fotoKucult(dosya).then(function (k) {
+    if (aFotolar.length >= FOTO_EN_COK) { aFotoMsg('En çok ' + FOTO_EN_COK + ' dosya eklenebilir.', true); return; }
+    var pdf = dosya.type === 'application/pdf' || /\.pdf$/i.test(dosya.name || '');
+    if (!pdf && !/^image\//.test(dosya.type || '')) { aFotoMsg('Bir görsel ya da PDF dosyası seç.', true); return; }
+    if (pdf && dosya.size > PDF_EN_BUYUK) { aFotoMsg('PDF en çok 5 MB olabilir.', true); return; }
+    aFotoMsg(pdf ? 'PDF hazırlanıyor…' : 'Fotoğraf hazırlanıyor…');
+    var hazir = pdf ? dosyaVeri(dosya).then(function (veri) {
+      veri = 'data:application/pdf;base64,' + veri.slice(veri.indexOf(',') + 1);   // dosya adı saklanmaz (hasta adı içerebilir)
+      if (atob(veri.slice(28, 40)).indexOf('%PDF') !== 0) throw new Error('pdf');
+      return { tur: 'pdf', veri: veri, boyut: dosya.size };
+    }) : fotoKucult(dosya);
+    hazir.then(function (k) {
       var id = fotoId();
-      return FotoDeposu.yaz({ id: id, veri: k.veri, w: k.w, h: k.h, olusturma: Date.now() }).then(function () {
+      return FotoDeposu.yaz(depoKaydi(id, k)).then(function () {
         aFotolar.push(id); aFotoCiz(); aFotoMsg('');
         $('v-form').dispatchEvent(new Event('input'));
       });
     }).catch(function (e) {
-      aFotoMsg(e && e.message === 'buyuk' ? 'Fotoğraf çok büyük, küçültülemedi.' : 'Fotoğraf eklenemedi. Tarayıcının depolama alanı dolu ya da kapalı olabilir.', true);
+      aFotoMsg(e && e.message === 'buyuk' ? 'Fotoğraf çok büyük, küçültülemedi.' : e && e.message === 'pdf' ? 'Bu dosya geçerli bir PDF değil.' : 'Dosya eklenemedi. Tarayıcının depolama alanı dolu ya da kapalı olabilir.', true);
     });
   });
   // Hiçbir vakaya (ve açık forma) bağlı olmayan fotoğrafları siler.
@@ -972,7 +1003,7 @@
       if (!window.OdyoVaka) return;
       Promise.all([window.OdyoVaka.hepsi(), FotoDeposu.idler()]).then(function (r) {
         var kullanilan = $('v-form').hidden ? [] : aFotolar.slice();   // açık formdaki (henüz kaydedilmemiş) fotoğraflar korunur
-        r[0].forEach(function (vk) { ((vk.abr && vk.abr.fotolar) || []).forEach(function (id) { kullanilan.push(id); }); });
+        r[0].forEach(function (vk) { vakaEkleri(vk).forEach(function (id) { kullanilan.push(id); }); });
         r[1].forEach(function (id) { if (kullanilan.indexOf(id) === -1) FotoDeposu.sil(id).catch(function () {}); });
       }).catch(function () {});
     }, 800);
@@ -1006,8 +1037,6 @@
         ['db'].concat(A_DALGA).forEach(function (a) { var el = aGiris(k, i, a); el.value = r[a] != null ? String(r[a]) : ''; oIsaretle(el, {}); });
       }
     });
-    aFotolar = (x && x.fotolar) ? x.fotolar.slice() : [];
-    aFotoCiz(); aFotoMsg('');
     $('v-abr').open = !!x;
     abrCanli();
   }
@@ -1079,8 +1108,8 @@
     return st;
   }
   function abrAyrinti(x) {
-    var st = abrSatirlari(x), fl = (x && x.fotolar) || [];
-    if (!st.length && !fl.length) return null;
+    var st = abrSatirlari(x);
+    if (!st.length) return null;
     var basliklar = A_DALGA.concat(A_ARALIK.map(function (p) { return p[0] + '–' + p[1]; }));
     var parca = [h('h4', { text: M('vt-metinler', 'aBaslik') || 'ABR' })];
     var g = abrGrafik(x); if (g) parca.push(g);
@@ -1090,11 +1119,6 @@
         h('tbody', null, st.map(function (r) { return h('tr', null, [h('th', { 'class': r.kulak, text: r[0] })].concat(r.slice(1).map(function (c) { return h('td', { text: c }); }))); }))
       ])]));
       parca.push(h('p', { 'class': 'note', text: M('vt-metinler', 'aNot') }));
-    }
-    if (fl.length) {
-      var kap = h('div', { 'class': 'a-foto-liste' });
-      fotoKucukler(kap, fl, false);
-      parca.push(h('div', { 'class': 'og-baslik a-foto-baslik', text: M('vt-metinler', 'aFotoBaslik') || 'ABR kayıt fotoğrafı' }), kap);
     }
     return h('div', { 'class': 'tablo-kap' }, parca);
   }
@@ -1117,7 +1141,6 @@
     ozet: function (x) {
       if (!x) return '';
       var p = KULAKLAR.filter(function (k) { return x[k]; }).map(function (k) { return KULAK_AD[k].toLowerCase() + ' ' + x[k].length + ' şiddet'; });
-      if (x.fotolar) p.push(x.fotolar.length + ' fotoğraf');
       return (M('vt-metinler', 'aBaslik') || 'ABR') + ': ' + p.join(', ');
     },
     satirlar: abrSatirlari,
@@ -1126,5 +1149,33 @@
     svg: abrSvg,
     csv: abrCsv
   });
+
+  /* ---------- Diğer test görüntüleri (2026-12-05) ----------
+     Herhangi bir testin fotoğrafı ya da PDF'i (ABR kaydı, cihaz çıktısı, timpanogram...). Vakada esas olan girilen
+     değerlerdir; bunlar yalnızca belge. Alan v.ekler = [kimlik]; dosyalar cihazda (FotoDeposu), JSON yedeğe girer. */
+  function eklerTemizle(x, sorun) {
+    if (x == null) return undefined;
+    if (!Array.isArray(x) || x.length > FOTO_EN_COK) { sorun('test görüntüsü listesi okunamadı'); return undefined; }
+    var fl = x.filter(function (id, i) { return typeof id === 'string' && FOTO_ID.test(id) && x.indexOf(id) === i; });
+    if (fl.length !== x.length) sorun('test görüntüsü kimliği geçersiz');
+    return fl.length ? fl : undefined;
+  }
+  window.VakaTestleri.push({
+    alan: 'ekler',
+    baslik: function () { return M('vt-metinler', 'aFotoBaslik') || 'Diğer test görüntüleri'; },
+    not: function () { return ''; },
+    temizle: eklerTemizle,
+    formOku: function () { return aFotolar.length ? aFotolar.slice() : undefined; },
+    formDoldur: function (x) { aFotolar = x ? x.slice() : []; aFotoCiz(); aFotoMsg(''); $('v-ekler').open = !!(x && x.length); },
+    ayrinti: function (x) {
+      if (!x || !x.length) return null;
+      var kap = h('div', { 'class': 'a-foto-liste' });
+      fotoKucukler(kap, x, false);
+      return h('div', { 'class': 'tablo-kap' }, [h('h4', { text: M('vt-metinler', 'aFotoBaslik') || 'Diğer test görüntüleri' }), kap]);
+    },
+    ozet: function (x) { return x && x.length ? (M('vt-metinler', 'aFotoBaslik') || 'Diğer test görüntüleri') + ': ' + x.length : ''; },
+    csv: [{ ad: 'Diğer test görüntüleri (sayı)', al: function (x) { return x && x.length ? x.length : ''; } }]
+  });
+  window.VakaFoto.eklerTemizle = eklerTemizle;
 })();
 

@@ -135,6 +135,8 @@
     if (v.weber != null && v.weber !== '') {
       if (WEBER_AD[v.weber]) out.weber = v.weber; else sorun('Weber değeri geçersiz');
     }
+    // Eski kayıt: ABR kayıt fotoğrafları (abr.fotolar) 2026-12-05'ten beri "Diğer test görüntüleri" (ekler) alanında
+    if (v.ekler == null && v.abr && typeof v.abr === 'object' && Array.isArray(v.abr.fotolar)) v = Object.assign({}, v, { ekler: v.abr.fotolar });
     // ek testler (her biri kendi alanını doğrular; yoksa kayda yazılmaz)
     TESTLER.forEach(function (m) { var x = m.temizle(v[m.alan], sorun); if (x !== undefined) out[m.alan] = x; });
     return out;
@@ -773,7 +775,7 @@
   /* Odyo-DETECT arşiv durumu (2026-12-05): durum ve senkron odyodetect.js'te (OdyoDetect.arsiv); burada yalnızca gösterim. */
   function arsivApi() { return window.OdyoDetect && window.OdyoDetect.arsiv; }
   function arsivSatiri(v) {
-    var A = arsivApi(), d = A && A.durum(v.id, v.guncelleme);
+    var A = arsivApi(), d = A && A.durum(v.id, v);
     if (!d && A && A.izinli()) return h('div', { 'class': 'meta varsiv yok', text: A.metin('as.yok') });   // fotoğrafsız (elle girilmiş) vaka
     return d ? h('div', { 'class': 'meta varsiv ' + d.durum, text: d.metin }) : null;
   }
@@ -797,7 +799,7 @@
   var fotoUrl = null;
   function arsivKarti(v) {
     var A = arsivApi(); if (!A) return null;
-    var d = A.durum(v.id, v.guncelleme);
+    var d = A.durum(v.id, v);
     if (!d && !A.izinli()) return null;
     var parca = [h('h4', { text: A.metin('as.baslik') })], dug = [];
     function fotoGit() { location.hash = '#odyodetect/foto/' + encodeURIComponent(v.id); }
@@ -1057,12 +1059,22 @@
   }
   function yedekAdi() { return 'odyobot-yedek-' + U.todayISO() + '.json'; }
   // fotolar: { id: { veri, w, h } } (ABR kayıt fotoğrafları; vaka-testler.js → VakaFoto). Boşsa yazılmaz.
+  // 2026-12-05: fotolar artık "Diğer test görüntüleri" (görsel ve PDF); odyogramlar = vakaların odyogram fotoğrafları
+  // (Odyo-DETECT / elle eklenen; odyodetect.js → OdyoDetect.arsiv.yedekAl), arşiv bağı ve okuma makbuzuyla.
   function yedekIcerik(l, fotolar) {
     var o = { uygulama: 'OdyoBOT', tur: 'vaka-yedegi', surum: 1, alinma: new Date().toISOString(), vakalar: l };
-    if (fotolar && Object.keys(fotolar).length) o.fotolar = fotolar;
+    if (fotolar && fotolar.ekler && Object.keys(fotolar.ekler).length) o.fotolar = fotolar.ekler;
+    if (fotolar && fotolar.odyogram && Object.keys(fotolar.odyogram).length) o.odyogramlar = fotolar.odyogram;
     return JSON.stringify(o, null, 1);
   }
-  function fotoTopla(l) { return window.VakaFoto ? window.VakaFoto.topla(l).catch(function () { return {}; }) : Promise.resolve({}); }
+  function fotoTopla(l) {
+    var A = window.OdyoDetect && window.OdyoDetect.arsiv;
+    return Promise.all([
+      window.VakaFoto ? window.VakaFoto.topla(l).catch(function () { return {}; }) : {},
+      A && A.yedekAl ? A.yedekAl(l.map(function (v) { return v.id; })) : {}
+    ]).then(function (r) { return { ekler: r[0], odyogram: r[1] }; });
+  }
+  function fotoSayisi(f) { return Object.keys(f.ekler || {}).length + Object.keys(f.odyogram || {}).length; }
   // Paylaşma, dokunuştan hemen sonra çağrılmalı (iPhone); fotoğraflar yedek paneli açılınca önceden toplanır.
   var yedekOnbellek = null;
   $('v-yedek').addEventListener('toggle', function () {
@@ -1083,8 +1095,8 @@
       return fotoTopla(l).then(function (f) {
         dosyaIndir(yedekAdi(), yedekIcerik(l, f), 'application/json');
         sayacSifirla();
-        var fs = Object.keys(f).length;
-        yedekMsg(l.length + ' vaka' + (fs ? ' ve ' + fs + ' fotoğraf' : '') + ' yedeklendi: ' + yedekAdi());
+        var fs = fotoSayisi(f);
+        yedekMsg(l.length + ' vaka' + (fs ? ' ve ' + fs + ' görüntü' : '') + ' yedeklendi: ' + yedekAdi());
       });
     }).catch(yedekHata);
   });
@@ -1196,14 +1208,17 @@
       catch (e) { throw new Error('Dosyadaki ' + (i + 1) + '. vaka okunamadı (' + e.message + ').'); }
     });
     // ABR kayıt fotoğrafları (varsa): dizinin ek özelliği olarak taşınır, geri yüklemede önce bunlar yazılır.
-    try { l.fotolar = window.VakaFoto ? window.VakaFoto.dogrula(veri.fotolar) : {}; }
-    catch (e) { throw new Error('Dosya okunamadı (' + e.message + ').'); }
+    try {
+      l.fotolar = window.VakaFoto ? window.VakaFoto.dogrula(veri.fotolar) : {};
+      var A = window.OdyoDetect && window.OdyoDetect.arsiv;
+      l.odyogramlar = A && A.yedekGecerli ? A.yedekGecerli(veri.odyogramlar) : {};
+    } catch (e) { throw new Error('Dosya okunamadı (' + e.message + ').'); }
     return l;
   }
   $('v-dosya').addEventListener('change', function () {
     var dosya = $('v-dosya').files && $('v-dosya').files[0];
     if (!dosya) return;
-    if (dosya.size > 10 * 1024 * 1024) { yedekMsg('Dosya çok büyük. Bir OdyoBOT yedeği seçtiğinden emin ol.', true); return; }
+    if (dosya.size > 200 * 1024 * 1024) { yedekMsg('Dosya çok büyük. Bir OdyoBOT yedeği seçtiğinden emin ol.', true); return; }
     dosyaMetni(dosya).then(function (metin) {
       var gelen = yedekCoz(metin);
       if (!gelen.length) throw new Error('Yedek dosyasında hiç vaka yok.');
@@ -1232,7 +1247,9 @@
       });
       var son = Object.keys(harita).map(function (id) { return harita[id]; });
       var fotoYaz = gelen.fotolar && Object.keys(gelen.fotolar).length && window.VakaFoto ? window.VakaFoto.yukle(gelen.fotolar) : Promise.resolve();
-      return fotoYaz.then(function () { return VakaDeposu.hepsiniYaz(son); }).then(function () {
+      var A = window.OdyoDetect && window.OdyoDetect.arsiv;
+      var odyYaz = gelen.odyogramlar && Object.keys(gelen.odyogramlar).length && A && A.yedekYukle ? A.yedekYukle(gelen.odyogramlar) : Promise.resolve();
+      return fotoYaz.then(function () { return odyYaz; }).then(function () { return VakaDeposu.hepsiniYaz(son); }).then(function () {
         geriSorKapat();
         yedekMsg((birlestir ? 'Birleştirildi. ' : 'Yedek yüklendi. ') + 'Şu an ' + son.length + ' vaka var.');
       });

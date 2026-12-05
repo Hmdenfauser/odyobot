@@ -1595,7 +1595,7 @@
           <label class="yp-anahtar"><input type="checkbox" role="switch" id="v-esit-acik"><span data-k="vakalarim.esit.anahtar">Vakalarımı hesabımla eşitle</span></label>
           <p class="note v-esit-durum" id="v-esit-durum" role="status"></p>
           <details class="v-esit-bilgi"><summary data-k="vakalarim.esit.neBaslik">Ne yapar?</summary>
-            <p data-k="vakalarim.esit.ne">Açıkken vakaların (kimlik, notlar ve bütün test değerleri) giriş yaptığın hesaba bağlı olarak OdyoBOT sunucusunda şifreli yedeklenir; her değişiklik kendiliğinden eşitlenir. Telefonun sıfırlansa ya da başka bir cihazda aynı hesapla girip bu anahtarı açsan vakaların geri gelir. Yedeği yalnızca sen görürsün; araştırma arşivine girmez, model eğitiminde kullanılmaz. ABR kayıt fotoğrafları eşitlenmez. Kapatırken sunucudaki yedeği silmeyi seçebilirsin; hesabını silersen yedek de silinir. Vaka kimliğine hasta adı yazma.</p>
+            <p data-k="vakalarim.esit.ne">Açıkken vakaların (kimlik, notlar ve bütün test değerleri) giriş yaptığın hesaba bağlı olarak OdyoBOT sunucusunda şifreli yedeklenir; her değişiklik kendiliğinden eşitlenir. Telefonun sıfırlansa ya da başka bir cihazda aynı hesapla girip bu anahtarı açsan vakaların geri gelir. Yedeği yalnızca sen görürsün; araştırma arşivine girmez, model eğitiminde kullanılmaz. Diğer test görüntüleri (fotoğraf, PDF) eşitlenmez; onlar için JSON yedeği kullan. Kapatırken sunucudaki yedeği silmeyi seçebilirsin; hesabını silersen yedek de silinir. Vaka kimliğine hasta adı yazma.</p>
           </details>
           <div hidden id="v-esit-metinler">
             <span data-k="vakalarim.esit.kapali">Kapalı: vakaların yalnızca bu cihazda.</span>
@@ -1624,7 +1624,7 @@
         <details class="compose" id="v-yedek">
           <summary data-k="vakalarim.yedekBaslik">Yedekle / Geri yükle</summary>
           <div class="yedek-ic">
-            <p class="note" data-k="vakalarim.yedekNot">Tarayıcı verisini silersen ya da cihaz değiştirirsen kayıtlar kaybolur. Ara sıra yedek al. Yedek dosyası sağlık verisi içerir; telefondan çıkardığında (paylaşma, e-posta) korumak senin sorumluluğunda.</p>
+            <p class="note" data-k="vakalarim.yedekNot">Tarayıcı verisini silersen ya da cihaz değiştirirsen kayıtlar kaybolur. Ara sıra yedek al. Yedek dosyası (JSON) vakaların yanında odyogram fotoğraflarını ve diğer test görüntülerini (fotoğraf, PDF) de içerir; bu yüzden büyük olabilir. Yedek dosyası sağlık verisi içerir; telefondan çıkardığında (paylaşma, e-posta) korumak senin sorumluluğunda.</p>
             <div class="btncol">
               <button class="btn" type="button" id="v-yedek-al">Yedek al (JSON)</button>
               <button class="btn" type="button" id="v-yedek-paylas" hidden>Yedeği paylaş</button>
@@ -1854,13 +1854,20 @@
               <div class="ek-kulak sag"><h4 data-k="vakalarim.aSag">Sağ kulak</h4><div class="a-blok" data-kulak="sag"></div></div>
               <div class="ek-kulak sol"><h4 data-k="vakalarim.aSol">Sol kulak</h4><div class="a-blok" data-kulak="sol"></div></div>
               <div class="figure timpan-panel" id="v-abr-grafik" hidden></div>
+            </div>
+          </details>
+
+          <!-- Diğer test görüntüleri (2026-12-05; eskiden ABR panelindeki kayıt fotoğrafı). vaka-testler.js → modül "ekler". -->
+          <details class="compose ek-olcum" id="v-ekler">
+            <summary data-k="vakalarim.eklerBaslik">Diğer test görüntüleri</summary>
+            <div class="yedek-ic">
               <div class="a-foto">
-                <h4 data-k="vakalarim.aFotoBaslik">Kayıt fotoğrafı</h4>
-                <p class="note a-foto-uyari" data-k="vakalarim.aFotoGaleri">Uygulama içinden çekilen fotoğraflar telefonun galerisine kaydedilmez; yalnızca bu uygulamanın içinde, bu cihazda saklanır. Vaka silinince fotoğraf da silinir.</p>
-                <p class="note" data-k="vakalarim.aFotoNot">Galeriden seçtiğin fotoğrafın aslı galeride kalır. Bazı Android telefonlarda kamera, çekilen fotoğrafın bir kopyasını galeriye de kaydedebilir; ilk kullanımda galerini kontrol et. Fotoğraf yedek dosyasına ve çıktıya eklenir. Çekmeden önce ekrandaki ya da kâğıttaki hasta adı, protokol numarası gibi bilgileri kapat. En çok 4 fotoğraf.</p>
+                <p class="note" data-k="vakalarim.eklerNot">Herhangi bir testin fotoğrafını ya da PDF'ini ekleyebilirsin (ABR kaydı, cihaz çıktısı, timpanogram…). Vakada esas olan girdiğin değerlerdir; bunlar yalnızca belge.</p>
+                <p class="note a-foto-uyari" data-k="vakalarim.aFotoGaleri">Dosyalar yalnızca bu uygulamanın içinde, bu cihazda saklanır; uygulama içinden çekilen fotoğraflar galeriye kaydedilmez. Vaka silinince dosyalar da silinir. JSON yedeğe ve (görseller) çıktıya eklenir; hesapla eşitlemeye girmez.</p>
+                <p class="note" data-k="vakalarim.aFotoNot">Cihaz PDF'lerinde çoğunlukla hasta adı ve protokol numarası yazar: PDF'in içi temizlenemez, eklemeden önce kontrol et. Fotoğraf çekmeden önce ekrandaki ya da kâğıttaki kişisel bilgileri kapat. En çok 8 dosya; PDF en çok 5 MB.</p>
                 <div class="a-foto-liste" id="v-a-foto-liste"></div>
-                <input type="file" id="v-a-foto-dosya" accept="image/*" hidden>
-                <button type="button" class="btn" id="v-a-foto-ekle" data-k="vakalarim.aFotoEkle">Fotoğraf ekle</button>
+                <input type="file" id="v-a-foto-dosya" accept="image/*,application/pdf,.pdf" hidden>
+                <button type="button" class="btn" id="v-a-foto-ekle" data-k="vakalarim.aFotoEkle">Fotoğraf ya da PDF ekle</button>
                 <div class="msg" id="v-a-foto-msg" role="status"></div>
               </div>
             </div>
@@ -1907,9 +1914,11 @@
           <p data-k="vakalarim.o.lejant" data-m="oLejant">Düz çizgi ve renkli çubuk: emisyon (sinyal). Kesikli çizgi ve gri çubuk: gürültü. Sağ kırmızı, sol mavi. Girilen değerlerden üretilmiş çizimdir, cihaz kaydı değildir.</p>
           <p data-k="vakalarim.o.not" data-m="oNot">Değerler dB SPL: sinyal / gürültü. ✓: fark en az 6 dB (emisyon var). Geçti: en az 3 frekansta emisyon. TEOAE'de tekrarlanabilirlik %80 ya da prob stabilitesi %90 altındaysa kayıt geçersiz sayılır. Tarama ölçütüdür; ölçütler cihaza ve protokole göre değişebilir.</p>
           <p data-k="vakalarim.a.baslik" data-m="aBaslik">ABR</p>
-          <p data-k="vakalarim.a.fotoBaslik" data-m="aFotoBaslik">ABR kayıt fotoğrafı</p>
-          <p data-k="vakalarim.a.fotoAlt" data-m="aFotoAlt">ABR kayıt fotoğrafı</p>
-          <p data-k="vakalarim.a.fotoAc" data-m="aFotoAc">Fotoğrafı büyüt</p>
+          <p data-k="vakalarim.a.fotoBaslik" data-m="aFotoBaslik">Diğer test görüntüleri</p>
+          <p data-k="vakalarim.a.fotoAlt" data-m="aFotoAlt">Test görüntüsü</p>
+          <p data-k="vakalarim.a.fotoAc" data-m="aFotoAc">Görüntüyü aç</p>
+          <p data-k="vakalarim.a.yok" data-m="aYok">Bu cihazda yok</p>
+          <p data-k="vakalarim.a.pdfHata" data-m="aPdfHata">PDF açılamadı.</p>
           <p data-k="vakalarim.a.fotoKaldir" data-m="aFotoKaldir">Kaldır</p>
           <p data-k="vakalarim.t.aAlan" data-m="tAAlan">Tip A</p>
           <p data-k="vakalarim.a.siddet" data-m="aSiddet">dB nHL</p>

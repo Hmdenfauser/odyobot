@@ -1684,3 +1684,7 @@ a.btn.od-arsivim-bag { align-self: stretch; }
 .v-esit-bilgi summary { cursor: pointer; color: var(--accent); font-size: .9rem; min-height: 32px; display: flex; align-items: center; }
 .v-esit-bilgi p { font-size: .9rem; color: var(--muted); }
 .v-esit-durum.od-uyari { color: var(--danger); }
+.a-pdf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 120px; color: var(--ink); }
+.a-pdf b { font-family: 'IBM Plex Mono', monospace; font-size: 1.3rem; color: var(--danger); }
+.a-pdf small { color: var(--muted); }
+.a-pdf-ac { cursor: pointer; }

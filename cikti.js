@@ -243,10 +243,10 @@
         st.forEach(function (sr) { yazi(d1, y, sr[0], 'etiket'); yazi(d2, y, sr[1], 'deger'); yazi(d3, y, sr[2], 'deger'); y += 20; });
       });
 
-      // ABR kayıt fotoğrafları (cihaz deposundan; vaka-testler.js → VakaFoto).
+      // Diğer test görüntüleri (cihaz deposundan, yalnızca görseller; PDF'ler çıktıya girmez. vaka-testler.js → VakaFoto).
       if (fotolar && fotolar.length) {
         y += 14; ayrac(); y += 30;
-        yazi(KENAR, y, 'ABR kayıt fotoğrafı', 'bolum'); y += 16;
+        yazi(KENAR, y, 'Diğer test görüntüleri', 'bolum'); y += 16;
         fotolar.forEach(function (f) {
           var fw = ic, fh = Math.round(ic * f.h / f.w);
           if (fh > 900) { fh = 900; fw = Math.round(900 * f.w / f.h); }
