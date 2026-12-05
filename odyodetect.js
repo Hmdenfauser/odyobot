@@ -558,14 +558,15 @@
     senkronda = true; arsivBildir();
     var sonuc = { gonderilen: 0, guncel: 0, hata: 0, silindi: 0, sonKod: '' };
     return Promise.all([sunucu({ islem: 'arsivim' }), hepsiAl(), vakalariAl()]).then(function (r) {
-      var sunucuda = {}; (r[0].kayitlar || []).forEach(function (x) { if (x.g) sunucuda[x.g] = true; });
+      var sunucuda = {}, eksik = {};   // eksik: kaydı var, görsel dosyası depoda yok (2026-12-05) → görsel cihazdaysa yeniden gönderilir
+      (r[0].kayitlar || []).forEach(function (x) { if (x.g) { sunucuda[x.g] = true; if (x.eksik) eksik[x.g] = true; } });
       var vakalar = {}; r[2].forEach(function (v) { vakalar[v.id] = v; });
       var sira = Promise.resolve();
       r[1].forEach(function (k) {
         var v = vakalar[k.vaka];
         if (!v) { sira = sira.then(function () { return kayitSil(k.vaka); }); return; }   // vaka silinmiş: cihazdaki görsel de silinir (arşivdeki kalır)
         if (k.durum === 'silindi') { sonuc.silindi++; return; }
-        if (sunucuda[k.g] && k.durum === 'tamam' && guncelMi({ iz: k.esikIzi, ez: k.esikZaman }, v)) { sonuc.guncel++; return; }
+        if (sunucuda[k.g] && k.durum === 'tamam' && guncelMi({ iz: k.esikIzi, ez: k.esikZaman }, v) && !(eksik[k.g] && k.blob)) { sonuc.guncel++; return; }
         if (!sunucuda[k.g] && k.durum === 'tamam') {   // arşivden (başka cihazda ya da Arşivim'de) silinmiş: kendiliğinden geri yüklenmez
           sonuc.silindi++; k.durum = 'silindi'; sira = sira.then(function () { return kayitYaz(k); }); return;
         }

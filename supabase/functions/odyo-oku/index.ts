@@ -305,15 +305,16 @@ async function arsivle(govde: Record<string, unknown>, b64: string, kim: string,
     if (!r.ok) {
       const t = await r.text();
       if (!(r.status === 409 || /Duplicate|already exists/i.test(t))) throw new Error("DEPO_" + r.status + " " + t.slice(0, 80));
-      // Görsel zaten var: kaydı da varsa yeni kayıt açılmaz (önceki denemede kayıt yazılamadıysa şimdi yazılır).
-      // Kayıt bu üyeninse eşikleri güncellenir (Vakalarım'da vaka düzeltilip yeniden senkronize edilince).
-      const var_ = await sb("arsiv?gorsel=eq." + ad + "&select=id,sahip&limit=1");
-      if (var_?.length) {
-        if (var_[0].sahip !== kim) return yanit({ tamam: true, zaten: true }, 200, koken);
-        const g = await sbIstek("/rest/v1/arsiv?id=eq." + var_[0].id + "&sahip=eq." + kim, "PATCH", { esikler }, { Prefer: "return=minimal" });
-        if (!g.ok) throw new Error("GUNCELLE_" + g.status);
-        return yanit({ tamam: true, guncellendi: true }, 200, koken);
-      }
+    }
+    // Aynı görselin kaydı zaten varsa yeni kayıt açılmaz (önceki denemede kayıt yazılamadıysa şimdi yazılır).
+    // Kayıt bu üyeninse eşikleri güncellenir (vaka düzeltilip yeniden senkronize edilince). 2026-12-05: görsel depoda
+    // yoksa (yukarıda yeniden yüklendi) da buraya gelinir; kayıt ikilenmez.
+    const var_ = await sb("arsiv?gorsel=eq." + ad + "&select=id,sahip&limit=1");
+    if (var_?.length) {
+      if (var_[0].sahip !== kim) return yanit({ tamam: true, zaten: true }, 200, koken);
+      const g = await sbIstek("/rest/v1/arsiv?id=eq." + var_[0].id + "&sahip=eq." + kim, "PATCH", { esikler }, { Prefer: "return=minimal" });
+      if (!g.ok) throw new Error("GUNCELLE_" + g.status);
+      return yanit({ tamam: true, guncellendi: true }, 200, koken);
     }
     const k = await fetch(SB_URL + "/rest/v1/arsiv", {
       method: "POST",
@@ -351,13 +352,17 @@ async function arsivim(kim: string, koken: string | null) {
     const kayitlar = await sb("arsiv?sahip=eq." + kim + "&select=id,ay,eklenme,esikler,model,gorsel&order=eklenme.desc&limit=200");
     const adlar = (kayitlar ?? []).map((k: { gorsel: string }) => k.gorsel);
     let adres: Record<string, string> = {};
+    const eksik: Record<string, boolean> = {};   // kaydı olup dosyası depoda olmayan (uygulama görseli cihazdaysa yeniden yükler)
     if (adlar.length) {
       const r = await sbIstek("/storage/v1/object/sign/arsiv", "POST", { expiresIn: 3600, paths: adlar });
-      if (r.ok) for (const x of await r.json()) if (x.signedURL) adres[x.path] = SB_URL + "/storage/v1" + x.signedURL;
+      if (r.ok) for (const x of await r.json()) {
+        if (x.signedURL) adres[x.path] = SB_URL + "/storage/v1" + x.signedURL;
+        else if (x.path && x.error) eksik[x.path] = true;   // ör. "Either the object does not exist…"
+      }
     }
     return yanit({ kayitlar: (kayitlar ?? []).map((k: Record<string, unknown>) => ({
       id: k.id, ay: k.ay, eklenme: k.eklenme, esikler: k.esikler, model: k.model, g: String(k.gorsel).replace(/\.jpg$/, ""),
-      gorsel: adres[String(k.gorsel)] ?? null })) }, 200, koken);
+      gorsel: adres[String(k.gorsel)] ?? null, eksik: eksik[String(k.gorsel)] === true })) }, 200, koken);
   } catch (e) { console.error("arşivim hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
 }
 // id ile (Arşivim) ya da g = görsel özeti ile (Vakalarım'da fotoğraf değiştirilince eskisi)
