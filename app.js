@@ -1275,7 +1275,8 @@
       sonra = function () { bildir('odyo:vaka-ac', p[1] === 'yeni' ? { yeni: true } : { id: p[2] || '' }); };
     } else if (p[0] === 'duyurular' && p[1] === 'yeni') { t = 'duyurular'; ham = 'duyurular'; adresDegistir('#duyurular'); sonra = function () { bildir('odyo:paylasim-yeni'); }; }
     else if (p[0] === 'topluluk' && p.length > 1) { t = 'topluluk'; }
-    else if (p[0] === 'yonetim') { t = 'yonetim'; }   // Yönetim paneli (yonetim.js): #yonetim/<sekme>
+    else if (p[0] === 'yonetim') { t = 'yonetim'; }
+    else if (p[0] === 'odyodetect') { t = 'odyodetect'; }   // #odyodetect/arsiv: Arşivim (odyodetect.js)   // Yönetim paneli (yonetim.js): #yonetim/<sekme>
     else if (p[0] === 'yasal') { t = 'yasal'; }   // yasal metinler: yasal.js hangi sayfanın görüneceğini seçer   // forum alt sayfaları forum.js'te (#topluluk/g/<id>, /yeni, /duzenle/<id>)
     else if (p[0] === 'sozluk' && p[1] === 'terim') { t = 'sozluk'; ham = 'sozluk'; adresDegistir('#sozluk'); sonra = function () { bildir('odyo:sozluk-terim', decodeURIComponent(p[2] || '')); }; }
     else if (p[0] === 'manevra' && p[1]) {   // Vestibüler Manevralar: tek manevra, not sayfası görünümüyle

@@ -23,3 +23,5 @@ Her satırda "yapıştırıldı mı?" sütununu sen söyleyince Claude işaretle
 | 2026-12-05 | `functions/odyo-oku/index.ts` | İlk sürüm: yapay zekâ ile okuma, günlük sınır, aç/kapa | ✅ |
 | 2026-12-05 | `functions/odyo-oku/index.ts` | Arşiv (Aşama 7): okuma makbuzu, görseli ve onaylı değerleri arşive kaydetme | ✅ (gerçek arşiv denemesi bekliyor) |
 | 2026-12-05 | `sql-editor.sql` | Yalnızca dosyanın yeri değişti (kökten bu klasöre); içerik aynı, yeniden çalıştırmak gerekmez | — |
+| 2026-12-05 | `sql-editor.sql` | Yedek: arşiv kaydına sahip (üye kodu) ve eklenme sütunları, listeleme/silme/bağış yetkileri. **Fonksiyondan önce çalıştır.** | ⏳ bekliyor |
+| 2026-12-05 | `functions/odyo-oku/index.ts` | Yedek: Arşivim (listele, sil), hesap silinirken bağış/silme; katkı metni sürümü k2 | ⏳ bekliyor (SQL'den sonra) |

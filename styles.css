@@ -1652,3 +1652,15 @@ a.btn.od-giris { align-self: stretch; }
 @keyframes od-sembol { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
   35% { transform: translate(-50%, -50%) scale(1); } 75% { opacity: .9; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
 @keyframes od-nefes { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); } }
+
+/* Odyo-DETECT Arşivim (2026-12-05) */
+a.btn.od-arsivim-bag { align-self: stretch; }
+.od-ak { display: flex; flex-direction: column; gap: 10px; }
+.od-ak-gorsel { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); min-height: 60px; }
+.od-ak-gorsel img { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+.od-ak-gorsel.od-ak-yok { display: none; }
+.od-ak-bilgi { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; min-width: 0; }
+.od-ak-bilgi b { font-size: 15px; }
+.od-ak-bilgi small { grid-column: 1; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.od-ak-bilgi .vmini { grid-column: 2; grid-row: 1 / span 2; width: 132px; }
+.od-ak-bilgi .vmini svg { display: block; width: 100%; height: auto; }

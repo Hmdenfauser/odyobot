@@ -37,6 +37,7 @@
     if (/popup-blocked/.test(c)) return 'Tarayıcı açılır pencereyi engelledi. Açılır pencerelere izin verip tekrar dene.';
     if (/account-exists-with-different-credential/.test(c)) return 'Bu e-posta adresi başka bir yolla (e-posta ve şifre) kayıtlı. O yolla giriş yap.';
     if (/requires-recent-login/.test(c)) return M('yenidenGiris');
+    if (/odyo\/arsiv/.test(c)) return 'Odyo-DETECT arşivine ulaşılamadı; hesabın silinmedi. İnternet bağlantını kontrol edip yeniden dene.';
     if (/unauthorized-domain/.test(c)) return 'Bu adresten Google ile giriş henüz açılmadı (Firebase konsolunda yetkili alan adı eklenmeli).';
     if (/operation-not-allowed/.test(c)) return 'Bu giriş yolu henüz açılmadı (Firebase konsolunda etkinleştirilmeli).';
     if (/missing-email/.test(c)) return M('epostaYaz');
@@ -305,8 +306,9 @@
     if (!uye || !window.confirm(M('silOnay'))) return;
     var msg = $('hs-sil-msg'), u = uye, b = belge();
     clearTimeout(yazZ); profilHazir = false;
-    // Önce sunucudaki bilgiler (hesap silinince artık silinemez), sonra hesap
-    (b ? b.delete() : Promise.resolve()).then(function () {
+    // Önce Odyo-DETECT arşivi (bağış ya da silme; hesap silinince artık yapılamaz), sonra sunucudaki bilgiler, sonra hesap
+    var arsiv = window.OdyoDetect && window.OdyoDetect.hesapSil ? window.OdyoDetect.hesapSil($('hs-bagis').checked) : Promise.resolve();
+    arsiv.then(function () { return b ? b.delete() : null; }, function () { throw { code: 'odyo/arsiv' }; }).then(function () {
       return Promise.all(['profiller', 'uyeOzet', 'hiz'].map(function (k) { return db.collection(k).doc(u.uid).delete().catch(function () {}); }));
     }).then(function () { return u.delete(); }).then(function () {
       mesaj(msg, M('silindi')); location.hash = '#ayarlar';

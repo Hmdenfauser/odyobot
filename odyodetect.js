@@ -411,7 +411,7 @@
   $('od-yeniden').addEventListener('click', sifirla);
   $('od-geri').addEventListener('click', function () { location.hash = '#vakalarim'; });
   window.addEventListener('resize', function () { if (!$('od-a2').hidden) kirpCiz(); if (!$('od-a3').hidden) temizCiz(); });
-  window.addEventListener('hashchange', function () { if (location.hash.indexOf('#odyodetect') !== 0 && durum) sifirla(); });   // sayfadan çıkınca görsel bellekten atılır
+  window.addEventListener('hashchange', function () { if (location.hash.indexOf('#odyodetect') !== 0 && durum) sifirla(); });   // Arşivim'e geçiş de aynı sayfada (gorunurluk → arsivimKip)   // sayfadan çıkınca görsel bellekten atılır
 
   /* ---------- aç/kapa (2026-12-05) ----------
      Firestore ayar/odyodetect { acik }: yönetim paneli → Ayarlar'dan. Kapalıyken düğme ve sayfa yalnızca yöneticiye.
@@ -421,10 +421,11 @@
   try { var kayitli = localStorage.getItem(ODA); if (kayitli !== null) { acik = kayitli === '1'; acikBilinen = true; } } catch (e) {}
   function izinli() { return acik || yonetici; }
   function gorunurluk() {
-    $('od-giris').hidden = !izinli(); $('ayar-arsiv').hidden = !izinli(); $('hp-od').hidden = !izinli();
+    $('od-giris').hidden = !izinli(); $('ayar-arsiv').hidden = !izinli(); $('hp-od').hidden = !izinli(); $('hs-bagis-kap').hidden = !izinli();
+    arsivimKip(location.hash === '#odyodetect/arsiv');
     var kutu = $('od-acik'); if (kutu) kutu.checked = acik;
     // Kapalıyken adresle gelen yönetici dışı kişi Vakalarım'a döner (değer ya da giriş durumu henüz bilinmiyorsa bekler)
-    if (location.hash.indexOf('#odyodetect') === 0 && acikBilinen && yetkiBilinen && !izinli()) location.replace('#vakalarim');
+    if (location.hash.indexOf('#odyodetect') === 0 && location.hash !== '#odyodetect/arsiv' && acikBilinen && yetkiBilinen && !izinli()) location.replace('#vakalarim');
     try { window.dispatchEvent(new CustomEvent('odyo:odyodetect', { detail: acik })); } catch (e) {}
   }
   function dbBagla(d) {
@@ -453,7 +454,7 @@
      Ayarlar → "Odyo-DETECT arşivine katkı" (yalnızca bu cihaz, odybot:arsivKatki; varsayılan kapalı). Açıksa Odyo-DETECT'ten
      gelen vaka kaydedilince: temizlenmiş görsel + kayıttaki (onaylanmış) eşikler + okuma makbuzu sunucuya gider.
      Kimlik, notlar, tarih gitmez. KATKI_SURUMU sunucudakiyle aynı olmalı (metin değişirse ikisi birlikte artar). */
-  var KATKI = 'odybot:arsivKatki', KATKI_SURUMU = 'k1';
+  var KATKI = 'odybot:arsivKatki', KATKI_SURUMU = 'k2';
   function katkiAcik() { try { return localStorage.getItem(KATKI) === '1'; } catch (e) { return false; } }
   $('ayar-arsiv-acik').checked = katkiAcik();
   $('ayar-arsiv-acik').addEventListener('change', function () {
@@ -477,8 +478,99 @@
     }).catch(function () { if (U.bildirim) setTimeout(function () { U.bildirim(m('arsivHata'), 'hata'); }, 4200); });
   }
 
+  /* ---------- Arşivim (#odyodetect/arsiv, 2026-12-05): kullanıcının kendi arşiv kayıtları (yedek) ----------
+     Sunucu yalnızca isteği yapan üyenin kayıtlarını döndürür. Görseller 1 saatlik imzalı adresten fetch ile blob olarak
+     alınır (CSP img-src'ye yeni adres gerekmez). Geri yükleme: kayıttaki eşikler yeni vaka formuna (arşive yeniden gitmez). */
+  var arsivimAcik = false, arsivimNo = 0, arsivimUrl = [];
+  function sunucu(govde) {
+    var kul = null; try { kul = window.firebase.auth().currentUser; } catch (e) {}
+    if (!kul) return Promise.reject({ kod: 'GIRIS_YOK' });
+    return kul.getIdToken().then(function (t) {
+      return fetch(OKUMA_ADRESI, { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
+    }).then(function (y) {
+      return y.json().catch(function () { return {}; }).then(function (j) { if (!y.ok) throw { kod: j.hata || 'DIGER' }; return j; });
+    });
+  }
+  function arsivimTemizle() { arsivimUrl.forEach(function (u) { URL.revokeObjectURL(u); }); arsivimUrl = []; $('od-arsivim-liste').textContent = ''; }
+  function arsivimKip(ac) {
+    if (ac === arsivimAcik) return;
+    arsivimAcik = ac;
+    $('od-arsivim').hidden = !ac;
+    KOK.querySelector('.od-adimlar').hidden = ac;
+    if (ac) { ['od-a1', 'od-a2', 'od-a3', 'od-a4', 'od-a5'].forEach(function (id) { $(id).hidden = true; }); arsivimYukle(); }
+    else { arsivimTemizle(); arsivimNo++; sifirla(); }
+    KOK.querySelector('[data-k="od.baslik"]').textContent = ac ? m('ayBaslik') : 'Odyo-DETECT';
+  }
+  function arsivimYukle() {
+    var no = ++arsivimNo; arsivimTemizle();
+    $('od-arsivim-giris').hidden = true;
+    var d = $('od-arsivim-durum'); d.classList.remove('od-uyari'); d.textContent = m('ayYukleniyor');
+    sunucu({ islem: 'arsivim' }).then(function (j) {
+      if (no !== arsivimNo) return;
+      var l = j.kayitlar || [];
+      d.textContent = l.length ? m('aySayi').replace('{n}', l.length) : m('ayBos');
+      l.forEach(function (k) { $('od-arsivim-liste').appendChild(arsivKart(k)); });
+    }, function (e) {
+      if (no !== arsivimNo) return;
+      d.classList.add('od-uyari');
+      if (e && (e.kod === 'GIRIS_YOK' || e.kod === 'GIRIS')) { d.textContent = m('ayGiris'); $('od-arsivim-giris').hidden = false; }
+      else d.textContent = m('ayHata');
+    });
+  }
+  function esikNesnesi(noktalar) {
+    var esik = { sag: { hava: {}, kemik: {} }, sol: { hava: {}, kemik: {} } };
+    (noktalar || []).forEach(function (n) {
+      var e = { db: n.db }; if (n.maskeli) e.maskeli = true; if (n.yanitYok) e.nr = true;
+      if (esik[n.kulak] && esik[n.kulak][n.yol]) esik[n.kulak][n.yol][String(n.frekans)] = e;
+    });
+    return esik;
+  }
+  function tarihYaz(k) {
+    if (k.eklenme) { var t = new Date(k.eklenme); if (!isNaN(t)) return t.toLocaleDateString('tr-TR'); }
+    return k.ay || '';
+  }
+  function arsivKart(k) {
+    var kart = document.createElement('div'); kart.className = 'card od-ak';
+    var gor = document.createElement('div'); gor.className = 'od-ak-gorsel';
+    var img = document.createElement('img'); img.alt = ''; gor.appendChild(img);
+    if (k.gorsel) fetch(k.gorsel).then(function (y) { if (!y.ok) throw 0; return y.blob(); }).then(function (b) {
+      var u = URL.createObjectURL(b); arsivimUrl.push(u); img.src = u;
+    }).catch(function () { gor.classList.add('od-ak-yok'); });
+    var esik = esikNesnesi(k.esikler);
+    var bilgi = document.createElement('div'); bilgi.className = 'od-ak-bilgi';
+    var bas = document.createElement('b'); bas.textContent = tarihYaz(k); bilgi.appendChild(bas);
+    var alt = document.createElement('small'); alt.textContent = (k.esikler || []).length + ' nokta · ' + (k.model || ''); bilgi.appendChild(alt);
+    if (window.OdyoVaka && window.OdyoVaka.kucukGrafik) { try { bilgi.appendChild(window.OdyoVaka.kucukGrafik({ esik: esik })); } catch (e) {} }
+    var dug = document.createElement('div'); dug.className = 'admin-bar od-alt';
+    var geri = document.createElement('button'); geri.type = 'button'; geri.className = 'btn primary'; geri.textContent = m('ayGeriYukle');
+    geri.addEventListener('click', function () {
+      if (!window.OdyoVakalar || !window.OdyoVakalar.taslakAc) return;
+      var taslak = { esik: esik, baslik: m('ayTaslakBaslik'), notlar: m('ayTaslakNot').replace('{model}', k.model || 'yapay zekâ').replace('{tarih}', tarihYaz(k)) };
+      window.addEventListener('hashchange', function bir() { window.removeEventListener('hashchange', bir); setTimeout(function () { window.OdyoVakalar.taslakAc(taslak); }, 0); });
+      location.hash = '#vakalarim';
+    });
+    var sil = document.createElement('button'); sil.type = 'button'; sil.className = 'btn uye-sil'; sil.textContent = m('aySil');
+    var onay = false;
+    sil.addEventListener('click', function () {
+      if (!onay) { onay = true; sil.textContent = m('aySilOnay'); setTimeout(function () { onay = false; sil.textContent = m('aySil'); }, 4000); return; }
+      sil.disabled = true;
+      sunucu({ islem: 'arsivSil', id: k.id }).then(function () {
+        kart.remove(); if (U.bildirim) U.bildirim(m('aySilindi'));
+        var kalan = $('od-arsivim-liste').children.length;
+        $('od-arsivim-durum').textContent = kalan ? m('aySayi').replace('{n}', kalan) : m('ayBos');
+      }, function () { sil.disabled = false; if (U.bildirim) U.bildirim(m('aySilHata'), 'hata'); });
+    });
+    dug.appendChild(geri); dug.appendChild(sil);
+    kart.appendChild(gor); kart.appendChild(bilgi); kart.appendChild(dug);
+    return kart;
+  }
+  // Hesap silinirken (uye.js): arşiv kayıtları bağışlanır (sahipsiz, anonim) ya da silinir. Girişli değilse yapılacak bir şey yok.
+  function hesapSil(bagis) {
+    return sunucu({ islem: 'hesapSil', bagis: !!bagis }).catch(function (e) { if (e && e.kod === 'GIRIS_YOK') return null; throw e; });
+  }
+
   // Testler için: bu dosyanın iç durumu dışarı açılmaz; yalnızca sıfırlama ve aç/kapa durumu.
-  window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; } };
+  window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; }, hesapSil: hesapSil };
   gorunurluk();
   adimGoster(1);
 })();

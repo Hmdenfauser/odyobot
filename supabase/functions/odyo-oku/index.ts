@@ -14,6 +14,10 @@
 // Arşiv (Aşama 7, 2026-12-05): { islem: "arsiv", gorsel, fis, esikler, onay } — kullanıcı Ayarlar'da katkıyı açtıysa,
 //       vakayı kaydedince. "fis" okuma yanıtında verilen imzalı makbuzdur (görselin özeti + yapay zekânın ham okuması + model
 //       + zaman); yalnızca gerçekten okunmuş görsel, 48 saat içinde ve bir kez arşivlenebilir. Görsel depoda arsiv/<özet>.jpg.
+// Yedek (2026-12-05): arşiv kaydında sahip = üye kimliğinin SHA-256 özeti. Yalnızca sahibi görür/siler:
+//       { islem: "arsivim" } → kendi kayıtları (görseller için 1 saatlik imzalı adres), { islem: "arsivSil", id },
+//       { islem: "hesapSil", bagis: true|false } → hesap silinmeden önce: bağışta sahip/eklenme NULL (anonim araştırma
+//       verisi, geri alınamaz), değilse kayıtlar ve görseller silinir. Bu üç işlem Odyo-DETECT kapalıyken de çalışır.
 // Yayın: "Verify JWT" KAPALI olmalı (giriş Firebase ile; Supabase girişi kullanılmıyor). Bkz. config.toml.
 
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
@@ -25,7 +29,7 @@ const YONETICI_UID = "gkXwWVHUirZTWZd7gYwRUqXUCUv2"; // firebase-config.js ve fi
 const IZINLI_KOKENLER = ["https://odyobot.com", "https://www.odyobot.com", "http://127.0.0.1:8765", "http://localhost:8765"];
 const EN_COK_GORSEL = 2 * 1024 * 1024; // 2 MB (çözülmüş)
 const YAPAY_ZEKA_SURE = 90_000; // ms
-const KATKI_SURUMU = "k1";        // uygulamadaki arşiv katkı metninin sürümü (metin değişirse ikisi birlikte artar)
+const KATKI_SURUMU = "k2";        // uygulamadaki arşiv katkı metninin sürümü (metin değişirse ikisi birlikte artar)
 const FIS_SURE = 48 * 3600_000;   // makbuz geçerliliği
 
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
@@ -184,6 +188,19 @@ Deno.serve(async (istek) => {
   } catch { return hata("GIRIS", 401, koken); }
   if (!uid) return hata("GIRIS", 401, koken);
   const yonetici = uid === YONETICI_UID;
+  const kim = await ozet(uid);
+
+  // İstek gövdesi (görsel varsa ≤ 2 MB)
+  const uzunluk = Number(istek.headers.get("Content-Length") ?? 0);
+  if (uzunluk > EN_COK_GORSEL * 1.4 + 100_000) return hata("BUYUK", 413, koken);
+  let govde: Record<string, unknown>;
+  try { govde = (await istek.json()) ?? {}; } catch { return hata("ISTEK", 400, koken); }
+
+  // Yedek işlemleri: yalnızca kendi kayıtları; doğrulama/aç-kapa gerekmez (silme ve erişim hakkı her zaman)
+  if (govde.islem === "arsivim") return arsivim(kim, koken);
+  if (govde.islem === "arsivSil") return arsivSil(kim, String(govde.id ?? ""), koken);
+  if (govde.islem === "hesapSil") return hesapSil(kim, govde.bagis === true, koken);
+
   if (!dogrulandi && !yonetici) return hata("DOGRULANMAMIS", 403, koken);
 
   // 2) Ayarlar
@@ -205,11 +222,7 @@ Deno.serve(async (istek) => {
     } catch { return hata("SUNUCU", 500, koken); }
   }
 
-  // 3) İstek gövdesi ve görsel: { gorsel: "data:image/jpeg;base64,..." }, ≤ 2 MB, gerçekten JPEG
-  const uzunluk = Number(istek.headers.get("Content-Length") ?? 0);
-  if (uzunluk > EN_COK_GORSEL * 1.4 + 100_000) return hata("BUYUK", 413, koken);
-  let govde: Record<string, unknown>;
-  try { govde = (await istek.json()) ?? {}; } catch { return hata("ISTEK", 400, koken); }
+  // 3) Görsel: { gorsel: "data:image/jpeg;base64,..." }, ≤ 2 MB, gerçekten JPEG
   const gorsel = String(govde.gorsel ?? "");
   const on = "data:image/jpeg;base64,";
   if (!gorsel.startsWith(on)) return hata("BICIM", 400, koken);
@@ -218,10 +231,9 @@ Deno.serve(async (istek) => {
   if (bayt[0] !== 0xff || bayt[1] !== 0xd8 || bayt[2] !== 0xff) return hata("BICIM", 400, koken);
   if ((gorsel.length - on.length) * 0.75 > EN_COK_GORSEL) return hata("BUYUK", 413, koken);
 
-  if (govde.islem === "arsiv") return arsivle(govde, gorsel.slice(on.length), koken);
+  if (govde.islem === "arsiv") return arsivle(govde, gorsel.slice(on.length), kim, koken);
 
   // 4) Günlük hak
-  const kim = await ozet(uid);
   const kisi = yonetici ? 1000 : Number(ayar.kisiGunluk ?? 3);
   const toplam = Number(ayar.toplamGunluk ?? 100);
   let kalan = 0;
@@ -242,7 +254,7 @@ Deno.serve(async (istek) => {
     const ham = await calistir(gorsel, model, ayar, iptal.signal);
     const noktalar = noktalariDuzenle(ham);
     const hamListe = Array.isArray(ham) ? ham.slice(0, 200) : [];
-    const fis = await fisYap({ g: await ozet(base64Bayt(gorsel.slice(on.length))), h: hamListe, m: model, t: Date.now() });
+    const fis = await fisYap({ g: await ozet(base64Bayt(gorsel.slice(on.length))), h: hamListe, m: model, t: Date.now(), k: kim });
     return yanit({ noktalar, ham: hamListe, model, saglayici: saglayiciAd, kalan: yonetici ? null : kalan, fis }, 200, koken);
   } catch (e) {
     console.error("okuma hatası:", String((e as Error).message).slice(0, 120)); // görsel ya da kimlik yazılmaz
@@ -253,10 +265,11 @@ Deno.serve(async (istek) => {
 
 // Arşive ekleme: makbuz doğrulanır, görsel özeti makbuzdakiyle aynı olmalı; görsel depoya, kayıt arsiv tablosuna.
 // Aynı görsel ikinci kez gelirse depo "zaten var" der ve yeni kayıt açılmaz.
-async function arsivle(govde: Record<string, unknown>, b64: string, koken: string | null) {
+async function arsivle(govde: Record<string, unknown>, b64: string, kim: string, koken: string | null) {
   if (govde.onay !== KATKI_SURUMU) return hata("ONAY", 400, koken);
   const f = await fisCoz(String(govde.fis ?? ""));
   if (!f || typeof f.g !== "string" || typeof f.m !== "string" || typeof f.t !== "number") return hata("FIS", 403, koken);
+  if (f.k !== kim) return hata("FIS", 403, koken);   // makbuz yalnızca okumayı yapan üyenin
   if (Date.now() - f.t > FIS_SURE) return hata("FIS_ESKI", 403, koken);
   const veri = base64Bayt(b64);
   if ((await ozet(veri)) !== f.g) return hata("FIS", 403, koken);
@@ -270,13 +283,15 @@ async function arsivle(govde: Record<string, unknown>, b64: string, koken: strin
     });
     if (!r.ok) {
       const t = await r.text();
-      if (r.status === 409 || /Duplicate|already exists/i.test(t)) return yanit({ tamam: true, zaten: true }, 200, koken);
-      throw new Error("DEPO_" + r.status);
+      if (!(r.status === 409 || /Duplicate|already exists/i.test(t))) throw new Error("DEPO_" + r.status);
+      // Görsel zaten var: kaydı da varsa yeni kayıt açılmaz (önceki denemede kayıt yazılamadıysa şimdi yazılır)
+      const var_ = await sb("arsiv?gorsel=eq." + ad + "&select=id&limit=1");
+      if (var_?.length) return yanit({ tamam: true, zaten: true }, 200, koken);
     }
     const k = await fetch(SB_URL + "/rest/v1/arsiv", {
       method: "POST",
       headers: { apikey: SB_ANAHTAR, Authorization: "Bearer " + SB_ANAHTAR, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ gorsel: ad, esikler, ham_okuma: Array.isArray(f.h) ? f.h : [], model: f.m, onay_surumu: KATKI_SURUMU }),
+      body: JSON.stringify({ gorsel: ad, esikler, ham_okuma: Array.isArray(f.h) ? f.h : [], model: f.m, onay_surumu: KATKI_SURUMU, sahip: kim }),
     });
     if (!k.ok) throw new Error("KAYIT_" + k.status);
     return yanit({ tamam: true }, 200, koken);
@@ -284,4 +299,54 @@ async function arsivle(govde: Record<string, unknown>, b64: string, koken: strin
     console.error("arşiv hatası:", String((e as Error).message).slice(0, 120));
     return hata("ARSIV", 502, koken);
   }
+}
+
+// ---- Yedek işlemleri (yalnızca sahibin kendi kayıtları) ----
+function sbIstek(yol: string, yontem: string, govde?: unknown, ek: Record<string, string> = {}) {
+  return fetch(SB_URL + yol, {
+    method: yontem, body: govde === undefined ? undefined : JSON.stringify(govde),
+    headers: { apikey: SB_ANAHTAR, Authorization: "Bearer " + SB_ANAHTAR, "Content-Type": "application/json", ...ek },
+  });
+}
+async function gorselleriSil(adlar: string[]) {
+  if (!adlar.length) return;
+  const r = await sbIstek("/storage/v1/object/arsiv", "DELETE", { prefixes: adlar });
+  if (!r.ok) throw new Error("DEPO_SIL_" + r.status);
+}
+async function arsivim(kim: string, koken: string | null) {
+  try {
+    const kayitlar = await sb("arsiv?sahip=eq." + kim + "&select=id,ay,eklenme,esikler,model,gorsel&order=eklenme.desc&limit=200");
+    const adlar = (kayitlar ?? []).map((k: { gorsel: string }) => k.gorsel);
+    let adres: Record<string, string> = {};
+    if (adlar.length) {
+      const r = await sbIstek("/storage/v1/object/sign/arsiv", "POST", { expiresIn: 3600, paths: adlar });
+      if (r.ok) for (const x of await r.json()) if (x.signedURL) adres[x.path] = SB_URL + "/storage/v1" + x.signedURL;
+    }
+    return yanit({ kayitlar: (kayitlar ?? []).map((k: Record<string, unknown>) => ({
+      id: k.id, ay: k.ay, eklenme: k.eklenme, esikler: k.esikler, model: k.model, gorsel: adres[String(k.gorsel)] ?? null })) }, 200, koken);
+  } catch (e) { console.error("arşivim hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
+}
+async function arsivSil(kim: string, id: string, koken: string | null) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return hata("ISTEK", 400, koken);
+  try {
+    const r = await sbIstek("/rest/v1/arsiv?id=eq." + id + "&sahip=eq." + kim, "DELETE", undefined, { Prefer: "return=representation" });
+    if (!r.ok) throw new Error("SIL_" + r.status);
+    const silinen = await r.json();
+    if (!silinen.length) return hata("YOK", 404, koken);
+    await gorselleriSil(silinen.map((k: { gorsel: string }) => k.gorsel));
+    return yanit({ tamam: true }, 200, koken);
+  } catch (e) { console.error("silme hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
+}
+async function hesapSil(kim: string, bagis: boolean, koken: string | null) {
+  try {
+    if (bagis) {
+      const r = await sbIstek("/rest/v1/arsiv?sahip=eq." + kim, "PATCH", { sahip: null, eklenme: null }, { Prefer: "return=minimal" });
+      if (!r.ok) throw new Error("BAGIS_" + r.status);
+      return yanit({ tamam: true, bagis: true }, 200, koken);
+    }
+    const r = await sbIstek("/rest/v1/arsiv?sahip=eq." + kim, "DELETE", undefined, { Prefer: "return=representation" });
+    if (!r.ok) throw new Error("SIL_" + r.status);
+    await gorselleriSil((await r.json()).map((k: { gorsel: string }) => k.gorsel));
+    return yanit({ tamam: true, bagis: false }, 200, koken);
+  } catch (e) { console.error("hesap silme hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
 }

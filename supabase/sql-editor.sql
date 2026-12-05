@@ -5,6 +5,7 @@
 -- tablolar ve veriler silinmez; fonksiyonlar ve güvenlik ayarları bu dosyadaki hâline döner.
 -- Not: 'ayar' tablosundaki mevcut değerler (günlük sınır vb.) yeniden çalıştırınca değişmez; panelden düzenlenir.
 -- Geçmiş: 2026-12-04 ilk kurulum (Aşama 1), proje sahibi çalıştırdı.
+--         2026-12-05 yedek: arsiv.sahip (üye kodu) ve arsiv.eklenme; listeleme/silme/bağış için yetkiler.
 --
 -- İlke: tarayıcıdan (anon / authenticated) hiçbir tabloya, fonksiyona ya da dosyaya doğrudan erişim YOK.
 -- Her şey Edge Function üzerinden geçer; o da isteği yapan kişinin gerçek bir OdyoBOT üyesi olduğunu
@@ -55,7 +56,10 @@ begin
   update kullanim set sayi = greatest(sayi - 1, 0) where gun = g and kim in ('*', p_kim);
 end $$;
 
--- 3) Anonim arşiv (kullanıcı Ayarlar'da katkıyı açtıysa). Kimlik, tam tarih, cihaz bilgisi YOK.
+-- 3) Arşiv (kullanıcı Ayarlar'da katkıyı açtıysa). Ad, vaka kimliği, notlar, cihaz bilgisi YOK.
+--    2026-12-05'ten beri yedek de: "sahip" = üye kimliğinin SHA-256 özeti (kullanim.kim ile aynı), yalnızca sahibi
+--    kendi kayıtlarını listeler/siler. Hesap silinirken bağış seçilirse sahip ve eklenme NULL yapılır (anonim araştırma
+--    verisi, geri alınamaz); seçilmezse kayıt ve görsel silinir. Araştırma için dışa aktarırken sahip ve eklenme yazılmaz.
 create table if not exists public.arsiv (
   id           uuid primary key default gen_random_uuid(),
   ay           text not null default to_char(now() at time zone 'Europe/Istanbul', 'YYYY-MM'),  -- yalnızca ay
@@ -65,6 +69,10 @@ create table if not exists public.arsiv (
   model        text not null,           -- okumayı yapan model (ör. gpt-6.2-sol)
   onay_surumu  text not null            -- kullanıcının kabul ettiği katkı metninin sürümü
 );
+
+alter table public.arsiv add column if not exists sahip text;
+alter table public.arsiv add column if not exists eklenme timestamptz default now();
+create index if not exists arsiv_sahip on public.arsiv (sahip);
 
 -- 4) Arşiv görselleri için özel (herkese kapalı) depo: en çok 2 MB, yalnızca JPEG/WebP.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -79,7 +87,7 @@ revoke all on public.ayar, public.kullanim, public.arsiv from anon, authenticate
 revoke all on function public.kota_al(text, integer, integer), public.kota_iade(text) from public, anon, authenticated;
 grant select on public.ayar to service_role;
 grant select, insert, update on public.kullanim to service_role;
-grant insert on public.arsiv to service_role;
+grant select, insert, update, delete on public.arsiv to service_role;
 grant execute on function public.kota_al(text, integer, integer), public.kota_iade(text) to service_role;
 -- Depo (storage.objects) için de kural eklenmedi: tarayıcı arşiv görsellerini ne yükleyebilir ne okuyabilir.
 

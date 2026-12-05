@@ -913,8 +913,9 @@
       <!-- Odyo-DETECT arşiv katkısı (2026-12-05; odyodetect.js; yalnızca Odyo-DETECT görünürken) -->
       <div class="stack ayar-grup" id="ayar-arsiv" hidden>
         <h3 data-k="ayar.arsiv.baslik">Odyo-DETECT arşivine katkı</h3>
-        <p class="note" data-k="ayar.arsiv.not">Açıkken, Odyo-DETECT ile okuduğun bir vakayı kaydettiğinde kişisel bilgilerden arındırılmış odyogram görseli (sıkıştırılmış), onayladığın eşik değerleri ve yapay zekânın ilk okuması anonim olarak OdyoBOT sunucusuna gönderilir ve okuma modelini geliştirmek için kullanılır. Ad, vaka kimliği, notlar, tam tarih ve cihaz bilgisi gönderilmez. Vakaların yine yalnızca bu cihazda saklanır. İstediğin zaman kapatabilirsin.</p>
+        <p class="note" data-k="ayar.arsiv.not">Açıkken, Odyo-DETECT ile okuduğun bir vakayı kaydettiğinde kişisel bilgilerden arındırılmış odyogram görseli (sıkıştırılmış), onayladığın eşik değerleri ve yapay zekânın ilk okuması OdyoBOT sunucusuna gönderilir. Kayıt hesabınla ilişkilendirilir (adın ya da e-postan değil, çözülemeyen bir üye kodu): böylece "Arşivim"den yalnızca sen görür, geri yükler ve silebilirsin. Kayıtlar ayrıca okuma modelini geliştirmek için kullanılır; araştırma için dışa aktarılırken üye kodu ve tarih çıkarılır. Vaka kimliği, notlar ve cihaz bilgisi gönderilmez. Hesabını silerken kayıtlarını silmeyi ya da bilimsel çalışmalara anonim olarak bağışlamayı seçersin. İstediğin zaman kapatabilirsin; kapatmak eski kayıtları silmez (Arşivim'den silebilirsin).</p>
         <label class="yp-anahtar"><input type="checkbox" role="switch" id="ayar-arsiv-acik"><span data-k="ayar.arsiv.anahtar">Arşive katkıda bulun</span></label>
+        <a class="linkbtn" href="#odyodetect/arsiv" data-k="ayar.arsiv.bag">Arşivimi gör</a>
       </div>
       <!-- Reklam tercihi (gelir.js; yalnızca reklam açıkken görünür) -->
       <div class="stack ayar-grup" id="ayar-reklam" hidden>
@@ -1210,6 +1211,10 @@
         <summary id="hs-sil-baslik" data-k="uye.hesap.silBaslik">Hesabı sil</summary>
         <div class="stack" style="gap:10px;padding-top:8px">
           <p class="note" data-k="uye.hesap.silNot">Hesabın ve sunucudaki bilgilerin (görünen ad, meslek durumu, favoriler, sözlük ilerlemesi) kalıcı olarak silinir. Bu cihazdaki vaka kayıtların ve ayarların silinmez.</p>
+          <div class="stack" id="hs-bagis-kap" hidden style="gap:6px">
+            <p class="note" data-k="uye.hesap.arsivNot">Odyo-DETECT arşivindeki odyogramların da silinir. İstersen silmek yerine bilimsel çalışmalara bağışlayabilirsin: kayıtlar hesabınla bağı tamamen koparılarak (üye kodu ve tarih silinir) anonim olarak saklanır ve okuma modelinin eğitiminde kullanılır. Bağış geri alınamaz.</p>
+            <label class="od-onay"><input type="checkbox" id="hs-bagis"><span data-k="uye.hesap.bagis">Arşivdeki odyogramlarımı bilimsel çalışmalara anonim olarak bağışlıyorum.</span></label>
+          </div>
           <div class="admin-bar"><button class="btn uye-sil" type="button" id="hs-sil">Hesabımı kalıcı olarak sil</button></div>
           <div class="msg" id="hs-sil-msg" role="status"></div>
         </div>
@@ -1374,6 +1379,13 @@
         <button type="button" class="geri-ok" id="od-geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Vakalarım</span></button>
         <h2 data-k="od.baslik" data-etiket="Odyo-DETECT: sayfa başlığı">Odyo-DETECT</h2>
       </div>
+      <!-- Arşivim (#odyodetect/arsiv, 2026-12-05): kullanıcının arşive gönderdiği kendi odyogramları (yedek) -->
+      <div class="stack" id="od-arsivim" hidden>
+        <p class="lead" data-k="od.arsivimLead">Arşive gönderdiğin odyogramlar. Yalnızca sen görürsün; başka bir telefonda da hesabınla girince buradadır. Geri yükleyince değerler yeni vaka formuna gelir.</p>
+        <p class="od-durum" id="od-arsivim-durum" role="status"></p>
+        <div class="stack" id="od-arsivim-liste"></div>
+        <a class="btn" id="od-arsivim-giris" href="#ayarlar" hidden data-k="od.girisGit2">Giriş yap</a>
+      </div>
       <ol class="od-adimlar" aria-label="Adımlar">
         <li data-k="od.adim1">Görsel</li><li data-k="od.adim2">Kırp</li><li data-k="od.adim3">Temizle</li><li data-k="od.adim4">Onay</li>
       </ol>
@@ -1385,6 +1397,7 @@
           <label class="btn od-dosya-btn"><input type="file" id="od-dosya" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" hidden><span data-k="od.dosyaSec">Görsel ya da PDF seç</span></label>
         </div>
         <p class="note" id="od-yukleniyor" role="status" hidden data-k="od.pdfAciliyor">PDF açılıyor…</p>
+        <a class="btn od-arsivim-bag" href="#odyodetect/arsiv" data-k="od.arsivimBag">Arşivim: gönderdiğim odyogramlar</a>
         <div class="card od-ipucu">
           <h3 data-k="od.ipucuBaslik">İyi bir fotoğraf için</h3>
           <ul>
@@ -1482,6 +1495,19 @@
         <span data-k="od.m.arsivKapali">Arşive katkı kapalı. Açarsan okuma modelinin gelişmesine yardım edersin (Ayarlar → Odyo-DETECT arşivine katkı).</span>
         <span data-k="od.m.arsivGitti">Odyogram anonim olarak arşive gönderildi. Teşekkürler!</span>
         <span data-k="od.m.arsivHata">Vaka kaydedildi ama arşive gönderilemedi.</span>
+        <span data-k="od.m.ayBaslik">Arşivim</span>
+        <span data-k="od.m.ayYukleniyor">Arşivin yükleniyor…</span>
+        <span data-k="od.m.ayBos">Arşivinde henüz odyogram yok. Ayarlar'da arşive katkıyı açıp Odyo-DETECT ile okuduğun bir vakayı kaydedince burada görünür.</span>
+        <span data-k="od.m.aySayi">{n} odyogram</span>
+        <span data-k="od.m.ayHata">Arşivin yüklenemedi. İnternet bağlantını kontrol edip sayfayı yeniden aç.</span>
+        <span data-k="od.m.ayGiris">Arşivini görmek için giriş yapman gerekiyor.</span>
+        <span data-k="od.m.ayGeriYukle">Geri yükle</span>
+        <span data-k="od.m.aySil">Sil</span>
+        <span data-k="od.m.aySilOnay">Emin misin? Sil</span>
+        <span data-k="od.m.aySilindi">Odyogram arşivden silindi.</span>
+        <span data-k="od.m.aySilHata">Silinemedi. Yeniden dene.</span>
+        <span data-k="od.m.ayTaslakBaslik">Yeni vaka (Odyo-DETECT arşivi)</span>
+        <span data-k="od.m.ayTaslakNot">Eşikler Odyo-DETECT arşivinden geri yüklendi ({model}, {tarih}).</span>
         <span data-k="od.m.taslakBaslik">Yeni vaka (Odyo-DETECT)</span>
         <span data-k="od.m.taslakNot">Eşikler Odyo-DETECT ile odyogram görselinden okundu ({model}).</span>
         <span data-k="od.m.okundu">{n} nokta okundu.</span>
