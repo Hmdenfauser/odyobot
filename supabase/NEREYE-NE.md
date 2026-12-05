@@ -25,4 +25,5 @@ Her satırda "yapıştırıldı mı?" sütununu sen söyleyince Claude işaretle
 | 2026-12-05 | `sql-editor.sql` | Yalnızca dosyanın yeri değişti (kökten bu klasöre); içerik aynı, yeniden çalıştırmak gerekmez | — |
 | 2026-12-05 | `sql-editor.sql` | Yedek: arşiv kaydına sahip (üye kodu) ve eklenme sütunları, listeleme/silme/bağış yetkileri. **Fonksiyondan önce çalıştır.** | ✅ |
 | 2026-12-05 | `functions/odyo-oku/index.ts` | Yedek: Arşivim (listele, sil), hesap silinirken bağış/silme; katkı metni sürümü k2 | ✅ |
-| 2026-12-05 | `functions/odyo-oku/index.ts` | Senkron: makbuz 1 yıl geçerli, aynı görsel yeniden gelince eşikler güncellenir, Arşivim görsel özetini döndürür, hata kayıtları ayrıntılı. SQL değişmedi. | ⏳ bekliyor |
+| 2026-12-05 | `functions/odyo-oku/index.ts` | Senkron: makbuz 1 yıl geçerli, aynı görsel yeniden gelince eşikler güncellenir, Arşivim görsel özetini döndürür, hata kayıtları ayrıntılı. SQL değişmedi. | ✅ |
+| 2026-12-05 | `functions/odyo-oku/index.ts` | Elle girilen vakanın fotoğrafı: makbuzsuz arşiv (`kaynak: "elle"`, model "elle", üye başına 24 saatte 20 yeni kayıt), fotoğraf değişince eskisini görsel özetiyle silme. SQL değişmedi. | ⏳ bekliyor |

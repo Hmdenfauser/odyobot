@@ -776,19 +776,46 @@
       else bildirimGoster(A.metin('sn.tamam').replace('{g}', s.gonderilen).replace('{u}', s.guncel), false);
     }, function (e) { bildirimGoster(A.hata(e && e.kod), true); });
   });
+  // Vaka sayfasındaki "Odyogram fotoğrafı" kartı: uygulamanın odyogramı esas, fotoğraf yalnızca teyit (2026-12-05).
+  var fotoUrl = null;
   function arsivKarti(v) {
-    var A = arsivApi(), d = A && A.durum(v.id, v.guncelleme);
-    if (!d) return null;
-    var parca = [h('h4', { text: A.metin('as.baslik') }), h('div', { 'class': 'varsiv ' + d.durum, text: d.metin }), h('p', { text: d.aciklama })];
-    if (d.durum !== 'tamam') {
-      var b = h('button', { 'class': 'btn', type: 'button', text: A.metin('sn.yedekle') });
-      b.addEventListener('click', function () {
-        b.disabled = true;
-        A.yedekle(v.id).then(function () { bildirimGoster(A.metin('sn.yedeklendi'), false); },
-          function (e) { b.disabled = false; bildirimGoster(A.hata(e && e.kod), true); });
+    var A = arsivApi(); if (!A) return null;
+    var d = A.durum(v.id, v.guncelleme);
+    if (!d && !A.izinli()) return null;
+    var parca = [h('h4', { text: A.metin('as.baslik') })], dug = [];
+    function fotoGit() { location.hash = '#odyodetect/foto/' + encodeURIComponent(v.id); }
+    if (d) {
+      var img = h('img', { 'class': 'varsiv-foto', alt: A.metin('as.fotoAlt') });
+      var kap = h('button', { 'class': 'varsiv-foto-kap', type: 'button', 'aria-label': A.metin('as.fotoAlt') }, [img]);
+      A.gorsel(v.id).then(function (b) {
+        if (!b) { kap.hidden = true; return; }
+        if (fotoUrl) URL.revokeObjectURL(fotoUrl);
+        fotoUrl = URL.createObjectURL(b); img.src = fotoUrl;
       });
-      parca.push(b);
+      kap.addEventListener('click', function () {
+        if (img.src && window.Goruntuleyici) window.Goruntuleyici.ac({ src: img.src, alt: img.alt, baslik: v.kimlik, geri: kap });
+      });
+      parca.push(kap, h('p', { 'class': 'note', text: A.metin('as.teyitNot') }),
+        h('div', { 'class': 'varsiv ' + d.durum, text: d.metin }), h('p', { text: d.aciklama }));
+      if (d.durum !== 'tamam') {
+        var b = h('button', { 'class': 'btn', type: 'button', text: A.metin('sn.yedekle') });
+        b.addEventListener('click', function () {
+          b.disabled = true;
+          A.yedekle(v.id).then(function () { bildirimGoster(A.metin('sn.yedeklendi'), false); },
+            function (e) { b.disabled = false; bildirimGoster(A.hata(e && e.kod), true); });
+        });
+        dug.push(b);
+      }
+      if (d.kaynak === 'elle' && A.izinli()) {
+        var deg = h('button', { 'class': 'btn', type: 'button', text: A.metin('as.degistir') });
+        deg.addEventListener('click', fotoGit); dug.push(deg);
+      }
+    } else {
+      var ekle = h('button', { 'class': 'btn', type: 'button', text: A.metin('as.ekleDugme') });
+      ekle.addEventListener('click', fotoGit);
+      parca.push(h('p', { text: A.metin('as.ekleNot') })); dug.push(ekle);
     }
+    if (dug.length) parca.push(h('div', { 'class': 'admin-bar' }, dug));
     return h('div', { 'class': 'varsiv-kart', id: 'v-arsiv' }, parca);
   }
   window.addEventListener('odyo:arsiv', function () {

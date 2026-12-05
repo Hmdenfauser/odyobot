@@ -30,6 +30,7 @@ const IZINLI_KOKENLER = ["https://odyobot.com", "https://www.odyobot.com", "http
 const EN_COK_GORSEL = 2 * 1024 * 1024; // 2 MB (çözülmüş)
 const YAPAY_ZEKA_SURE = 90_000; // ms
 const KATKI_SURUMU = "k2";        // uygulamadaki arşiv katkı metninin sürümü (metin değişirse ikisi birlikte artar)
+const ELLE_GUNLUK = 20;           // elle girilen vakaların fotoğrafı: üye başına 24 saatte en çok bu kadar yeni arşiv kaydı
 const FIS_SURE = 365 * 24 * 3600_000;   // makbuz geçerliliği (Vakalarım → Senkronize et sonradan da gönderebilsin)
 
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
@@ -198,7 +199,7 @@ Deno.serve(async (istek) => {
 
   // Yedek işlemleri: yalnızca kendi kayıtları; doğrulama/aç-kapa gerekmez (silme ve erişim hakkı her zaman)
   if (govde.islem === "arsivim") return arsivim(kim, koken);
-  if (govde.islem === "arsivSil") return arsivSil(kim, String(govde.id ?? ""), koken);
+  if (govde.islem === "arsivSil") return arsivSil(kim, String(govde.id ?? ""), koken, String(govde.g ?? ""));
   if (govde.islem === "hesapSil") return hesapSil(kim, govde.bagis === true, koken);
 
   if (!dogrulandi && !yonetici) return hata("DOGRULANMAMIS", 403, koken);
@@ -265,17 +266,32 @@ Deno.serve(async (istek) => {
 
 // Arşive ekleme: makbuz doğrulanır, görsel özeti makbuzdakiyle aynı olmalı; görsel depoya, kayıt arsiv tablosuna.
 // Aynı görsel ikinci kez gelirse depo "zaten var" der ve yeni kayıt açılmaz.
+// kaynak "elle" (2026-12-05): elle girilmiş vakanın teyit fotoğrafı; okuma makbuzu yok, model "elle", günlük sınırlı.
 async function arsivle(govde: Record<string, unknown>, b64: string, kim: string, koken: string | null) {
   if (govde.onay !== KATKI_SURUMU) return hata("ONAY", 400, koken);
-  const f = await fisCoz(String(govde.fis ?? ""));
-  if (!f || typeof f.g !== "string" || typeof f.m !== "string" || typeof f.t !== "number") return hata("FIS", 403, koken);
-  if (f.k !== kim) return hata("FIS", 403, koken);   // makbuz yalnızca okumayı yapan üyenin
-  if (Date.now() - f.t > FIS_SURE) return hata("FIS_ESKI", 403, koken);
+  const elle = govde.kaynak === "elle";
   const veri = base64Bayt(b64);
-  if ((await ozet(veri)) !== f.g) return hata("FIS", 403, koken);
+  let g: string, ham: unknown[] = [], model: string;
+  if (elle) {
+    g = await ozet(veri); model = "elle";
+  } else {
+    const f = await fisCoz(String(govde.fis ?? ""));
+    if (!f || typeof f.g !== "string" || typeof f.m !== "string" || typeof f.t !== "number") return hata("FIS", 403, koken);
+    if (f.k !== kim) return hata("FIS", 403, koken);   // makbuz yalnızca okumayı yapan üyenin
+    if (Date.now() - f.t > FIS_SURE) return hata("FIS_ESKI", 403, koken);
+    if ((await ozet(veri)) !== f.g) return hata("FIS", 403, koken);
+    g = f.g; model = f.m; ham = Array.isArray(f.h) ? f.h : [];
+  }
   const esikler = noktalariDuzenle(govde.esikler);
   if (!esikler.length) return hata("ESIK", 400, koken);
-  const ad = f.g + ".jpg";
+  const ad = g + ".jpg";
+  if (elle) {
+    try {
+      const once = new Date(Date.now() - 24 * 3600_000).toISOString();
+      const son = await sb("arsiv?sahip=eq." + kim + "&model=eq.elle&eklenme=gte." + encodeURIComponent(once) + "&select=gorsel");
+      if ((son ?? []).length >= ELLE_GUNLUK && !(son ?? []).some((x: { gorsel: string }) => x.gorsel === ad)) return hata("KOTA_KISI", 429, koken);
+    } catch { return hata("SUNUCU", 500, koken); }
+  }
   try {
     const r = await fetch(SB_URL + "/storage/v1/object/arsiv/" + ad, {
       method: "POST", body: veri,
@@ -297,7 +313,7 @@ async function arsivle(govde: Record<string, unknown>, b64: string, kim: string,
     const k = await fetch(SB_URL + "/rest/v1/arsiv", {
       method: "POST",
       headers: { apikey: SB_ANAHTAR, Authorization: "Bearer " + SB_ANAHTAR, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ gorsel: ad, esikler, ham_okuma: Array.isArray(f.h) ? f.h : [], model: f.m, onay_surumu: KATKI_SURUMU, sahip: kim }),
+      body: JSON.stringify({ gorsel: ad, esikler, ham_okuma: ham, model, onay_surumu: KATKI_SURUMU, sahip: kim }),
     });
     if (!k.ok) throw new Error("KAYIT_" + k.status + " " + (await k.text()).slice(0, 80));
     return yanit({ tamam: true }, 200, koken);
@@ -333,10 +349,12 @@ async function arsivim(kim: string, koken: string | null) {
       gorsel: adres[String(k.gorsel)] ?? null })) }, 200, koken);
   } catch (e) { console.error("arşivim hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
 }
-async function arsivSil(kim: string, id: string, koken: string | null) {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return hata("ISTEK", 400, koken);
+// id ile (Arşivim) ya da g = görsel özeti ile (Vakalarım'da fotoğraf değiştirilince eskisi)
+async function arsivSil(kim: string, id: string, koken: string | null, g = "") {
+  const filtre = /^[0-9a-f-]{36}$/i.test(id) ? "id=eq." + id : /^[0-9a-f]{64}$/.test(g) ? "gorsel=eq." + g + ".jpg" : "";
+  if (!filtre) return hata("ISTEK", 400, koken);
   try {
-    const r = await sbIstek("/rest/v1/arsiv?id=eq." + id + "&sahip=eq." + kim, "DELETE", undefined, { Prefer: "return=representation" });
+    const r = await sbIstek("/rest/v1/arsiv?" + filtre + "&sahip=eq." + kim, "DELETE", undefined, { Prefer: "return=representation" });
     if (!r.ok) throw new Error("SIL_" + r.status);
     const silinen = await r.json();
     if (!silinen.length) return hata("YOK", 404, koken);

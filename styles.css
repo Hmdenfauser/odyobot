@@ -1676,3 +1676,6 @@ a.btn.od-arsivim-bag { align-self: stretch; }
 .varsiv-kart p { margin: 6px 0 10px; color: var(--muted); }
 .liste-bas { flex-wrap: wrap; gap: 8px; }
 #v-senkron[disabled] { opacity: .6; }
+.varsiv-foto-kap { display: block; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; cursor: zoom-in; max-width: 220px; }
+.varsiv-foto { display: block; width: 100%; height: auto; max-height: 180px; object-fit: contain; }
+.varsiv-kart .note { margin: 8px 0; }
