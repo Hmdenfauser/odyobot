@@ -1628,3 +1628,27 @@ a.btn.od-giris { align-self: stretch; }
 .od-tablo tr:first-child th:first-child { font-weight: 700; }
 .od-tablo.od-sag tr:first-child th:first-child { color: var(--right); }
 .od-tablo.od-sol tr:first-child th:first-child { color: var(--left); }
+
+/* Odyo-DETECT bekleme animasyonu (2026-12-05) */
+.od-bekle { display: flex; flex-direction: column; gap: 10px; }
+.od-tara { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.od-tara img { display: block; width: 100%; height: auto; opacity: .55; filter: grayscale(.4); }
+.od-tara-cizgi { position: absolute; left: 0; right: 0; top: 0; height: 18%; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 28%, transparent) 85%, var(--accent));
+  border-bottom: 2px solid var(--accent); }
+.od-semboller { position: absolute; inset: 0; pointer-events: none; }
+.od-sembol { position: absolute; transform: translate(-50%, -50%) scale(.4); opacity: 0; font: 700 22px/1 "IBM Plex Mono", monospace; }
+.od-s-sag { color: var(--right); }
+.od-s-sol { color: var(--left); }
+.od-ilerleme { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.od-ilerleme span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .4s ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  .od-tara-cizgi { animation: od-tara 2.6s ease-in-out infinite alternate; }
+  .od-sembol { animation: od-sembol 2.4s ease-out forwards; }
+  .od-bekle:not([hidden]) .od-tara { animation: od-nefes 2.4s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .od-tara-cizgi, .od-semboller { display: none; } }
+@keyframes od-tara { from { transform: translateY(-100%); } to { transform: translateY(460%); } }
+@keyframes od-sembol { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  35% { transform: translate(-50%, -50%) scale(1); } 75% { opacity: .9; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+@keyframes od-nefes { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); } }

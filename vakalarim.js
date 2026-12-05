@@ -907,7 +907,21 @@
 
   // Ana sayfa (app.js) için: son vakanın kısa bilgisi ve adresle açma (#vakalarim/yeni, #vakalarim/v/<kimlik>).
   window.OdyoVakalar = {
-    ozet: function (id) { var v = bul(id); return v ? { kimlik: v.kimlik, tarih: v.tarih } : null; }
+    ozet: function (id) { var v = bul(id); return v ? { kimlik: v.kimlik, tarih: v.tarih } : null; },
+    // Odyo-DETECT (2026-12-05): okunan eşikler yeni vaka formuna dolu gelir; kullanıcı canlı odyogramla kontrol edip
+    // düzeltir, kimliği yazar ve kaydeder. Kayıt biçimi değişmez; kaynağı notlar satırında yazar.
+    taslakAc: function (taslak) {
+      if (!ayrilabilir()) return false;
+      var v = temizle({ kimlik: '-', tarih: U.todayISO(), notlar: taslak.notlar || '', esik: taslak.esik || {} }, null, false);
+      if (!v) return false;
+      v.kimlik = '';
+      formuDoldur(v);
+      duzenlenen = null;
+      $('v-sayfa-ad').textContent = taslak.baslik || 'Yeni vaka';
+      goster('form'); formDegisti = true;
+      $('v-kimlik').focus();
+      return true;
+    }
   };
   window.addEventListener('odyo:vaka-ac', function (e) {
     var d = e.detail || {};

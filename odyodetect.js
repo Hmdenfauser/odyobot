@@ -284,6 +284,8 @@
     $('od-ok-metin').textContent = metin || '';
     $('od-ok-metin').classList.toggle('od-uyari', tur === 'hata');
     $('od-sonuc').hidden = tur !== 'tamam'; $('od-ok-not').hidden = tur !== 'tamam';
+    $('od-aktar').hidden = tur !== 'tamam'; $('od-aktar-not').hidden = tur !== 'tamam';
+    if (tur === 'bekle') bekleBasla(); else bekleBitir(tur === 'tamam');
     $('od-tekrar').hidden = tur !== 'hata' || /GIRIS|DOGRULANMAMIS|KAPALI|KOTA|YENI_HESAP|BUYUK/.test(okumaKod);
     $('od-giris-git').hidden = !(tur === 'hata' && (okumaKod === 'GIRIS_YOK' || okumaKod === 'GIRIS'));
   }
@@ -297,7 +299,7 @@
     var no = ++okumaNo, d = durum; okumaKod = '';
     var kul = null; try { kul = window.firebase && window.firebase.auth ? window.firebase.auth().currentUser : null; } catch (e) {}
     if (!kul) { hataYaz('GIRIS_YOK'); return; }
-    okumaEkran('bekle', m('okunuyor'));
+    okumaEkran('bekle', m('ad1'));
     Promise.all([kul.getIdToken(), veriUrl(d.sonuc)]).then(function (r) {
       return fetch(OKUMA_ADRESI, { method: 'POST', headers: { 'Authorization': 'Bearer ' + r[0], 'Content-Type': 'application/json' }, body: JSON.stringify({ gorsel: r[1] }) })
         .then(function (y) { return y.json().catch(function () { return {}; }).then(function (j) { return { durum: y.status, j: j }; }); },
@@ -334,6 +336,54 @@
     var not = document.createElement('p'); not.className = 'note'; not.textContent = m('tabloNot'); kap.appendChild(not);
   }
   $('od-tekrar').addEventListener('click', oku);
+
+  /* Bekleme animasyonu: temizlenmiş görselin üstünde tarama çizgisi, beliren odyogram sembolleri (O sağ kırmızı,
+     X sol mavi; rastgele, süs), aşama aşama değişen yazı ve 45 sn'de %92'ye yavaşça dolan çubuk. Hareket azaltma açıksa
+     çizgi ve semboller durur (CSS), yazı ve çubuk sürer. */
+  var bekleZ = null, bekleBas = 0;
+  function bekleBasla() {
+    bekleBitir(false);
+    var img = $('od-onizleme'); $('od-bekle-img').src = img.dataset.url || img.src || '';
+    $('od-semboller').textContent = ''; $('od-ilerleme').style.width = '0%';
+    $('od-bekle').hidden = false; bekleBas = Date.now();
+    var yazilar = ['ad1', 'ad2', 'ad3', 'ad4', 'ad5'], son = -1, sayac = 0;
+    bekleZ = setInterval(function () {
+      var gecen = (Date.now() - bekleBas) / 1000;
+      $('od-ilerleme').style.width = (92 * (1 - Math.exp(-gecen / 18))).toFixed(1) + '%';
+      var i = gecen < 3 ? 0 : gecen < 10 ? 1 : gecen < 22 ? 2 : gecen < 40 ? 3 : 4;
+      if (i !== son) { son = i; $('od-ok-metin').textContent = m(yazilar[i]); }
+      if (++sayac % 2 === 0) sembolEkle();
+    }, 400);
+  }
+  function sembolEkle() {
+    var kap = $('od-semboller'); if (!kap) return;
+    var sag = Math.random() < 0.5, el = document.createElement('span');
+    el.className = 'od-sembol ' + (sag ? 'od-s-sag' : 'od-s-sol'); el.textContent = sag ? 'O' : 'X';
+    el.style.left = (8 + Math.random() * 84).toFixed(1) + '%'; el.style.top = (12 + Math.random() * 76).toFixed(1) + '%';
+    kap.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2400);
+  }
+  function bekleBitir(tamam) {
+    if (bekleZ) { clearInterval(bekleZ); bekleZ = null; }
+    if (tamam && !$('od-bekle').hidden) { $('od-ilerleme').style.width = '100%'; setTimeout(function () { $('od-bekle').hidden = true; }, 350); }
+    else $('od-bekle').hidden = true;
+    $('od-semboller').textContent = '';
+  }
+
+  /* Vakalarım'a aktarma: okunan noktalar vaka eşiklerine çevrilir (maskeli, yanıt yok korunur), yeni vaka formu dolu açılır. */
+  $('od-aktar').addEventListener('click', function () {
+    if (!durum || !durum.okuma || !window.OdyoVakalar || !window.OdyoVakalar.taslakAc) return;
+    var esik = { sag: { hava: {}, kemik: {} }, sol: { hava: {}, kemik: {} } };
+    durum.okuma.noktalar.forEach(function (n) {
+      var e = { db: n.db }; if (n.maskeli) e.maskeli = true; if (n.yanitYok) e.nr = true;
+      if (esik[n.kulak] && esik[n.kulak][n.yol]) esik[n.kulak][n.yol][String(n.frekans)] = e;
+    });
+    var taslak = { esik: esik, baslik: m('taslakBaslik'), notlar: m('taslakNot').replace('{model}', durum.okuma.model || 'yapay zekâ') };
+    window.addEventListener('hashchange', function bir() {   // sekme geçişi bittikten sonra formu aç
+      window.removeEventListener('hashchange', bir); setTimeout(function () { window.OdyoVakalar.taslakAc(taslak); }, 0);
+    });
+    location.hash = '#vakalarim';
+  });
 
   /* ---------- gezinme ---------- */
   KOK.querySelectorAll('[data-od-geri]').forEach(function (b) {

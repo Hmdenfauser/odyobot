@@ -1438,9 +1438,15 @@
         <div class="card stack">
           <h3 id="od-ok-baslik"></h3>
           <p class="od-durum" id="od-ok-metin" role="status"></p>
+          <div class="od-bekle" id="od-bekle" hidden aria-hidden="true">
+            <div class="od-tara"><img id="od-bekle-img" alt=""><div class="od-tara-cizgi"></div><div class="od-semboller" id="od-semboller"></div></div>
+            <div class="od-ilerleme"><span id="od-ilerleme"></span></div>
+          </div>
           <div class="stack" id="od-sonuc" hidden></div>
           <p class="note" id="od-ok-not" hidden data-k="od.okNot">Bunlar yapay zekânın ilk okumasıdır, yanlış olabilir. Odyogramla karşılaştırıp düzeltme ekranı bir sonraki aşamada eklenecek.</p>
         </div>
+        <button class="btn primary" type="button" id="od-aktar" hidden data-k="od.aktar">Vakalarım'a aktar ve kontrol et</button>
+        <p class="note" id="od-aktar-not" hidden data-k="od.aktarNot">Değerler yeni vaka formuna dolu gelir. Odyogramı görselle karşılaştır, yanlış noktayı düzelt, vaka kimliğini yazıp kaydet.</p>
         <button class="btn primary" type="button" id="od-tekrar" hidden data-k="od.tekrar">Yeniden dene</button>
         <a class="btn" id="od-giris-git" href="#ayarlar" hidden data-k="od.girisGit">Giriş yap</a>
         <button class="btn" type="button" id="od-yeniden" data-k="od.yeniden">Başka bir görselle başla</button>
@@ -1460,6 +1466,13 @@
         <span data-k="od.m.bOkundu">Okunan değerler</span>
         <span data-k="od.m.bHata">Okunamadı</span>
         <span data-k="od.m.okunuyor">Görsel gönderildi, yapay zekâ okuyor. Bu 30–60 saniye sürebilir; sayfadan ayrılma.</span>
+        <span data-k="od.m.ad1">Görsel gönderildi…</span>
+        <span data-k="od.m.ad2">Grafiğin çizgileri ve ölçekleri bulunuyor…</span>
+        <span data-k="od.m.ad3">Semboller aranıyor (O, X, &lt;, &gt;, [, ])…</span>
+        <span data-k="od.m.ad4">Eşik değerleri okunuyor…</span>
+        <span data-k="od.m.ad5">Neredeyse bitti, son kontroller yapılıyor…</span>
+        <span data-k="od.m.taslakBaslik">Yeni vaka (Odyo-DETECT)</span>
+        <span data-k="od.m.taslakNot">Eşikler Odyo-DETECT ile odyogram görselinden okundu ({model}).</span>
         <span data-k="od.m.okundu">{n} nokta okundu.</span>
         <span data-k="od.m.hicYok">Görselde eşik değeri bulunamadı. Kırpmanın grafiği tam içerdiğinden emin olup yeniden dene.</span>
         <span data-k="od.m.kalan">Bugün kalan okuma hakkın: {n}.</span>
