@@ -284,7 +284,43 @@
   window.addEventListener('resize', function () { if (!$('od-a2').hidden) kirpCiz(); if (!$('od-a3').hidden) temizCiz(); });
   window.addEventListener('hashchange', function () { if (location.hash.indexOf('#odyodetect') !== 0 && durum) sifirla(); });   // sayfadan çıkınca görsel bellekten atılır
 
-  // Testler için: bu dosyanın iç durumu dışarı açılmaz; yalnızca sıfırlama.
-  window.OdyoDetect = { sifirla: sifirla };
+  /* ---------- aç/kapa (2026-12-05) ----------
+     Firestore ayar/odyodetect { acik }: yönetim paneli → Ayarlar'dan. Kapalıyken düğme ve sayfa yalnızca yöneticiye.
+     Son bilinen değer cihazda (odybot:odAcik) tutulur; internetsiz açılışta da doğru görünsün diye. */
+  var ODA = 'odybot:odAcik', db = null;
+  var acik = false, acikBilinen = false, yonetici = !!U.yonetici, yetkiBilinen = !!U.yetkiBilinen;
+  try { var kayitli = localStorage.getItem(ODA); if (kayitli !== null) { acik = kayitli === '1'; acikBilinen = true; } } catch (e) {}
+  function izinli() { return acik || yonetici; }
+  function gorunurluk() {
+    $('od-giris').hidden = !izinli();
+    var kutu = $('od-acik'); if (kutu) kutu.checked = acik;
+    // Kapalıyken adresle gelen yönetici dışı kişi Vakalarım'a döner (değer ya da giriş durumu henüz bilinmiyorsa bekler)
+    if (location.hash.indexOf('#odyodetect') === 0 && acikBilinen && yetkiBilinen && !izinli()) location.replace('#vakalarim');
+    try { window.dispatchEvent(new CustomEvent('odyo:odyodetect', { detail: acik })); } catch (e) {}
+  }
+  function dbBagla(d) {
+    if (db || !d) return; db = d;
+    db.collection('ayar').doc('odyodetect').onSnapshot(function (s) {
+      acik = !!(s.exists && s.data() && s.data().acik === true); acikBilinen = true;
+      try { localStorage.setItem(ODA, acik ? '1' : '0'); } catch (e) {}
+      gorunurluk();
+    }, function () {});
+  }
+  if (U.db) dbBagla(U.db);
+  window.addEventListener('odyo:db', function (e) { dbBagla(e.detail); });
+  window.addEventListener('odyo:yetki', function (e) { yonetici = !!e.detail; yetkiBilinen = true; gorunurluk(); });
+  window.addEventListener('hashchange', gorunurluk);
+  $('od-acik').addEventListener('change', function () {
+    var kutu = this, ac = kutu.checked, msg = $('od-acik-msg');
+    if (!db || !yonetici) { kutu.checked = acik; return; }
+    var zaman = window.firebase && window.firebase.firestore ? window.firebase.firestore.FieldValue.serverTimestamp() : new Date();
+    db.collection('ayar').doc('odyodetect').set({ acik: ac, guncelleme: zaman }).then(function () {
+      msg.textContent = ac ? 'Odyo-DETECT herkese açıldı.' : 'Odyo-DETECT kapatıldı; yalnızca yönetici görür.'; msg.className = 'msg ok';
+    }, function () { kutu.checked = acik; msg.textContent = 'Kaydedilemedi.'; msg.className = 'msg err'; });
+  });
+
+  // Testler için: bu dosyanın iç durumu dışarı açılmaz; yalnızca sıfırlama ve aç/kapa durumu.
+  window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; } };
+  gorunurluk();
   adimGoster(1);
 })();

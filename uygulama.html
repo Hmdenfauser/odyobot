@@ -995,6 +995,12 @@
             <div class="msg" id="uye-kayit-msg" role="status"></div>
           </div>
           <div class="yp-kart stack">
+            <h3>Odyo-DETECT</h3>
+            <p class="note">Açınca Vakalarım'daki "Odyogramdan oku" düğmesi herkese görünür. Kapalıyken yalnızca sen (yönetici) görür ve deneyebilirsin. Seçim herkese yansır.</p>
+            <label class="yp-anahtar"><input type="checkbox" role="switch" id="od-acik"><span>Odyo-DETECT herkese açık</span></label>
+            <div class="msg" id="od-acik-msg" role="status"></div>
+          </div>
+          <div class="yp-kart stack">
             <h3>Renk teması</h3>
             <p class="note">Seçtiğin tema, Ayarlar'dan kendi rengini seçmemiş herkeste görünür (varsayılan renk). Kendi rengini seçen kişiler kendi seçimini görür; sen de kendi cihazında başka bir renk seçtiysen bu değişikliği kendi ekranında görmezsin.</p>
             <div class="palgrid" id="palettes"></div>
@@ -1462,7 +1468,7 @@
       <!-- Liste görünümü -->
       <div class="stack" id="v-liste-ekran">
         <button class="btn primary" type="button" id="v-yeni">Yeni vaka ekle</button>
-        <a class="btn yonetici-yalniz od-giris" href="#odyodetect" data-k="vakalarim.odyodetect">Odyogramdan oku (Odyo-DETECT)</a>
+        <a class="btn od-giris" id="od-giris" href="#odyodetect" hidden data-k="vakalarim.odyodetect">Odyogramdan oku (Odyo-DETECT)</a>
         <div class="hatirlatma" id="v-hatirlatma" role="status" hidden>
           <span id="v-hatirlatma-metin"></span>
           <button class="linkbtn" type="button" id="v-hatirlatma-kapat">Kapat</button>

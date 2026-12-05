@@ -216,6 +216,7 @@
       h('h3', { text: 'Durum' }),
       h('div', { 'class': 'yp-durum' }, [
         h('span', { text: 'Yeni üye kaydı' }), rozet(acik ? 'Açık' : 'Kapalı', acik ? 'iyi' : 'notr'),
+        h('span', { text: 'Odyo-DETECT' }), (function (od) { return rozet(od ? 'Herkese açık' : 'Yalnızca yönetici', od ? 'iyi' : 'notr'); })(window.OdyoDetect && window.OdyoDetect.acik()),
         h('span', { text: 'Düzenleme modu' }), rozet(O.duzenModu && O.duzenModu() ? 'Açık' : 'Kapalı', O.duzenModu && O.duzenModu() ? 'iyi' : 'notr'),
         h('span', { text: 'Şikâyet eşiği' }), rozet(esik() + ' şikâyet', 'notr')
       ]),
@@ -569,6 +570,7 @@
   window.addEventListener('odyo:metinler', function () { if (sekme === 'icerik' || sekme === 'ozet') ciz(); });
   window.addEventListener('odyo:duzen-modu', ciz);
   window.addEventListener('odyo:uyelik', ciz);
+  window.addEventListener('odyo:odyodetect', function () { if (location.hash.indexOf('#yonetim') === 0) ciz(); });
   var U0 = window.OdyoUI || {};
   yonetici = !!U0.yonetici; if (U0.db) db = U0.db;
   ciz();

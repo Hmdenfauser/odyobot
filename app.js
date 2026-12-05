@@ -2260,7 +2260,7 @@
     document.documentElement.classList.toggle('duzen-modu', duzenAcik());
     $('duz-serit').hidden = !duzenAcik();
     if (!canEdit) { duzKapat(true); editingKey = null; }
-    window.OdyoUI.yonetici = canEdit; bildir('odyo:yetki', canEdit);
+    window.OdyoUI.yonetici = canEdit; window.OdyoUI.yetkiBilinen = true; bildir('odyo:yetki', canEdit);
     renderNoteAdmin(); refreshContent();
   }
   // Üstteki "Düzenleme modu açık" şeridi: Kapat düğmesi
