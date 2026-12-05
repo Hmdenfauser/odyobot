@@ -1669,7 +1669,7 @@ a.btn.od-arsivim-bag { align-self: stretch; }
 .varsiv { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
 .varsiv::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
 .varsiv.tamam::before { background: var(--akis-gecti); }
-.varsiv.bekliyor::before, .varsiv.silindi::before { background: var(--danger); }   /* arşivde değil: kırmızı (proje sahibi, 2026-12-05) */
+.varsiv.bekliyor::before, .varsiv.silindi::before, .varsiv.yok::before { background: var(--danger); }   /* arşivde değil: kırmızı (proje sahibi, 2026-12-05) */
 .varsiv-kart { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
 .varsiv-kart h4 { margin: 0 0 6px; }
 .varsiv-kart .varsiv { font-weight: 600; }

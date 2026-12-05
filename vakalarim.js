@@ -759,6 +759,7 @@
   function arsivApi() { return window.OdyoDetect && window.OdyoDetect.arsiv; }
   function arsivSatiri(v) {
     var A = arsivApi(), d = A && A.durum(v.id, v.guncelleme);
+    if (!d && A && A.izinli()) return h('div', { 'class': 'meta varsiv yok', text: A.metin('as.yok') });   // fotoğrafsız (elle girilmiş) vaka
     return d ? h('div', { 'class': 'meta varsiv ' + d.durum, text: d.metin }) : null;
   }
   function senkronCiz() {
