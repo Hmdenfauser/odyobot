@@ -1,0 +1,25 @@
+# Supabase'e yapıştırılacak dosyalar
+
+Bu klasördeki dosyalar Supabase'de şu anda geçerli olması gereken hâldir. Bir dosya değişince Claude bu listeyi günceller
+ve "Güncelleme geçmişi"ne bir satır ekler. Yapıştırmadan önce bu sayfaya bak.
+
+| Dosya | Supabase'de nereye | Nasıl |
+|---|---|---|
+| `sql-editor.sql` | **SQL Editor** | Tamamını yapıştır → **Run**. Yeniden çalıştırmak zararsızdır (veriler silinmez). |
+| `functions/odyo-oku/index.ts` | **Edge Functions → odyo-oku → Code** | İçindekileri sil (Ctrl+A, Delete) → yapıştır → **Deploy**. Sonra **Verify JWT kapalı** mı bak. |
+
+Karıştırma: `.ts` dosyası SQL Editor'a, `.sql` dosyası Edge Function'a yapıştırılmaz.
+Yanlışlıkla yapıştırıp çalıştırırsan Supabase hata verir ve hiçbir şey değişmez; doğru yere yeniden yapıştırman yeter.
+
+`config.toml` yapıştırılmaz (yalnızca komut satırından yayın için).
+Gizli anahtarlar (OpenAI vb.) hiçbir dosyada yok; yalnızca **Edge Functions → Secrets**'ta durur (`OPENAI_API_KEY`).
+
+## Güncelleme geçmişi
+Her satırda "yapıştırıldı mı?" sütununu sen söyleyince Claude işaretler.
+
+| Tarih | Dosya | Ne değişti | Yapıştırıldı mı? |
+|---|---|---|---|
+| 2026-12-04 | `sql-editor.sql` | İlk kurulum: ayar, kullanım sayaçları, arşiv tablosu, `arsiv` deposu, güvenlik | ✅ |
+| 2026-12-05 | `functions/odyo-oku/index.ts` | İlk sürüm: yapay zekâ ile okuma, günlük sınır, aç/kapa | ✅ |
+| 2026-12-05 | `functions/odyo-oku/index.ts` | Arşiv (Aşama 7): okuma makbuzu, görseli ve onaylı değerleri arşive kaydetme | ⏳ bekliyor |
+| 2026-12-05 | `sql-editor.sql` | Yalnızca dosyanın yeri değişti (kökten bu klasöre); içerik aynı, yeniden çalıştırmak gerekmez | — |

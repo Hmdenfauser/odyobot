@@ -1,5 +1,6 @@
 -- OdyoBOT · Odyo-DETECT · Supabase kuralları ve tabloları (firestore.rules'un Supabase karşılığı)
 -- BU DOSYA SUPABASE'DE ŞU AN GEÇERLİ OLAN HÂLDİR. Supabase'de bir şey değişirse önce bu dosya güncellenir.
+-- Dosya: supabase/sql-editor.sql (nereye ne yapıştırılır: supabase/NEREYE-NE.md)
 -- Kullanım: Supabase → SQL Editor → bu dosyanın tamamını yapıştır → Run. Yeniden çalıştırmak zararsızdır:
 -- tablolar ve veriler silinmez; fonksiyonlar ve güvenlik ayarları bu dosyadaki hâline döner.
 -- Not: 'ayar' tablosundaki mevcut değerler (günlük sınır vb.) yeniden çalıştırınca değişmez; panelden düzenlenir.

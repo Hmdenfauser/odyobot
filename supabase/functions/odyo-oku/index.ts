@@ -5,7 +5,7 @@
 // Gizli bilgiler YALNIZCA Supabase → Edge Functions → Secrets'ta durur (koda/GitHub'a yazılmaz):
 //   OPENAI_API_KEY             OpenAI anahtarı
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   Supabase kendiliğinden verir
-// Ayarlar (servis, model, sınırlar, aç/kapa) tablo public.ayar → 'okuma' satırında (bkz. supabase-rules.sql).
+// Ayarlar (servis, model, sınırlar, aç/kapa) tablo public.ayar → 'okuma' satırında (bkz. supabase/sql-editor.sql).
 // Servis değiştirmek: ayar.okuma.saglayici + model. Yeni servis ya da kendi modelin: aşağıdaki SAGLAYICILAR'a bir giriş.
 //
 // Akış: CORS → Firebase giriş belgesi (ID token) doğrulama → ayarlar → Firestore ayar/odyodetect (kapalıysa yalnızca yönetici)
