@@ -79,17 +79,31 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('arsiv', 'arsiv', false, 2097152, array['image/jpeg', 'image/webp'])
 on conflict (id) do nothing;
 
+-- 4b) Vaka yedeği (2026-12-05): Vakalarım'da "Vakalarımı hesabımla eşitle" açan üyenin vakaları. İsteğe bağlı, varsayılan kapalı.
+--     Araştırma arşivinden AYRI: dışa aktarılmaz, model eğitiminde kullanılmaz, hesap silinince (bağış seçilse bile) silinir.
+--     veri = vaka JSON'u, sunucuda (Edge Function) AES-GCM ile şifrelenmiş; anahtar tabloda değil. silindi = silinen vakanın izi.
+create table if not exists public.vaka_yedek (
+  sahip      text    not null,          -- üye kimliğinin SHA-256 özeti (arsiv.sahip ile aynı)
+  vaka       text    not null,          -- vakanın cihazdaki kimliği
+  guncelleme bigint  not null,          -- vakanın son değişme zamanı (ms); son değişen kazanır
+  silindi    boolean not null default false,
+  veri       text,                      -- şifreli vaka (silinmişse boş)
+  primary key (sahip, vaka)
+);
+
 -- 5) Güvenlik: satır düzeyinde güvenlik (RLS) açık ve hiçbir kural yok = tarayıcıdan erişim tamamen kapalı.
 alter table public.ayar     enable row level security;
 alter table public.kullanim enable row level security;
 alter table public.arsiv    enable row level security;
-revoke all on public.ayar, public.kullanim, public.arsiv from anon, authenticated;
+alter table public.vaka_yedek enable row level security;
+revoke all on public.ayar, public.kullanim, public.arsiv, public.vaka_yedek from anon, authenticated;
 revoke all on function public.kota_al(text, integer, integer), public.kota_iade(text) from public, anon, authenticated;
 grant select on public.ayar to service_role;
 grant select, insert, update on public.kullanim to service_role;
 grant select, insert, update, delete on public.arsiv to service_role;
+grant select, insert, update, delete on public.vaka_yedek to service_role;
 grant execute on function public.kota_al(text, integer, integer), public.kota_iade(text) to service_role;
 -- Depo (storage.objects) için de kural eklenmedi: tarayıcı arşiv görsellerini ne yükleyebilir ne okuyabilir.
 
--- Kontrol: aşağıdaki sorgu 3 satır, hepsinde rls = true göstermeli.
-select tablename, rowsecurity as rls from pg_tables where schemaname = 'public' and tablename in ('ayar', 'kullanim', 'arsiv');
+-- Kontrol: aşağıdaki sorgu 4 satır, hepsinde rls = true göstermeli.
+select tablename, rowsecurity as rls from pg_tables where schemaname = 'public' and tablename in ('ayar', 'kullanim', 'arsiv', 'vaka_yedek');

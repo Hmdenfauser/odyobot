@@ -18,6 +18,7 @@
 //       { islem: "arsivim" } → kendi kayıtları (görseller için 1 saatlik imzalı adres), { islem: "arsivSil", id },
 //       { islem: "hesapSil", bagis: true|false } → hesap silinmeden önce: bağışta sahip/eklenme NULL (anonim araştırma
 //       verisi, geri alınamaz), değilse kayıtlar ve görseller silinir. Bu üç işlem Odyo-DETECT kapalıyken de çalışır.
+// Vaka yedeği (2026-12-05): vakaCek / vakaYaz {kayitlar} / vakaSilHepsi; tablo vaka_yedek, veri AES-GCM şifreli, araştırmaya girmez.
 // Yayın: "Verify JWT" KAPALI olmalı (giriş Firebase ile; Supabase girişi kullanılmıyor). Bkz. config.toml.
 
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
@@ -201,6 +202,10 @@ Deno.serve(async (istek) => {
   if (govde.islem === "arsivim") return arsivim(kim, koken);
   if (govde.islem === "arsivSil") return arsivSil(kim, String(govde.id ?? ""), koken, String(govde.g ?? ""));
   if (govde.islem === "hesapSil") return hesapSil(kim, govde.bagis === true, koken);
+  // Vaka yedeği (Vakalarım → "Vakalarımı hesabımla eşitle"): Odyo-DETECT aç/kapasından bağımsız
+  if (govde.islem === "vakaCek") return vakaCek(kim, koken);
+  if (govde.islem === "vakaYaz") return (dogrulandi || yonetici) ? vakaYaz(kim, govde.kayitlar, koken) : hata("DOGRULANMAMIS", 403, koken);
+  if (govde.islem === "vakaSilHepsi") return vakaSilHepsi(kim, koken);
 
   if (!dogrulandi && !yonetici) return hata("DOGRULANMAMIS", 403, koken);
 
@@ -364,6 +369,8 @@ async function arsivSil(kim: string, id: string, koken: string | null, g = "") {
 }
 async function hesapSil(kim: string, bagis: boolean, koken: string | null) {
   try {
+    const v = await sbIstek("/rest/v1/vaka_yedek?sahip=eq." + kim, "DELETE", undefined, { Prefer: "return=minimal" });   // vaka yedeği hiçbir zaman bağışlanmaz
+    if (!v.ok) throw new Error("VAKA_SIL_" + v.status);
     if (bagis) {
       const r = await sbIstek("/rest/v1/arsiv?sahip=eq." + kim, "PATCH", { sahip: null, eklenme: null }, { Prefer: "return=minimal" });
       if (!r.ok) throw new Error("BAGIS_" + r.status);
@@ -374,4 +381,68 @@ async function hesapSil(kim: string, bagis: boolean, koken: string | null) {
     await gorselleriSil((await r.json()).map((k: { gorsel: string }) => k.gorsel));
     return yanit({ tamam: true, bagis: false }, 200, koken);
   } catch (e) { console.error("hesap silme hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
+}
+
+// ---- Vaka yedeği (2026-12-05) ----
+// Vaka JSON'u AES-GCM ile şifrelenir; anahtar service_role anahtarından türetilir (tabloda durmaz). Tarayıcı yalnızca
+// kendi satırlarını çeker ve yazar. Son değişen kazanır: birleştirmeyi uygulama yapar, sunucu gelen hâli yazar.
+const VAKA_EN_COK = 5000, VAKA_BOYUT = 64 * 1024, VAKA_PARTI = 200;
+let vakaAnahtar: CryptoKey | null = null;
+async function vakaAnahtari() {
+  if (!vakaAnahtar) {
+    const ham = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("odyo-vaka:" + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "")));
+    vakaAnahtar = await crypto.subtle.importKey("raw", ham, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  }
+  return vakaAnahtar;
+}
+async function sifrele(metin: string) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const s = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await vakaAnahtari(), new TextEncoder().encode(metin)));
+  return b64url(iv) + "." + b64url(s);
+}
+async function coz(t: string) {
+  const [a, b] = t.split(".");
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64urlCoz(a) }, await vakaAnahtari(), b64urlCoz(b)));
+}
+async function vakaCek(kim: string, koken: string | null) {
+  try {
+    const satirlar = await sb("vaka_yedek?sahip=eq." + kim + "&select=vaka,guncelleme,silindi,veri&limit=" + VAKA_EN_COK);
+    const kayitlar = [];
+    for (const s of satirlar ?? []) {
+      let veri = null;
+      if (!s.silindi && s.veri) { try { veri = JSON.parse(await coz(s.veri)); } catch { continue; } }
+      kayitlar.push({ id: s.vaka, guncelleme: Number(s.guncelleme), silindi: !!s.silindi, veri });
+    }
+    return yanit({ kayitlar }, 200, koken);
+  } catch (e) { console.error("vaka çekme hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
+}
+async function vakaYaz(kim: string, gelen: unknown, koken: string | null) {
+  if (!Array.isArray(gelen) || gelen.length > VAKA_PARTI) return hata("ISTEK", 400, koken);
+  const satirlar = [];
+  for (const k of gelen) {
+    const o = (k ?? {}) as Record<string, unknown>;
+    const id = String(o.id ?? ""), g = Number(o.guncelleme);
+    if (!/^[\w-]{1,64}$/.test(id) || !Number.isFinite(g) || g <= 0) return hata("ISTEK", 400, koken);
+    if (o.silindi === true) { satirlar.push({ sahip: kim, vaka: id, guncelleme: Math.round(g), silindi: true, veri: null }); continue; }
+    const metin = JSON.stringify(o.veri ?? null);
+    if (!o.veri || typeof o.veri !== "object" || metin.length > VAKA_BOYUT) return hata("BUYUK", 413, koken);
+    satirlar.push({ sahip: kim, vaka: id, guncelleme: Math.round(g), silindi: false, veri: await sifrele(metin) });
+  }
+  if (!satirlar.length) return yanit({ tamam: true }, 200, koken);
+  try {
+    const var_ = await sb("vaka_yedek?sahip=eq." + kim + "&select=vaka&limit=" + (VAKA_EN_COK + 1));
+    const olan = new Set((var_ ?? []).map((x: { vaka: string }) => x.vaka));
+    const yeni = satirlar.filter((x) => !olan.has(x.vaka)).length;
+    if (olan.size + yeni > VAKA_EN_COK) return hata("KOTA_KISI", 429, koken);
+    const r = await sbIstek("/rest/v1/vaka_yedek?on_conflict=sahip,vaka", "POST", satirlar, { Prefer: "resolution=merge-duplicates,return=minimal" });
+    if (!r.ok) throw new Error("VAKA_YAZ_" + r.status + " " + (await r.text()).slice(0, 80));
+    return yanit({ tamam: true, yazilan: satirlar.length }, 200, koken);
+  } catch (e) { console.error("vaka yazma hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
+}
+async function vakaSilHepsi(kim: string, koken: string | null) {
+  try {
+    const r = await sbIstek("/rest/v1/vaka_yedek?sahip=eq." + kim, "DELETE", undefined, { Prefer: "return=minimal" });
+    if (!r.ok) throw new Error("VAKA_SIL_" + r.status);
+    return yanit({ tamam: true }, 200, koken);
+  } catch (e) { console.error("vaka silme hatası:", String((e as Error).message).slice(0, 120)); return hata("SUNUCU", 500, koken); }
 }

@@ -23,7 +23,7 @@ var ASSETS = [
   './xox.js',
   './odyo-hesap.js',
   './vaka-testler.js', './vakalarim.js',
-  './odyodetect-kural.js', './odyodetect.js',   // Odyo-DETECT (2026-12-04). vendor/pdfjs ve vendor/tesseract (~16 MB) listede yok: ilk kullanımda iner, sonra önbellekten gelir
+  './odyodetect-kural.js', './odyodetect.js', './vaka-esitle.js',   // Odyo-DETECT (2026-12-04). vendor/pdfjs ve vendor/tesseract (~16 MB) listede yok: ilk kullanımda iner, sonra önbellekten gelir
   './cikti.js',
   './maskeleme-kural.js', './refleks-kural.js',
   './odybot.js',

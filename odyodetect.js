@@ -564,7 +564,10 @@
           sonuc.silindi++; k.durum = 'silindi'; sira = sira.then(function () { return kayitYaz(k); }); return;
         }
         sira = sira.then(function () {
-          return kayitGonder(k, v).then(function () { sonuc.gonderilen++; }, function (e) { sonuc.hata++; sonuc.sonKod = (e && e.kod) || ''; });
+          var hazir = k.blob ? Promise.resolve() :   // başka cihazdan eşitlenmiş: görsel arşivden
+            fotoGorsel(k.vaka).then(function (b) { if (!b) throw { kod: 'YOK' }; k.blob = b; });
+          return hazir.then(function () { return kayitGonder(k, v); })
+            .then(function () { sonuc.gonderilen++; }, function (e) { sonuc.hata++; sonuc.sonKod = (e && e.kod) || ''; });
         });
       });
       return sira.then(function () { return sonuc; });
@@ -625,7 +628,28 @@
       });
     }).catch(function (e) { $('od-onay-dev').disabled = !$('od-onay').checked; hata(hataAciklama(e && e.kod)); });
   }
-  function fotoGorsel(id) { return kayitAl(id).then(function (k) { return k ? k.blob : null; }, function () { return null; }); }
+  // Fotoğraf: cihazda yoksa (hesapla eşitlenip başka cihazdan gelen vaka) arşivden indirilir ve cihaza yazılır.
+  var arsivListeSoz = null;
+  function fotoGorsel(id) {
+    return kayitAl(id).then(function (k) {
+      if (!k) return null;
+      if (k.blob) return k.blob;
+      if (!k.g) return null;
+      if (!arsivListeSoz) { arsivListeSoz = sunucu({ islem: 'arsivim' }); setTimeout(function () { arsivListeSoz = null; }, 30 * 60 * 1000); }
+      return arsivListeSoz.then(function (j) {
+        var x = (j.kayitlar || []).filter(function (a) { return a.g === k.g; })[0];
+        if (!x || !x.gorsel) return null;
+        return fetch(x.gorsel).then(function (y) { if (!y.ok) throw 0; return y.blob(); }).then(function (b) { k.blob = b; kayitYaz(k); return b; });
+      });
+    }).catch(function () { arsivListeSoz = null; return null; });
+  }
+  // Hesapla eşitleme (vaka-esitle.js): vakanın arşiv bağı yedekte taşınır; başka cihazda bağ (görselsiz) yeniden kurulur.
+  function arsivBilgi(id) { var d = arsivHarita[id]; return d && d.durum === 'tamam' ? { g: d.g, kaynak: d.kaynak } : null; }
+  function arsivUzaktan(id, b, guncelleme) {
+    if (arsivHarita[id] || !b || !/^[0-9a-f]{64}$/.test(b.g || '')) return Promise.resolve();
+    return kayitYaz({ vaka: id, blob: null, fis: '', g: b.g, kaynak: b.kaynak === 'elle' ? 'elle' : 'yz', model: '', durum: 'tamam', kod: '',
+      gonderim: Date.now(), esikZaman: guncelleme || Date.now(), olusturma: Date.now() }).catch(function () {});
+  }
   window.addEventListener('hashchange', fotoKip);
 
   /* ---------- Arşivim (#odyodetect/arsiv, 2026-12-05): kullanıcının kendi arşiv kayıtları (yedek) ----------
@@ -720,9 +744,9 @@
   }
 
   // Testler için: bu dosyanın iç durumu dışarı açılmaz; yalnızca sıfırlama ve aç/kapa durumu.
-  window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; }, hesapSil: hesapSil,
+  window.OdyoDetect = { sifirla: sifirla, acik: function () { return acik; }, hesapSil: hesapSil, sunucu: sunucu,
     arsiv: { durum: arsivDurum, senkron: senkron, yedekle: tekYedekle, mesgul: function () { return senkronda; }, hata: hataAciklama, metin: m,
-      gorsel: fotoGorsel, izinli: function () { return izinli(); } } };
+      gorsel: fotoGorsel, izinli: function () { return izinli(); }, bilgi: arsivBilgi, uzaktan: arsivUzaktan } };
   fotoKip();
   gorunurluk();
   adimGoster(1);

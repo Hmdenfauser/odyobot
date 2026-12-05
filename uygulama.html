@@ -1579,7 +1579,7 @@
     <div class="stack">
       <div class="stack" style="gap:6px" id="v-ust">
         <h2 data-k="vakalarim.baslik">Vakalarım</h2>
-        <p class="lead" data-k="vakalarim.lead">Odyometri vakalarının kaydı. Kayıtlar yalnızca bu cihazda saklanır ve hiçbir yere gönderilmez.</p>
+        <p class="lead" data-k="vakalarim.lead">Odyometri vakalarının kaydı. Kayıtlar bu cihazda saklanır; istersen aşağıdaki anahtarla hesabına şifreli yedekleyebilirsin.</p>
       </div>
 
       <!-- Liste görünümü -->
@@ -1589,6 +1589,26 @@
         <div class="hatirlatma" id="v-hatirlatma" role="status" hidden>
           <span id="v-hatirlatma-metin"></span>
           <button class="linkbtn" type="button" id="v-hatirlatma-kapat">Kapat</button>
+        </div>
+        <!-- Vakalarımı hesabımla eşitle (2026-12-05; vaka-esitle.js). İsteğe bağlı, varsayılan kapalı. -->
+        <div class="card v-esit" id="v-esit">
+          <label class="yp-anahtar"><input type="checkbox" role="switch" id="v-esit-acik"><span data-k="vakalarim.esit.anahtar">Vakalarımı hesabımla eşitle</span></label>
+          <p class="note v-esit-durum" id="v-esit-durum" role="status"></p>
+          <details class="v-esit-bilgi"><summary data-k="vakalarim.esit.neBaslik">Ne yapar?</summary>
+            <p data-k="vakalarim.esit.ne">Açıkken vakaların (kimlik, notlar ve bütün test değerleri) giriş yaptığın hesaba bağlı olarak OdyoBOT sunucusunda şifreli yedeklenir; her değişiklik kendiliğinden eşitlenir. Telefonun sıfırlansa ya da başka bir cihazda aynı hesapla girip bu anahtarı açsan vakaların geri gelir. Yedeği yalnızca sen görürsün; araştırma arşivine girmez, model eğitiminde kullanılmaz. ABR kayıt fotoğrafları eşitlenmez. Kapatırken sunucudaki yedeği silmeyi seçebilirsin; hesabını silersen yedek de silinir. Vaka kimliğine hasta adı yazma.</p>
+          </details>
+          <div hidden id="v-esit-metinler">
+            <span data-k="vakalarim.esit.kapali">Kapalı: vakaların yalnızca bu cihazda.</span>
+            <span data-k="vakalarim.esit.giris">Eşitlemek için giriş yapman gerekiyor (Ayarlar → Hesap).</span>
+            <span data-k="vakalarim.esit.baskaHesap">Bu cihazdaki eşitleme başka bir hesapla açılmış; o hesapla gir ya da anahtarı kapatıp yeniden aç.</span>
+            <span data-k="vakalarim.esit.suruyor">Eşitleniyor…</span>
+            <span data-k="vakalarim.esit.bekliyor">Açık: ilk eşitleme bekleniyor.</span>
+            <span data-k="vakalarim.esit.son">Açık · son eşitleme {zaman}</span>
+            <span data-k="vakalarim.esit.hata">Eşitlenemedi, sonra yeniden denenecek.</span>
+            <span data-k="vakalarim.esit.silSor">Eşitleme kapatılıyor. Sunucudaki vaka yedeğin de silinsin mi? (Tamam: sil · İptal: yedek kalsın)</span>
+            <span data-k="vakalarim.esit.silindi">Sunucudaki vaka yedeğin silindi.</span>
+            <span data-k="vakalarim.esit.silHata">Sunucudaki yedek silinemedi. Anahtarı açıp kapatarak yeniden dene.</span>
+          </div>
         </div>
         <div class="row liste-bas"><h3 data-k="vakalarim.listeBaslik">Kayıtlı vakalar</h3><span class="kicker" id="v-sayi"></span><button class="btn kucuk-btn" type="button" id="v-senkron" hidden>Senkronize et</button><button class="btn kucuk-btn" type="button" id="v-sec" aria-pressed="false" hidden>Seç</button></div>
         <div class="secim-bar" id="v-secim-bar" hidden>
@@ -2011,6 +2031,7 @@
 <script src="vakalarim.js"></script>
 <script src="odyodetect-kural.js"></script>
 <script src="odyodetect.js"></script>
+<script src="vaka-esitle.js"></script>
 <script src="cikti.js"></script>
 <script src="maskeleme-kural.js"></script>
 <script src="refleks-kural.js"></script>

@@ -168,7 +168,13 @@
       // Tek bir yazma işlemi: başarısız olursa (depolama dolu) eski veri olduğu gibi kalır.
       localStorage.setItem(ANAHTAR, JSON.stringify(o));
     }
-    function bildir() { dinleyiciler.forEach(function (f) { try { f(); } catch (e) {} }); }
+    function bildir(esitleme) { dinleyiciler.forEach(function (f) { try { f(!!esitleme); } catch (e) {} }); }
+    // Silinen vakaların izi (vaka-esitle.js hesapla eşitlerken sunucudaki kopyayı da siler): { kimlik: zaman }
+    var SILINEN = 'odybot:vakaSilinen';
+    function silinenEkle(idler) {
+      if (!idler.length) return;
+      try { var o = JSON.parse(localStorage.getItem(SILINEN) || '{}'); var t = Date.now(); idler.forEach(function (id) { o[id] = t; }); localStorage.setItem(SILINEN, JSON.stringify(o)); } catch (e) {}
+    }
     function dene(fn) { try { return Promise.resolve(fn()); } catch (e) { return Promise.reject(e); } }
     window.addEventListener('storage', function (e) { if (e.key === ANAHTAR) bildir(); });
     return {
@@ -180,13 +186,22 @@
         });
       },
       sil: function (id) {
-        return dene(function () { yaz(listeOku().filter(function (x) { return x.id !== id; })); bildir(); });
+        return dene(function () { yaz(listeOku().filter(function (x) { return x.id !== id; })); silinenEkle([id]); bildir(); });
       },
       silCoklu: function (idler) {   // listede seçilen vakalar tek yazmada silinir
-        return dene(function () { yaz(listeOku().filter(function (x) { return idler.indexOf(x.id) === -1; })); bildir(); });
+        return dene(function () { yaz(listeOku().filter(function (x) { return idler.indexOf(x.id) === -1; })); silinenEkle(idler); bildir(); });
       },
-      hepsiniYaz: function (liste) {
-        return dene(function () { yaz(liste.map(function (v) { return temizle(v, v.id, false); })); bildir(); });
+      // esitleme = true: hesapla eşitlemeden gelen yazma (silinme izi bırakmaz, eşitlemeyi yeniden tetiklemez)
+      hepsiniYaz: function (liste, esitleme) {
+        return dene(function () {
+          var yeni = liste.map(function (v) { return temizle(v, v.id, false); });
+          if (!esitleme) { var kalan = {}; yeni.forEach(function (v) { kalan[v.id] = 1; }); silinenEkle(listeOku().map(function (v) { return v.id; }).filter(function (id) { return !kalan[id]; })); }
+          yaz(yeni); bildir(esitleme);
+        });
+      },
+      silinenler: function () { try { return JSON.parse(localStorage.getItem(SILINEN) || '{}'); } catch (e) { return {}; } },
+      silinenTemizle: function (idler) {
+        try { var o = JSON.parse(localStorage.getItem(SILINEN) || '{}'); idler.forEach(function (id) { delete o[id]; }); localStorage.setItem(SILINEN, JSON.stringify(o)); } catch (e) {}
       },
       degisince: function (fn) { dinleyiciler.push(fn); }
     };
@@ -771,6 +786,7 @@
   }
   $('v-senkron').addEventListener('click', function () {
     var A = arsivApi(); if (!A) return;
+    if (window.OdyoVakaEsitle) window.OdyoVakaEsitle.esitle();   // vakalar da (anahtar açıksa)
     var p = A.senkron(); senkronCiz();
     p.then(function (s) {
       if (s.hata) bildirimGoster(A.metin('sn.hata').replace('{h}', s.hata).replace('{neden}', A.hata(s.sonKod)), true);

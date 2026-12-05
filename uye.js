@@ -306,11 +306,12 @@
     if (!uye || !window.confirm(M('silOnay'))) return;
     var msg = $('hs-sil-msg'), u = uye, b = belge();
     clearTimeout(yazZ); profilHazir = false;
-    // Önce Odyo-DETECT arşivi (bağış ya da silme; hesap silinince artık yapılamaz), sonra sunucudaki bilgiler, sonra hesap
+    // Önce Odyo-DETECT arşivi (bağış ya da silme) ve vaka yedeği (her zaman silinir; hesap silinince artık yapılamaz), sonra sunucudaki bilgiler, sonra hesap
     var arsiv = window.OdyoDetect && window.OdyoDetect.hesapSil ? window.OdyoDetect.hesapSil($('hs-bagis').checked) : Promise.resolve();
     arsiv.then(function () { return b ? b.delete() : null; }, function () { throw { code: 'odyo/arsiv' }; }).then(function () {
       return Promise.all(['profiller', 'uyeOzet', 'hiz'].map(function (k) { return db.collection(k).doc(u.uid).delete().catch(function () {}); }));
     }).then(function () { return u.delete(); }).then(function () {
+      try { localStorage.removeItem('odybot:vakaEsitle'); } catch (x) {}   // vaka yedeği sunucuda hesapSil ile silindi
       mesaj(msg, M('silindi')); location.hash = '#ayarlar';
       if (window.OdyoUI && window.OdyoUI.bildirim) window.OdyoUI.bildirim(M('silindi'));
     }, function (err) { profilHazir = !!profil; mesaj(msg, hataYazi(err), true); });

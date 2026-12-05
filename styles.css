@@ -1679,3 +1679,8 @@ a.btn.od-arsivim-bag { align-self: stretch; }
 .varsiv-foto-kap { display: block; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; cursor: zoom-in; max-width: 220px; }
 .varsiv-foto { display: block; width: 100%; height: auto; max-height: 180px; object-fit: contain; }
 .varsiv-kart .note { margin: 8px 0; }
+.v-esit { padding: 6px 14px; }
+.v-esit-durum { margin: 0 0 6px; }
+.v-esit-bilgi summary { cursor: pointer; color: var(--accent); font-size: .9rem; min-height: 32px; display: flex; align-items: center; }
+.v-esit-bilgi p { font-size: .9rem; color: var(--muted); }
+.v-esit-durum.od-uyari { color: var(--danger); }
