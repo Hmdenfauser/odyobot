@@ -51,6 +51,9 @@ Uygulama **https://odyobot.com** adresinde yayında (2026-12-03'ten beri; önce 
 - Alt çubuk sırası: Ana sayfa, Görsel depo, OdyoBOT, Vakalarım, Notlar.
 - Odyogram çıktısı (`cikti.js`), Vakalarım → OdyoBOT gönderme, düğmeli sohbet (`odybot.js`). sw v12. Ayrıntı: `PROGRESS.md`.
 
+### Klinik cihazlar (2026-12-07, dal `klinik-cihazlar`, YAYINDA DEĞİL)
+Kütüphane'de yeni kart "Klinik cihazlar" (`#klinikcihaz`, `klinik-cihaz.js` → `window.KlinikCihaz`, veri `window.KLINIK_CIHAZ_VERI`; CSS `.kc-*` ve `.kp-k-klinik` seslab.css sonunda, tür renkleri `.kc-t-<tür>`). 7 tür (odyometre, immitans, oae, ep, tarama, vestibuler, uyum; açıklamalar Enstrümantasyon ders notlarından) ve 14 model (AC40, AD629, AudioStar Pro, AT235, TympStar Pro, Titan, Otoport, Eclipse, Navigator Pro, MB 11 BERAphone, ALGO, VisualEyes, ICS Impulse, Affinity Compact; özellikler üretici sayfaları/FDA kayıtlarından, her kartta kaynak satırı). Süzgeç çipleri (tek satır, yana kayar), kart dokununca açılır. **Üretici fotoğrafı/logosu yok** (simgeler özgün), "liste örnektir, marka önermez" notu. Yönetici: `icerik/kc.metin`, `kc.tur.<id>`, `kc.<id>` (özellikler her satır bir madde); ana sayfa araması modelleri bulur. Metinler proje sahibince doğrulanacak; "Türkiye'de en yaygın" denmedi (kaynak yok).
+
 ### KALDIĞIMIZ YER (2026-12-05 gece) — oturum başında bunu özetle
 **SON DURUM: yayında v66, bekleyen kod değişikliği yok; Supabase'de bekleyen yapıştırma yok (SQL + odyo-oku fonksiyonu 2026-12-05 akşam güncellendi).** Ayrıntılar aşağıdaki v66/v65 maddelerinde. Arşivdeki görselsiz deneme kaydını (`7948d6de…`) proje sahibi silecekti.
 **Oturum başında hatırlat (sırayla):**
