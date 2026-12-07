@@ -2494,11 +2494,37 @@
   // Giriş, hesap oluşturma ve çıkış formları uye.js'te (2026-11-21, 4. adım). authErrorText oradan da kullanılır.
   window.OdyoUI.authHata = authErrorText;
 
+  /* Kütüphane kart sırası (2026-12-07): yönetici Yönetim paneli → Ayarlar'dan değiştirir; Firestore ayar/kutuphane { sira: [adres] }.
+     Koddaki sıra varsayılandır; listede olmayan (yeni eklenen) kart sona eklenir. Son sıra cihazda saklanır (açılışta sıçramasın). */
+  var KP_SAKLA = 'odybot:kutuphaneSira';
+  var kpKap = document.querySelector('#kutuphane .kp-kartlar');
+  var kpVars = kpKap ? Array.prototype.map.call(kpKap.querySelectorAll(':scope > a.sl-secim-kart'), function (a) { return a.getAttribute('href'); }) : [];
+  function kpUygula(sira) {
+    if (!kpKap) return;
+    var hepsi = {}; Array.prototype.forEach.call(kpKap.querySelectorAll(':scope > a.sl-secim-kart'), function (a) { hepsi[a.getAttribute('href')] = a; });
+    var l = (Array.isArray(sira) ? sira : []).filter(function (g) { return hepsi[g]; });
+    kpVars.forEach(function (g) { if (l.indexOf(g) < 0) l.push(g); });
+    l.forEach(function (g) { kpKap.appendChild(hepsi[g]); });
+  }
+  window.OdyoUI.kutuphaneKartlar = function () {
+    return kpVars.map(function (g) { var a = kpKap.querySelector(':scope > a[href="' + g + '"]'), st = a && a.querySelector('strong'); return { git: g, ad: st ? st.textContent.trim() : g }; });
+  };
+  try { var kpS = JSON.parse(localStorage.getItem(KP_SAKLA) || 'null'); if (kpS) kpUygula(kpS); } catch (e) {}
+  function kpDinle(db) {
+    db.collection('ayar').doc('kutuphane').onSnapshot(function (s) {
+      var sira = s.exists && Array.isArray((s.data() || {}).sira) ? s.data().sira.map(String) : null;
+      kpUygula(sira || kpVars);
+      try { if (sira) localStorage.setItem(KP_SAKLA, JSON.stringify(sira)); else localStorage.removeItem(KP_SAKLA); } catch (e) {}
+      bildir('odyo:kutuphane-sira', sira);
+    }, function () {});
+  }
+
   connectShared().then(function (r) {
     var db = r.db;
     dbRef = db; authRef = r.auth;
     window.OdyoUI.db = db; bildir('odyo:db', db);
     setupAyarlar(db);
+    kpDinle(db);
     if (authRef) authRef.onAuthStateChanged(function (u) {
       // 4. adım: üyeler de giriş yapabilir; düzenleme yetkisi yine yalnızca yönetici hesabında (asıl koruma firestore.rules)
       var isAdmin = !!u && u.uid === window.ODYOBOT_ADMIN_UID;

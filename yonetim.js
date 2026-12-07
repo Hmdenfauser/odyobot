@@ -7,7 +7,14 @@
      moderasyon ayarları ayar/moderasyon { kufurler, sikayetEsik } (küfür süzgeci moderasyon.js; deneme kutusu).
    - İçerik: bütün sayfa yazıları (index.html data-k) aranabilir liste, bölümlere göre; dokununca düzenleme penceresi (app.js).
    - Ayarlar: düzenleme modu (app.js), yeni üye kaydı (uye.js), renk teması (app.js), diğer yönetim yerleri.
-   Okumalar panel ilk açılınca başlar (gereksiz okuma olmasın). Panelin kendi yazıları yönetim aracı olduğu için burada. */
+   Okumalar panel ilk açılınca başlar (gereksiz okuma olmasın). Panelin kendi yazıları yönetim aracı olduğu için burada.
+   2026-12-07 (proje sahibinin isteği):
+   - Askıya alma penceresi: süre (yönetici: 1 gün, 7 gün, 30 gün, süresiz = uzaklaştırma; moderatör: 1, 3, 7 gün), neden,
+     "gönderilerini de gizle". yasaklar/{uid} { neden, ad, olusturma, bitis (ms; 0 = süresiz), veren, rol: 'yonetici'|'mod' }.
+   - Moderatörler (moderatorler/{uid} { ad, olusturma }): yönetici Üyeler'den atar/kaldırır. Moderatör bu sayfada yalnızca
+     Topluluk sekmesini görür (şikâyetler, gizlenen/incelemedeki gönderiler; Gizle/Sil/Sorun yok, en çok 7 gün askı).
+     Üye listesi, e-postalar, mesajlar, içerik, ayarlar ve küfür listesi moderatöre kapalı (kurallar da izin vermez).
+   - Ayarlar → Kütüphane sırası (ayar/kutuphane { sira: [kartın adresi], guncelleme }; app.js uygular). */
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }
@@ -49,7 +56,24 @@
   var SAG = { password: 'E-posta', google: 'Google', diger: 'Diğer' };
   var MOD = window.OdyoModerasyon || { VARSAYILAN_KUFUR: [], kufurBul: function () { return null; }, listeAyir: function (s) { return String(s || '').split('\n'); }, HIZ_SN: 30, YENI_UYE_SAAT: 24, ESIK_VARSAYILAN: 3 };
 
-  var db = null, yonetici = false, sekme = 'ozet', basladi = false;
+  var db = null, yonetici = false, sekme = 'ozet', basladi = false, basladiRol = null;
+  function moderator() { var u = window.OdyoUye; return !yonetici && !!(u && u.moderator && u.moderator()); }
+  function girebilir() { return yonetici || moderator(); }
+  var modlar = {}, profiller = {};   // moderatorler/{uid}; profiller/{uid} (herkese açık ad, moderatör için ad kaynağı)
+  var GUN = 86400000;
+  // Askı durumu: null (askıda değil ya da süresi doldu) | { surekli, bitis, rol, neden, olusturma }
+  function aski(uid) {
+    var y = yasaklar[uid]; if (!y) return null;
+    var b = typeof y.bitis === 'number' ? y.bitis : 0;
+    if (b && b <= Date.now()) return null;
+    return { surekli: !b, bitis: b, rol: y.rol || 'yonetici', neden: y.neden || '', olusturma: y.olusturma || 0 };
+  }
+  function askiYazi(a) {
+    if (!a) return '';
+    if (a.surekli) return 'Uzaklaştırıldı (süresiz)';
+    var kalan = a.bitis - Date.now(), g = Math.ceil(kalan / GUN);
+    return 'Askıda · ' + (kalan < GUN ? Math.max(1, Math.ceil(kalan / 3600000)) + ' saat kaldı' : g + ' gün kaldı') + ' (' + tarih(a.bitis) + ')';
+  }
   var uyeler = {}, uyelerHazir = false, yasaklar = {}, hiz = {}, forum = [], forumHazir = false, sikayetler = [], sikayetHazir = false;
   var ayarMod = { kufurler: null, esik: MOD.ESIK_VARSAYILAN }, kuralEksik = {}, dinleyiciler = [];
   var geriBildirim = [], gbHazir = false;   // tanıtım sayfasındaki formdan gelen mesajlar (2026-12-03)
@@ -59,7 +83,16 @@
   function esik() { var e = +ayarMod.esik; return e >= 2 && e <= 20 ? Math.round(e) : MOD.ESIK_VARSAYILAN; }
   function kufurListe() { return ayarMod.kufurler || MOD.VARSAYILAN_KUFUR; }
   function adminUid() { return window.ODYOBOT_ADMIN_UID; }
-  function uyeAdi(uid) { var u = uyeler[uid]; return (u && u.ad) || (uid === adminUid() ? 'Yönetici' : 'Adsız üye'); }
+  // Forumdaki rozetlerin aynısı (uye.js → rozetler): rol (kalkanlı), meslek, çalışma alanı
+  function uyeRozetleri(uid, kayit, alanYok) {
+    var U = window.OdyoUye; if (!U || !U.rozetler || !uid) return [];
+    var k = kayit || uyeler[uid] || profiller[uid] || {};
+    return U.rozetler({ rol: uid === adminUid() ? 'yonetici' : modlar[uid] ? 'mod' : '', meslek: k.meslek, alan: k.alan, alanYok: alanYok });
+  }
+  function uyeAdi(uid) {
+    var u = uyeler[uid], p = profiller[uid], m = modlar[uid], y = yasaklar[uid];
+    return (u && u.ad) || (p && p.ad) || (m && m.ad) || (y && y.ad) || (uid === adminUid() ? 'Yönetici' : 'Adsız üye');
+  }
 
   /* ---------- veri (yalnızca yönetici, panel ilk açılınca) ---------- */
   function dinle(ref, ad, ok) {
@@ -69,30 +102,39 @@
     }));
   }
   function basla() {
-    if (basladi || !db || !yonetici) return;
-    basladi = true;
-    dinle(db.collection('uyeOzet').orderBy('olusturma', 'desc').limit(2000), 'uyeOzet', function (s) {
-      uyeler = {}; s.docs.forEach(function (d) { var v = d.data() || {}; v.uid = d.id; uyeler[d.id] = v; }); uyelerHazir = true;
-    });
+    var rol = yonetici ? 'y' : moderator() ? 'm' : null;
+    if (basladi && basladiRol !== rol) durdur();
+    if (basladi || !db || !rol) return;
+    basladi = true; basladiRol = rol;
+    // Ortak (yönetici ve moderatör): askılar, moderatörler, herkese açık profiller (ad), gönderiler, şikâyetler, şikâyet eşiği
     dinle(db.collection('yasaklar'), 'yasaklar', function (s) { yasaklar = {}; s.docs.forEach(function (d) { yasaklar[d.id] = d.data() || {}; }); });
-    dinle(db.collection('hiz').limit(2000), 'hiz', function (s) { hiz = {}; s.docs.forEach(function (d) { hiz[d.id] = ms((d.data() || {}).son); }); });
+    dinle(db.collection('moderatorler').limit(200), 'moderatorler', function (s) { modlar = {}; s.docs.forEach(function (d) { modlar[d.id] = d.data() || {}; }); });
+    dinle(db.collection('profiller').limit(3000), 'profiller', function (s) { profiller = {}; s.docs.forEach(function (d) { profiller[d.id] = d.data() || {}; }); });
     dinle(db.collection('forum').orderBy('olusturma', 'desc').limit(300), 'forum', function (s) {
       forum = s.docs.map(function (d) { var v = d.data() || {}; v.id = d.id; return v; }); forumHazir = true;
     });
     dinle(db.collection('sikayetler').orderBy('olusturma', 'desc').limit(500), 'sikayetler', function (s) {
       sikayetler = s.docs.map(function (d) { var v = d.data() || {}; v.id = d.id; return v; }); sikayetHazir = true; hedefDurum = {};
     });
-    dinle(db.collection('geribildirim').orderBy('olusturma', 'desc').limit(300), 'geribildirim', function (s) {
-      geriBildirim = s.docs.map(function (d) { var v = d.data() || {}; v.id = d.id; return v; }); gbHazir = true;
-    });
     dinle(db.collection('ayar').doc('moderasyon'), 'moderasyon', function (s) {
       var v = s.exists ? (s.data() || {}) : {};
       ayarMod = { kufurler: Array.isArray(v.kufurler) ? v.kufurler.map(String) : null, esik: typeof v.sikayetEsik === 'number' ? v.sikayetEsik : MOD.ESIK_VARSAYILAN };
     });
+    if (rol !== 'y') return;
+    // Yalnızca yönetici: üye özetleri (e-posta), son yazma, geri bildirim, Kütüphane sırası
+    dinle(db.collection('ayar').doc('kutuphane'), 'kutuphane', function (s) { kpKayitli = s.exists && Array.isArray((s.data() || {}).sira) ? s.data().sira.map(String) : null; });
+    dinle(db.collection('uyeOzet').orderBy('olusturma', 'desc').limit(2000), 'uyeOzet', function (s) {
+      uyeler = {}; s.docs.forEach(function (d) { var v = d.data() || {}; v.uid = d.id; uyeler[d.id] = v; }); uyelerHazir = true;
+    });
+    dinle(db.collection('hiz').limit(2000), 'hiz', function (s) { hiz = {}; s.docs.forEach(function (d) { hiz[d.id] = ms((d.data() || {}).son); }); });
+    dinle(db.collection('geribildirim').orderBy('olusturma', 'desc').limit(300), 'geribildirim', function (s) {
+      geriBildirim = s.docs.map(function (d) { var v = d.data() || {}; v.id = d.id; return v; }); gbHazir = true;
+    });
   }
   function durdur() {
-    dinleyiciler.forEach(function (f) { try { f(); } catch (e) {} }); dinleyiciler = []; basladi = false;
+    dinleyiciler.forEach(function (f) { try { f(); } catch (e) {} }); dinleyiciler = []; basladi = false; basladiRol = null;
     uyeler = {}; yasaklar = {}; hiz = {}; forum = []; sikayetler = []; uyelerHazir = forumHazir = sikayetHazir = false; hedefDurum = {};
+    modlar = {}; profiller = {}; geriBildirim = []; gbHazir = false; kuralEksik = {};
   }
 
   /* ---------- şikâyetler: yazıya göre gruplar ---------- */
@@ -150,17 +192,117 @@
     }, function (e) { bildirim(hataYaz(e), true); });
   }
 
-  /* ---------- askıya alma ---------- */
+  /* ---------- askıya alma / uzaklaştırma (pencere) ---------- */
+  // Kim kimi askıya alabilir: yönetici herkesi (kendisi hariç); moderatör yönetici ve moderatörler dışındakileri, en çok 7 gün.
+  function benUid() { var u = window.OdyoUye, k = u && u.kim ? u.kim() : null; return k ? k.uid : ''; }
+  function askiyaAlinabilir(uid) {
+    if (!uid || uid === adminUid()) return false;
+    if (yonetici) return true;
+    return moderator() && uid !== benUid() && !modlar[uid];
+  }
+  function askiKaldirilabilir(uid) { var a = aski(uid); return !!a && (yonetici || (moderator() && a.rol === 'mod')); }
+  function pencere(baslik, govde, butonlar) {
+    var d = h('dialog', { 'class': 'yp-pencere', 'aria-label': baslik });
+    var kap = btn('yp-pencere-kapat', '✕', function () { d.close(); }); kap.setAttribute('aria-label', 'Kapat');
+    d.appendChild(h('div', { 'class': 'yp-pencere-ic stack' }, [h('div', { 'class': 'yp-pencere-bas' }, [h('h3', { text: baslik }), kap])].concat(govde, [h('div', { 'class': 'admin-bar yp-pencere-alt' }, butonlar)])));
+    d.addEventListener('close', function () { d.remove(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });   // arka plana dokununca kapanır
+    document.body.appendChild(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    return d;
+  }
   function askiyaAl(uid) {
-    if (!uid || uid === adminUid()) return;
-    var neden = window.prompt(uyeAdi(uid) + ' askıya alınacak: okuyabilir ama gönderi, cevap ve şikâyet yazamaz.\nKısa neden (isteğe bağlı, yalnızca sen görürsün):', '');
-    if (neden == null) return;
-    db.collection('yasaklar').doc(uid).set({ neden: neden.trim().slice(0, 200), ad: uyeAdi(uid).slice(0, 40), olusturma: Date.now() })
-      .then(function () { bildirim('Üye askıya alındı.'); }, function (e) { bildirim(hataYaz(e), true); });
+    if (!askiyaAlinabilir(uid)) return;
+    var ad = uyeAdi(uid), sec = yonetici ? '7' : '1', d = null;
+    var SURE = yonetici ? [['1', '1 gün'], ['7', '7 gün'], ['30', '30 gün'], ['0', 'Süresiz (uzaklaştır)']] : [['1', '1 gün'], ['3', '3 gün'], ['7', '7 gün']];
+    var grup = h('div', { 'class': 'yp-sure', role: 'radiogroup', 'aria-label': 'Süre' });
+    var aciklama = h('p', { 'class': 'note yp-sure-not', 'aria-live': 'polite' });
+    var neden = h('textarea', { id: 'yp-aski-neden', rows: '2', maxlength: '200', placeholder: 'Örn. küfürlü yazı, reklam, hasta bilgisi paylaşımı' });
+    var eski = aski(uid); if (eski && eski.neden) neden.value = eski.neden;
+    var gizleK = h('input', { type: 'checkbox', id: 'yp-aski-gizle' });
+    var sayi = forum.filter(function (x) { return x.yazarId === uid && !x.gizli; }).length;
+    var tamam = btn('btn yp-tehlike', 'Askıya al', function () {
+      tamam.disabled = true;
+      var bitis = sec === '0' ? 0 : Date.now() + (+sec) * GUN;
+      var v = { neden: neden.value.trim().slice(0, 200), ad: ad.slice(0, 40), olusturma: Date.now(), bitis: bitis, veren: benUid(), rol: yonetici ? 'yonetici' : 'mod' };
+      db.collection('yasaklar').doc(uid).set(v).then(function () {
+        if (!gizleK.checked) return 0;
+        var l = forum.filter(function (x) { return x.yazarId === uid && !x.gizli; }).slice(0, 400), w = db.batch();
+        l.forEach(function (x) { w.update(db.collection('forum').doc(x.id), { gizli: true }); });
+        return l.length ? w.commit().then(function () { return l.length; }) : 0;
+      }).then(function (n) {
+        d.close();
+        bildirim((sec === '0' ? ad + ' uzaklaştırıldı.' : ad + ' ' + sec + ' gün askıya alındı.') + (n ? ' ' + n + ' gönderisi gizlendi.' : ''));
+      }, function (e) { tamam.disabled = false; bildirim(hataYaz(e), true); });
+    });
+    function yaz() {
+      grup.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.s === sec ? 'true' : 'false'); });
+      aciklama.textContent = sec === '0'
+        ? 'Süresiz uzaklaştırma: üye Topluluk\'u okuyabilir ama sen kaldırana kadar gönderi, cevap ve şikâyet yazamaz.'
+        : 'Üye ' + sec + ' gün boyunca Topluluk\'u okuyabilir ama gönderi, cevap ve şikâyet yazamaz. Süre ' + tarih(Date.now() + (+sec) * GUN) + ' tarihinde kendiliğinden biter.';
+      tamam.textContent = sec === '0' ? 'Uzaklaştır' : 'Askıya al';
+    }
+    SURE.forEach(function (o) {
+      var b = btn('yp-sure-tus' + (o[0] === '0' ? ' yp-sure-ban' : ''), o[1], function () { sec = o[0]; yaz(); });
+      b.setAttribute('role', 'radio'); b.dataset.s = o[0]; grup.appendChild(b);
+    });
+    d = pencere(ad + ': askıya al', [
+      h('p', { 'class': 'yp-pencere-et', text: 'Süre' }), grup, aciklama,
+      h('div', { 'class': 'fld' }, [h('label', { 'for': 'yp-aski-neden', text: 'Neden (isteğe bağlı; yalnızca yönetici ve moderatörler görür)' }), neden]),
+      h('label', { 'class': 'yp-onay', 'for': 'yp-aski-gizle' }, [gizleK, h('span', { text: 'Gönderilerini de gizle' + (sayi ? ' (' + sayi + ' görünür gönderi)' : ' (görünür gönderisi yok)') })]),
+      h('p', { 'class': 'note', text: 'Cevaplar tek tek gizlenir ya da silinir. Gizlenen gönderileri Topluluk sekmesinden yeniden gösterebilirsin.' + (yonetici ? '' : ' Moderatör en çok 7 gün askıya alabilir; daha uzun süre için yöneticiye yaz.') })
+    ], [btn('btn', 'Vazgeç', function () { d.close(); }), tamam]);
+    yaz();
   }
   function askiKaldir(uid) {
+    if (!askiKaldirilabilir(uid)) return;
     if (!window.confirm(uyeAdi(uid) + ' için askı kaldırılsın mı? Yeniden yazabilecek.')) return;
     db.collection('yasaklar').doc(uid).delete().then(function () { bildirim('Askı kaldırıldı.'); }, function (e) { bildirim(hataYaz(e), true); });
+  }
+
+  // Topluluk sekmesinde etkin askılar (moderatör üye listesini görmediği için askıyı buradan kaldırır)
+  function askidakilerKart() {
+    var l = Object.keys(yasaklar).map(function (k) { return { uid: k, a: aski(k) }; }).filter(function (x) { return x.a; })
+      .sort(function (x, y) { return (y.a.olusturma || 0) - (x.a.olusturma || 0); });
+    var ic = l.length ? l.slice(0, 50).map(function (x) {
+      return h('div', { 'class': 'yp-askili stack' }, [
+        h('div', { 'class': 'yp-yazar-rz' }, [h('strong', { text: uyeAdi(x.uid) })].concat(uyeRozetleri(x.uid, null, true))),
+        h('small', { text: askiYazi(x.a) + (x.a.rol === 'mod' ? ' · Moderatör verdi' : ' · Yönetici verdi') + (x.a.neden ? ' · ' + x.a.neden : '') }),
+        h('div', { 'class': 'admin-bar' }, [
+          askiKaldirilabilir(x.uid) ? btn('btn', x.a.surekli ? 'Uzaklaştırmayı kaldır' : 'Askıyı kaldır', function () { askiKaldir(x.uid); }) : null,
+          askiyaAlinabilir(x.uid) && (yonetici || x.a.rol === 'mod') ? btn('btn', 'Süreyi değiştir', function () { askiyaAl(x.uid); }) : null
+        ])
+      ]);
+    }) : [h('p', { 'class': 'note', text: 'Şu an askıda üye yok.' })];
+    return kart('', [h('h3', { text: 'Askıdaki üyeler' + (l.length ? ' (' + l.length + ')' : '') })].concat(ic));
+  }
+
+  /* ---------- moderatörler (yalnızca yönetici atar) ---------- */
+  var MOD_YETKI = [
+    'Topluluk\'taki şikâyetleri görür ve kapatır (Sorun yok / Gizle / Sil).',
+    'Herhangi bir gönderiyi ya da cevabı gizler, yeniden gösterir, siler.',
+    'Üyeyi en çok 7 gün askıya alır; moderatörlerin verdiği askıyı kaldırır.',
+    'Forumda adının yanında "Moderatör" rozeti görünür.'
+  ];
+  var MOD_YASAK = [
+    'Süresiz uzaklaştırma, yöneticiyi ya da başka moderatörü askıya alma, yöneticinin verdiği askıyı kaldırma.',
+    'Üye listesi ve e-posta adresleri, geri bildirim mesajları.',
+    'Sayfa yazıları, duyurular, ders notları, ayarlar, küfür listesi ve şikâyet eşiği.'
+  ];
+  function modYap(uid) {
+    var ad = uyeAdi(uid), d = null;
+    d = pencere(ad + ': moderatör yap', [
+      h('h4', { text: 'Moderatör şunları yapabilir' }), h('ul', { 'class': 'yp-kurallar' }, MOD_YETKI.map(function (t) { return h('li', { text: t }); })),
+      h('h4', { text: 'Yapamaz' }), h('ul', { 'class': 'yp-kurallar' }, MOD_YASAK.map(function (t) { return h('li', { text: t }); })),
+      h('p', { 'class': 'note', text: 'Moderatör, şikâyet eden üyelerin adlarını ve şikâyet nedenlerini görür. Güvendiğin kişiyi seç; yetkiyi istediğin an geri alabilirsin.' })
+    ], [btn('btn', 'Vazgeç', function () { d.close(); }), btn('btn primary', 'Moderatör yap', function () {
+      db.collection('moderatorler').doc(uid).set({ ad: ad.slice(0, 40), olusturma: Date.now() })
+        .then(function () { d.close(); bildirim(ad + ' artık moderatör.'); }, function (e) { bildirim(hataYaz(e), true); });
+    })]);
+  }
+  function modKaldir(uid) {
+    if (!window.confirm(uyeAdi(uid) + ' moderatörlükten çıkarılsın mı?')) return;
+    db.collection('moderatorler').doc(uid).delete().then(function () { bildirim('Moderatörlük kaldırıldı.'); }, function (e) { bildirim(hataYaz(e), true); });
   }
 
   /* ---------- ortak parçalar ---------- */
@@ -205,7 +347,8 @@
     var sayilar = h('div', { 'class': 'yp-sayilar' }, [
       sayi(uyelerHazir ? liste.length : '…', 'Üye', uyelerHazir ? liste.filter(function (u) { return ms(u.olusturma) > hafta; }).length + ' bu hafta' : '', '#yonetim/uyeler'),
       sayi(sikayetHazir ? gr.length : '…', 'Açık şikâyet', sikayetHazir ? sikayetler.length + ' bildirim' : '', '#yonetim/topluluk', gr.length > 0),
-      sayi(Object.keys(yasaklar).length, 'Askıdaki üye', '', '#yonetim/uyeler'),
+      sayi(Object.keys(yasaklar).filter(function (k) { return aski(k); }).length, 'Askıdaki üye', Object.keys(yasaklar).filter(function (k) { var a = aski(k); return a && a.surekli; }).length + ' uzaklaştırılmış', '#yonetim/uyeler'),
+      sayi(Object.keys(modlar).length, 'Moderatör', '', '#yonetim/uyeler'),
       sayi(uyelerHazir ? liste.filter(function (u) { return !u.dogrulandi; }).length : '…', 'Doğrulanmamış', 'e-posta', '#yonetim/uyeler'),
       sayi(forumHazir ? forum.length : '…', 'Gönderi', forumHazir ? incForum + ' incelemede · ' + gizli + ' gizli' : '', '#yonetim/topluluk', incForum > 0),
       sayi(gbHazir ? geriBildirim.filter(function (m) { return !m.okundu; }).length : '…', 'Yeni mesaj', gbHazir ? geriBildirim.length + ' geri bildirim' : '', '#yonetim/mesajlar', gbHazir && geriBildirim.some(function (m) { return !m.okundu; })),
@@ -242,14 +385,15 @@
     if (!uyelerHazir) { parca.push(h('p', { 'class': 'note', text: kuralEksik.uyeOzet ? 'Üye listesi okunamadı.' : 'Yükleniyor…' })); return parca; }
     var tum = Object.keys(uyeler).map(function (k) { return uyeler[k]; });
     var hafta = Date.now() - 7 * 86400000;
-    var say = { tumu: tum.length, dogrulanmamis: 0, askida: 0, yeni: 0 };
-    tum.forEach(function (u) { if (!u.dogrulandi) say.dogrulanmamis++; if (yasaklar[u.uid]) say.askida++; if (ms(u.olusturma) > hafta) say.yeni++; });
-    // Askıdaki ama özeti olmayan (eski) üyeler de listelensin
-    Object.keys(yasaklar).forEach(function (uid) { if (!uyeler[uid]) { tum.push({ uid: uid, ad: yasaklar[uid].ad || '', eposta: '', eksik: true }); say.tumu++; say.askida++; } });
+    var say = { tumu: tum.length, dogrulanmamis: 0, askida: 0, yeni: 0, mod: 0 };
+    // Askıdaki ya da moderatör olup özeti olmayan (eski) üyeler de listelensin
+    Object.keys(yasaklar).concat(Object.keys(modlar)).forEach(function (uid) { if (!uyeler[uid] && !tum.some(function (u) { return u.uid === uid; })) { tum.push({ uid: uid, ad: uyeAdi(uid), eposta: '', eksik: true }); say.tumu++; } });
+    tum.forEach(function (u) { if (!u.eksik && !u.dogrulandi) say.dogrulanmamis++; if (aski(u.uid)) say.askida++; if (modlar[u.uid]) say.mod++; if (ms(u.olusturma) > hafta) say.yeni++; });
     var q = kucuk(ui.ara.trim());
     var l = tum.filter(function (u) {
       if (ui.suzgec === 'dogrulanmamis' && u.dogrulandi) return false;
-      if (ui.suzgec === 'askida' && !yasaklar[u.uid]) return false;
+      if (ui.suzgec === 'askida' && !aski(u.uid)) return false;
+      if (ui.suzgec === 'mod' && !modlar[u.uid]) return false;
       if (ui.suzgec === 'yeni' && !(ms(u.olusturma) > hafta)) return false;
       if (ui.meslek && (u.meslek || '') !== (ui.meslek === '-' ? '' : ui.meslek)) return false;
       return !q || kucuk(u.ad).indexOf(q) >= 0 || kucuk(u.eposta).indexOf(q) >= 0;
@@ -278,26 +422,27 @@
     });
     ms2.value = ui.meslek; ms2.addEventListener('change', function () { ui.meslek = ms2.value; ui.goster = 50; ciz(); });
     parca.push(ms2);
-    parca.push(cipler([{ id: 'tumu', ad: 'Tümü', n: say.tumu }, { id: 'yeni', ad: 'Bu hafta', n: say.yeni }, { id: 'dogrulanmamis', ad: 'Doğrulanmamış', n: say.dogrulanmamis }, { id: 'askida', ad: 'Askıda', n: say.askida }],
+    parca.push(cipler([{ id: 'tumu', ad: 'Tümü', n: say.tumu }, { id: 'yeni', ad: 'Bu hafta', n: say.yeni }, { id: 'dogrulanmamis', ad: 'Doğrulanmamış', n: say.dogrulanmamis }, { id: 'askida', ad: 'Askıda', n: say.askida }, { id: 'mod', ad: 'Moderatör', n: say.mod }],
       ui.suzgec, function (id) { ui.suzgec = id; ui.goster = 50; ciz(); }, 'Üye süzgeci'));
+    if (ui.suzgec === 'mod') parca.push(kart('', [h('h3', { text: 'Moderatör yetkileri' }),
+      h('ul', { 'class': 'yp-kurallar' }, MOD_YETKI.map(function (t) { return h('li', { text: t }); })),
+      h('h4', { text: 'Yapamaz' }), h('ul', { 'class': 'yp-kurallar' }, MOD_YASAK.map(function (t) { return h('li', { text: t }); })),
+      h('p', { 'class': 'note', text: 'Bir üyeyi moderatör yapmak için listede adına dokun → "Moderatör yap". Moderatör, Ayarlar → Moderasyon paneli bağlantısıyla bu sayfanın Topluluk bölümüne girer.' })]));
     parca.push(h('p', { 'class': 'note yp-adet', text: l.length + ' üye' + (l.length !== tum.length ? ' (toplam ' + tum.length + ')' : '') }));
     if (!l.length) parca.push(h('p', { 'class': 'note', text: tum.length ? 'Aramaya uyan üye yok.' : 'Henüz üye yok. Üyeler giriş yaptıkça burada görünür.' }));
     l.slice(0, ui.goster).forEach(function (u) { parca.push(uyeSatir(u, gonderiSay[u.uid] || 0)); });
     if (l.length > ui.goster) parca.push(btn('btn yp-daha', 'Daha fazla göster (' + (l.length - ui.goster) + ')', function () { ui.goster += 50; ciz(); }));
-    parca.push(h('p', { 'class': 'note', text: 'Liste, üyelerin bu güncellemeden sonraki ilk girişinde dolar. Hesap silme yalnızca üyenin kendisi tarafından yapılabilir; kural ihlalinde askıya al.' }));
+    parca.push(h('p', { 'class': 'note', text: 'Liste, üyelerin bu güncellemeden sonraki ilk girişinde dolar. Hesap silme yalnızca üyenin kendisi tarafından yapılabilir; kural ihlalinde askıya al ya da uzaklaştır.' }));
     return parca;
   }
   function uyeSatir(u, gonderi) {
-    var ask = yasaklar[u.uid], admin = u.uid === adminUid(), ac = !!ui.acik[u.uid];
+    var ask = aski(u.uid), admin = u.uid === adminUid(), mod = !!modlar[u.uid], ac = !!ui.acik[u.uid];
     var harf = (u.ad || '?').trim().charAt(0); try { harf = harf.toLocaleUpperCase('tr-TR'); } catch (e) {}
-    var etiketler = h('div', { 'class': 'yp-etler' }, [
-      admin ? rozet('Yönetici', 'bilgi') : null,
-      meslekAd(u.meslek) ? rozet(meslekAd(u.meslek)) : null,
-      alanAd(u.alan) ? rozet(alanAd(u.alan), 'bilgi') : null,
-      ask ? rozet('Askıda', 'kotu') : null,
+    var etiketler = h('div', { 'class': 'yp-etler' }, uyeRozetleri(u.uid, u).concat([
+      ask ? rozet(ask.surekli ? 'Uzaklaştırıldı' : 'Askıda', 'kotu') : null,
       !u.eksik && !u.dogrulandi ? rozet('Doğrulanmamış', 'uyari') : null,
       u.saglayici ? rozet(SAG[u.saglayici] || u.saglayici, 'notr') : null
-    ]);
+    ]));
     var bas = h('button', { 'class': 'yp-uye-bas', type: 'button', 'aria-expanded': ac ? 'true' : 'false' }, [
       h('span', { 'class': 'yp-avatar' + (ask ? ' kotu' : ''), 'aria-hidden': 'true', text: harf }),
       h('span', { 'class': 'yp-uye-ad' }, [h('b', { text: u.ad || 'Adsız üye' }), h('span', { 'class': 'yp-eposta', text: u.eposta || (u.eksik ? 'Özet yok (eski hesap)' : '') })]),
@@ -314,7 +459,7 @@
     ]);
     if (ac) {
       var ic = h('div', { 'class': 'yp-uye-ic stack' });
-      if (ask) ic.appendChild(h('p', { 'class': 'yp-ask-not', text: 'Askıya alındı: ' + tarih(ask.olusturma) + (ask.neden ? ' · Neden: ' + ask.neden : '') }));
+      if (ask) ic.appendChild(h('p', { 'class': 'yp-ask-not', text: askiYazi(ask) + ' · Başlangıç: ' + tarih(ask.olusturma) + (ask.rol === 'mod' ? ' · Moderatör verdi' : '') + (ask.neden ? ' · Neden: ' + ask.neden : '') }));
       var yazilar = forum.filter(function (x) { return x.yazarId === u.uid; }).slice(0, 10);
       ic.appendChild(h('h4', { text: 'Son gönderileri' + (yazilar.length ? '' : ': yok') }));
       yazilar.forEach(function (x) {
@@ -324,7 +469,12 @@
       if (u.eposta) islem.appendChild(btn('btn', 'E-postayı kopyala', function () {
         (navigator.clipboard ? navigator.clipboard.writeText(u.eposta) : Promise.reject()).then(function () { bildirim('E-posta kopyalandı.'); }, function () { window.prompt('E-posta:', u.eposta); });
       }));
-      if (!admin) islem.appendChild(ask ? btn('btn', 'Askıyı kaldır', function () { askiKaldir(u.uid); }) : btn('btn yp-tehlike', 'Askıya al', function () { askiyaAl(u.uid); }));
+      if (!admin) {
+        if (mod) islem.appendChild(btn('btn', 'Moderatörlükten çıkar', function () { modKaldir(u.uid); }));
+        else if (!ask) islem.appendChild(btn('btn', 'Moderatör yap', function () { modYap(u.uid); }));
+        if (ask) islem.appendChild(btn('btn', ask.surekli ? 'Uzaklaştırmayı kaldır' : 'Askıyı kaldır', function () { askiKaldir(u.uid); }));
+        islem.appendChild(btn('btn yp-tehlike', ask ? 'Süreyi değiştir' : 'Askıya al / uzaklaştır', function () { askiyaAl(u.uid); }));
+      }
       ic.appendChild(islem);
       satir.appendChild(ic);
     }
@@ -359,7 +509,10 @@
       ik.appendChild(satir);
     });
     parca.push(ik);
-    parca.push(modAyarKart());
+    parca.push(askidakilerKart());
+    if (yonetici) parca.push(modAyarKart());
+    else parca.push(kart('', [h('h3', { text: 'Moderatör olarak' }), h('ul', { 'class': 'yp-kurallar' }, MOD_YETKI.map(function (t) { return h('li', { text: t }); })),
+      h('p', { 'class': 'note', text: 'Şikâyet eşiği: ' + esik() + '. Küfür listesi, eşik ve süresiz uzaklaştırma yöneticide.' })]));
     return parca;
   }
   function sikayetKart(g) {
@@ -374,14 +527,14 @@
     return h('div', { 'class': 'yp-sikayet' }, [
       h('div', { 'class': 'yp-etler' }, [rozet(b.cevap ? 'Cevap' : 'Gönderi', 'bilgi'), rozet(g.liste.length + ' şikâyet', 'kotu'), durum]),
       h('p', { 'class': 'yp-ozet', text: g.ozet || d.baslik || d.metin || '—' }),
-      h('small', { text: 'Yazar: ' + (yazar ? uyeAdi(yazar) : '—') + (yazar && yasaklar[yazar] ? ' (askıda)' : '') }),
+      h('small', { 'class': 'yp-yazar-rz' }, [document.createTextNode('Yazar: ' + (yazar ? uyeAdi(yazar) : '—') + (yazar && aski(yazar) ? ' (' + (aski(yazar).surekli ? 'uzaklaştırıldı' : 'askıda') + ')' : ''))].concat(yazar ? uyeRozetleri(yazar, null, true) : [])),
       nedenler,
       h('div', { 'class': 'admin-bar' }, [
         h('a', { 'class': 'btn', href: git, text: 'Aç' }),
         btn('btn', 'Sorun yok', function () { hedefIslem(g, 'sorunYok'); }),
         d.var && !d.gizli ? btn('btn', 'Gizle', function () { hedefIslem(g, 'gizle'); }) : null,
         btn('btn yp-tehlike', d.var ? 'Sil' : 'Kapat', function () { if (d.var) hedefIslem(g, 'sil'); else hedefIslem(g, 'sorunYok'); }),
-        yazar && yazar !== adminUid() && !yasaklar[yazar] ? btn('btn yp-tehlike', 'Yazarı askıya al', function () { askiyaAl(yazar); }) : null
+        yazar && !aski(yazar) && askiyaAlinabilir(yazar) ? btn('btn yp-tehlike', 'Yazarı askıya al', function () { askiyaAl(yazar); }) : null
       ])
     ]);
   }
@@ -432,7 +585,8 @@
       h('ul', { 'class': 'yp-kurallar' }, [
         h('li', { text: 'Hız sınırı: iki gönderi/cevap arasında en az ' + MOD.HIZ_SN + ' saniye (yönetici muaf).' }),
         h('li', { text: 'Bağlantı: bir yazıda en çok 1; yeni üyeler ilk ' + MOD.YENI_UYE_SAAT + ' saat hiç bağlantı paylaşamaz.' }),
-        h('li', { text: 'Askıdaki üye gönderi, cevap ve şikâyet yazamaz, yazılarını düzenleyemez.' }),
+        h('li', { text: 'Askıdaki üye gönderi, cevap ve şikâyet yazamaz, yazılarını düzenleyemez. Süreli askı süre dolunca kendiliğinden kalkar.' }),
+      h('li', { text: 'Moderatör en çok 7 gün askıya alabilir; yöneticiyi ve diğer moderatörleri askıya alamaz.' }),
         h('li', { text: 'Bir üye aynı yazıyı yalnızca bir kez şikâyet edebilir.' })
       ]),
       h('p', { 'class': 'note', text: 'Bu sayıları değiştirmek için kurallar dosyasının güncellenmesi gerekir.' })
@@ -528,10 +682,50 @@
     return parca;
   }
 
+  /* ---------- AYARLAR: Kütüphane sırası (ayar/kutuphane { sira: [kartın adresi], guncelleme }; app.js uygular) ---------- */
+  var kpKayitli = null;
+  function kutuphaneKart() {
+    var O = window.OdyoUI || {};
+    var kartlar = O.kutuphaneKartlar ? O.kutuphaneKartlar() : [];   // [{ git, ad }] varsayılan (koddaki) sırada
+    if (!kartlar.length) return null;
+    var adlar = {}; kartlar.forEach(function (k) { adlar[k.git] = k.ad; });
+    var vars = kartlar.map(function (k) { return k.git; });
+    function tamamla(l) { var o = (l || []).filter(function (g) { return adlar[g]; }); vars.forEach(function (g) { if (o.indexOf(g) < 0) o.push(g); }); return o; }
+    var kayitli = tamamla(kpKayitli || vars), sira = ui.kpTaslak ? tamamla(ui.kpTaslak) : kayitli;
+    var degisti = sira.join('|') !== kayitli.join('|');
+    var liste = h('ol', { 'class': 'yp-sira-liste' });
+    function tasi(i, y) { var l = sira.slice(), t = l[i]; l.splice(i, 1); l.splice(i + y, 0, t); ui.kpTaslak = l; ui.kpOdak = t + '|' + y; ciz(); }
+    sira.forEach(function (g, i) {
+      var yukari = btn('yp-sira-tus', '↑', function () { tasi(i, -1); }), asagi = btn('yp-sira-tus', '↓', function () { tasi(i, 1); });
+      yukari.setAttribute('aria-label', adlar[g] + ': yukarı taşı'); asagi.setAttribute('aria-label', adlar[g] + ': aşağı taşı');
+      yukari.id = 'yp-kp-' + i + '-y'; asagi.id = 'yp-kp-' + i + '-a';
+      if (i === 0) yukari.disabled = true; if (i === sira.length - 1) asagi.disabled = true;
+      liste.appendChild(h('li', { 'class': 'yp-sira-satir' + (kayitli[i] !== g ? ' yp-sira-yeni' : '') }, [h('span', { 'class': 'yp-sira-no', text: String(i + 1) }), h('span', { 'class': 'yp-sira-ad', text: adlar[g] }), yukari, asagi]));
+    });
+    var kaydet = btn('btn primary', 'Sırayı kaydet', function () {
+      kaydet.disabled = true;
+      db.collection('ayar').doc('kutuphane').set({ sira: sira, guncelleme: Date.now() })
+        .then(function () { ui.kpTaslak = null; bildirim('Kütüphane sırası kaydedildi.'); ciz(); }, function (e) { kaydet.disabled = false; bildirim(hataYaz(e), true); });
+    });
+    kaydet.disabled = !degisti;
+    var vazgec = btn('btn', 'Vazgeç', function () { ui.kpTaslak = null; ciz(); }); vazgec.disabled = !degisti;
+    var varsayilan = btn('btn', 'Varsayılan sıraya dön', function () {
+      if (!window.confirm('Kütüphane kartları ilk sıralarına dönsün mü? Herkese yansır.')) return;
+      db.collection('ayar').doc('kutuphane').delete().then(function () { ui.kpTaslak = null; bildirim('Varsayılan sıraya dönüldü.'); ciz(); }, function (e) { bildirim(hataYaz(e), true); });
+    });
+    varsayilan.disabled = !kpKayitli;
+    return kart('', [
+      h('h3', { text: 'Kütüphane sırası' }),
+      h('p', { 'class': 'note', text: 'Kütüphane sekmesindeki kartların sırası. Oklarla taşı, sonra kaydet; herkese yansır.' + (degisti ? ' Kaydedilmemiş değişiklik var.' : '') }),
+      liste, h('div', { 'class': 'admin-bar' }, [kaydet, vazgec, varsayilan])
+    ]);
+  }
+
   /* ---------- çizim ---------- */
   function sekmeAl() {
     var p = (location.hash || '').replace('#', '').split('/');
     if (p[0] !== 'yonetim') return null;
+    if (!yonetici && moderator()) return 'topluluk';   // moderatör yalnızca Topluluk bölümünü görür
     return ['ozet', 'uyeler', 'topluluk', 'mesajlar', 'icerik', 'ayarlar'].indexOf(p[1]) >= 0 ? p[1] : 'ozet';
   }
   var cizZ = null;
@@ -539,9 +733,13 @@
   function cizHemen() {
     var s = sekmeAl(); if (!s) return;
     sekme = s;
-    $('yp-yetkisiz').hidden = yonetici; $('yp').hidden = !yonetici;
-    if (!yonetici) return;
+    var gir = girebilir();
+    $('yp-yetkisiz').hidden = gir; $('yp').hidden = !gir;
+    var bas = document.querySelector('#yonetim .alt-bas h2'); if (bas) bas.textContent = yonetici || !gir ? 'Yönetim paneli' : 'Moderasyon paneli';
+    if (!gir) { if (basladi) durdur(); return; }
     basla();
+    document.querySelectorAll('.yp-sekmeler a').forEach(function (a) { a.hidden = !yonetici && a.getAttribute('data-yp') !== 'topluluk'; });
+    var sek = document.querySelector('.yp-sekmeler'); if (sek) sek.classList.toggle('yp-tek', !yonetici);
     document.querySelectorAll('.yp-sekmeler a').forEach(function (a) {
       if (a.getAttribute('data-yp') === sekme) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -551,6 +749,15 @@
     var okunmamis = geriBildirim.filter(function (m) { return !m.okundu; }).length, rm = $('yp-rozet-mes');
     rm.hidden = !okunmamis; rm.textContent = String(okunmamis);
     var O = window.OdyoUI || {}; $('yp-duzen').checked = !!(O.duzenModu && O.duzenModu());
+    if (sekme === 'ayarlar') {   // Ayarlar sabit HTML; yalnızca Kütüphane sırası kartı burada çizilir
+      var ek = $('yp-ayar-kutuphane'), od = document.activeElement, odId = od && ek && ek.contains(od) ? od.id : '';
+      if (ek) { var kk = kutuphaneKart(); ek.replaceChildren.apply(ek, kk ? [kk] : []); }
+      if (ui.kpOdak) {   // taşınan kartın okunda odak kalsın (klavyeyle art arda taşıma)
+        var pk = ui.kpOdak.split('|'), yeni = (ui.kpTaslak || []).indexOf(pk[0]), yon = pk[1] === '-1' ? 'y' : 'a', ters = yon === 'y' ? 'a' : 'y'; ui.kpOdak = null;
+        var t = $('yp-kp-' + yeni + '-' + yon); if (!t || t.disabled) t = $('yp-kp-' + yeni + '-' + ters); if (t) t.focus();
+      } else if (odId && $(odId)) $(odId).focus();
+      return;
+    }
     var kap = sekme === 'ozet' ? $('yp-ozet') : sekme === 'uyeler' ? $('yp-uyeler') : sekme === 'topluluk' ? $('yp-topluluk') : sekme === 'mesajlar' ? $('yp-mesajlar') : sekme === 'icerik' ? $('yp-icerik') : null;
     if (!kap) return;
     // Yazılmakta olan alanlar (arama, küfür listesi) yeniden çizimde kaybolmasın
@@ -562,11 +769,16 @@
     if (odakId) { var y = $(odakId); if (y) { y.focus(); try { if (secim) y.setSelectionRange(secim[0], secim[1]); } catch (e) {} } }
   }
 
+  // Ayarlar sayfasındaki "Moderasyon paneli" bağlantısı yalnızca moderatöre (yönetici kendi panel bağlantısını görür)
+  function modBaglanti() { var a = $('ayar-mod'); if (a) a.hidden = !(moderator() && !yonetici); }
+
   /* ---------- olaylar ---------- */
   $('yp-duzen').addEventListener('change', function () { var O = window.OdyoUI || {}; if (O.duzenModu) O.duzenModu($('yp-duzen').checked); });
   window.addEventListener('hashchange', function () { if (sekmeAl()) ciz(); });
   window.addEventListener('odyo:db', function (e) { if (!db && e.detail) { db = e.detail; ciz(); } });
-  window.addEventListener('odyo:yetki', function (e) { yonetici = !!e.detail; if (!yonetici) durdur(); ciz(); });
+  window.addEventListener('odyo:yetki', function (e) { yonetici = !!e.detail; modBaglanti(); if (!girebilir()) durdur(); ciz(); });
+  window.addEventListener('odyo:moderator', function () { modBaglanti(); if (!girebilir()) durdur(); ciz(); });
+  window.addEventListener('odyo:kutuphane-sira', function () { if (sekme === 'ayarlar') ciz(); });
   window.addEventListener('odyo:metinler', function () { if (sekme === 'icerik' || sekme === 'ozet') ciz(); });
   window.addEventListener('odyo:duzen-modu', ciz);
   window.addEventListener('odyo:uyelik', ciz);

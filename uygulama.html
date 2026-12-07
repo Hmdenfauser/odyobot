@@ -618,6 +618,9 @@
           <p data-k="forum.m.kurallar" data-m="kurallar">Topluluk kuralları: saygılı ol, hasta bilgisi paylaşma, reklam yapma. Kurallara uymayan yazılar yönetici tarafından gizlenebilir ya da silinebilir. Burada yazılanlar tıbbi tavsiye değildir.</p>
           <!-- Moderasyon (2026-12-01): küfür süzgeci, bağlantı ve hız sınırı, şikâyet eşiği, askıya alma -->
           <p data-k="forum.m.askida" data-m="askida">Hesabın kurallara aykırılık nedeniyle askıya alındı. Yazıları okuyabilirsin ama yazamazsın. Bir yanlışlık olduğunu düşünüyorsan yöneticiye ulaş.</p>
+          <p data-k="forum.m.askidaSure" data-m="askidaSure">Askı {t} tarihinde kendiliğinden kalkar.</p>
+          <p data-k="forum.m.rozetMod" data-m="rozetMod">Moderatör</p>
+          <p data-k="forum.m.rozetYonetici" data-m="rozetYonetici">Yönetici</p>
           <p data-k="forum.m.kufurUyari" data-m="kufurUyari">Yazında uygun olmayan bir sözcük var: "{s}". Lütfen düzeltip yeniden gönder.</p>
           <p data-k="forum.m.baglantiFazla" data-m="baglantiFazla">Bir yazıda en çok 1 bağlantı paylaşabilirsin.</p>
           <p data-k="forum.m.baglantiYeni" data-m="baglantiYeni">Yeni üyeler ilk 24 saat bağlantı paylaşamaz. Bağlantıyı çıkarıp gönderebilirsin.</p>
@@ -968,12 +971,20 @@
         <p class="note" id="hs-kim"></p>
         <div class="admin-bar"><a class="btn" href="#hesap" id="hs-git">Hesap ayarları</a><button class="btn" type="button" id="hs-cikis">Çıkış yap</button></div>
       </div>
+      <!-- Moderatör (2026-12-07): yalnızca moderatöre görünür (yonetim.js); panelin yalnızca Topluluk bölümü -->
+      <div class="stack ayar-grup" id="ayar-mod" hidden>
+        <h3>Moderasyon</h3>
+        <a class="yp-giris-kart" href="#yonetim/topluluk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>
+          <span><b>Moderasyon paneli</b><small>Şikâyetler, gizlenen gönderiler, üyeyi askıya alma</small></span>
+        </a>
+      </div>
       <!-- Yönetici (2026-12-01): bütün yönetim işleri Yönetim panelinde (#yonetim, yonetim.js) -->
       <div class="stack ayar-grup" id="ayar-body" hidden>
         <h3>Yönetim</h3>
         <a class="yp-giris-kart" href="#yonetim">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-          <span><b>Yönetim paneli</b><small>Üyeler, şikâyetler, küfür süzgeci, bütün yazılar, tema ve üyelik</small></span>
+          <span><b>Yönetim paneli</b><small>Üyeler ve moderatörler, şikâyetler, küfür süzgeci, bütün yazılar, tema, üyelik, Kütüphane sırası</small></span>
         </a>
       </div>
     </div>
@@ -1050,6 +1061,8 @@
             </div>
             <div class="msg" id="desen-msg" role="status"></div>
           </div>
+          <!-- Kütüphane sırası (2026-12-07): yonetim.js → kutuphaneKart -->
+          <div id="yp-ayar-kutuphane"></div>
           <div class="yp-kart stack">
             <h3>Diğer yönetim yerleri</h3>
             <div class="yp-baglantilar">

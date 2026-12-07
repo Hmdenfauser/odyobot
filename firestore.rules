@@ -6,6 +6,8 @@ rules_version = '2';
 // - Herkes paylaşımları (duyurular: etkinlik, iş ilanı, haber) ve fotoğraflarını (gorseller), ders notları (notlar), cihaz açıklamaları (cihazlar), metin düzenlemeleri (icerik) ve tema ayarını (ayar) okuyabilir.
 // - Yalnızca admin hesabı (aşağıdaki UID) yazabilir, değiştirebilir, silebilir.
 // - Topluluk moderasyonu (2026-12-01): hız sınırı, bağlantı sınırı, şikâyet sayacı, askıya alma, üye özeti (aşağıda).
+// - Moderatörler (2026-12-07): yönetici atar (moderatorler/{uid}). Moderatör şikâyetleri okur ve kapatır, forum yazılarını gizler/siler,
+//   üyeyi en çok 7 gün askıya alır. Süresiz uzaklaştırma, üye listesi/e-postalar, ayarlar ve içerik yalnızca yöneticide.
 // - Burada adı geçmeyen her şey kapalıdır. Vaka geçmişi zaten Firebase'e hiç gönderilmez.
 
 service cloud.firestore {
@@ -24,6 +26,13 @@ service cloud.firestore {
 
     function isAdmin() {
       return request.auth != null && request.auth.uid == "gkXwWVHUirZTWZd7gYwRUqXUCUv2";
+    }
+    function isMod() {
+      return request.auth != null && exists(/databases/$(database)/documents/moderatorler/$(request.auth.uid));
+    }
+    // Topluluk moderasyonu yapabilen: yönetici ya da moderatör
+    function yetkili() {
+      return isAdmin() || isMod();
     }
 
     function shortString(field, max) {
@@ -175,8 +184,11 @@ service cloud.firestore {
     function meslekGecerli(field) {
       return request.resource.data[field] in meslekler();
     }
+    // Askı: belge varsa ve süresi (bitis, ms; yoksa ya da 0 ise süresiz) dolmamışsa
     function askida() {
-      return exists(/databases/$(database)/documents/yasaklar/$(request.auth.uid));
+      return exists(/databases/$(database)/documents/yasaklar/$(request.auth.uid))
+        && (get(/databases/$(database)/documents/yasaklar/$(request.auth.uid)).data.get('bitis', 0) == 0
+            || get(/databases/$(database)/documents/yasaklar/$(request.auth.uid)).data.bitis > request.time.toMillis());
     }
     function hizTamam() {
       return isAdmin() || getAfter(/databases/$(database)/documents/hiz/$(request.auth.uid)).data.son == request.time;
@@ -231,9 +243,9 @@ service cloud.firestore {
           && !exists(/databases/$(database)/documents/sikayetler/$(id + '_' + request.auth.uid))
           && existsAfter(/databases/$(database)/documents/sikayetler/$(id + '_' + request.auth.uid))
         ) || (
-          isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli', 'cevapSayisi', 'sonCevap', 'sonCevapYazar', 'sikayetSayisi'])
+          yetkili() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli', 'cevapSayisi', 'sonCevap', 'sonCevapYazar', 'sikayetSayisi'])
         );
-      allow delete: if isAdmin() || (request.auth != null && resource.data.yazarId == request.auth.uid);
+      allow delete: if yetkili() || (request.auth != null && resource.data.yazarId == request.auth.uid);
 
       match /cevaplar/{cid} {
         allow read: if true;
@@ -258,19 +270,19 @@ service cloud.firestore {
             && !exists(/databases/$(database)/documents/sikayetler/$(id + '_' + cid + '_' + request.auth.uid))
             && existsAfter(/databases/$(database)/documents/sikayetler/$(id + '_' + cid + '_' + request.auth.uid))
           ) || (
-            isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli', 'sikayetSayisi'])
+            yetkili() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli', 'sikayetSayisi'])
           );
-        // cevabın yazarı, gönderinin sahibi ya da yönetici siler
-        allow delete: if isAdmin()
+        // cevabın yazarı, gönderinin sahibi, yönetici ya da moderatör siler
+        allow delete: if yetkili()
           || (request.auth != null && resource.data.yazarId == request.auth.uid)
           || (request.auth != null && get(/databases/$(database)/documents/forum/$(id)).data.yazarId == request.auth.uid);
       }
     }
-    // Şikâyetler: doğrulanmış, askıda olmayan üye oluşturur; yalnızca yönetici okur ve kapatır (siler).
+    // Şikâyetler: doğrulanmış, askıda olmayan üye oluşturur; yönetici ve moderatör okur ve kapatır (siler).
     // Belge adı "<gönderi>_<üye>" ya da "<gönderi>_<cevap>_<üye>" (aynı yazıya ikinci şikâyet güncelleme sayılır ve reddedilir).
     // ozet: şikâyet edilen yazının ilk 200 harfi (zaten herkese açık); hedefYazar: yazının yazarı (yönetici askıya alabilsin).
     match /sikayetler/{sid} {
-      allow read, delete: if isAdmin();
+      allow read, delete: if yetkili();
       allow create: if dogrulanmis() && !askida()
         && sid.matches('^[A-Za-z0-9]+(_[A-Za-z0-9]+)?_' + request.auth.uid + '$')
         && request.resource.data.keys().hasOnly(['hedef', 'neden', 'sikayetEden', 'olusturma', 'ozet', 'hedefYazar'])
@@ -318,14 +330,47 @@ service cloud.firestore {
         && request.resource.data.olusturma == resource.data.olusturma;
     }
 
-    // Askıya alınan üyeler (2026-12-01): yalnızca yönetici yazar/siler; yönetici ve üyenin kendisi okur
-    // (uygulama üyeye "hesabın askıya alındı" der). Üye okuyabilir ama yazamaz (yukarıdaki askida()).
+    // Askıya alınan üyeler (2026-12-01; süre ve moderatör 2026-12-07). Üye okuyabilir ama yazamaz (yukarıdaki askida()).
+    // Okuma: üyenin kendisi (uygulama "hesabın askıya alındı" der), yönetici, moderatör.
+    // bitis: askının bittiği an (ms); 0 = süresiz (uzaklaştırma). veren: askıya alanın uid'si; rol: 'yonetici' | 'mod'.
+    // Yönetici her süreyi verir ve her askıyı kaldırır. Moderatör yalnızca en çok 7 günlük askı verir; yöneticiyi ve moderatörleri
+    // askıya alamaz; yöneticinin verdiği askıyı değiştiremez/kaldıramaz.
+    function askiAlanlari() {
+      return request.resource.data.keys().hasOnly(['neden', 'ad', 'olusturma', 'bitis', 'veren', 'rol'])
+        && shortString('neden', 200)
+        && shortString('ad', 40)
+        && request.resource.data.olusturma is number
+        && request.resource.data.get('bitis', 0) is number
+        && request.resource.data.get('veren', request.auth.uid) == request.auth.uid;
+    }
+    function modAskisi(uid) {
+      return isMod() && !isAdmin()
+        && request.resource.data.rol == 'mod'
+        && request.resource.data.bitis is number
+        && request.resource.data.bitis > request.time.toMillis()
+        && request.resource.data.bitis <= request.time.toMillis() + 7 * 86400000 + 3600000
+        && uid != "gkXwWVHUirZTWZd7gYwRUqXUCUv2"
+        && uid != request.auth.uid
+        && !exists(/databases/$(database)/documents/moderatorler/$(uid));
+    }
     match /yasaklar/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow read: if request.auth != null && (request.auth.uid == uid || yetkili());
+      allow delete: if isAdmin() || (isMod() && resource.data.get('rol', 'yonetici') == 'mod');
+      allow create: if askiAlanlari() && (
+        (isAdmin() && request.resource.data.get('rol', 'yonetici') == 'yonetici') || modAskisi(uid));
+      allow update: if askiAlanlari() && (
+        (isAdmin() && request.resource.data.get('rol', 'yonetici') == 'yonetici')
+        || (modAskisi(uid) && resource.data.get('rol', 'yonetici') == 'mod'));
+    }
+
+    // Moderatörler (2026-12-07): yalnızca yönetici atar ve kaldırır. Herkes okur (forumda "Moderatör" rozeti için);
+    // içinde yalnızca görünen ad ve atanma zamanı var (e-posta yok).
+    match /moderatorler/{uid} {
+      allow read: if true;
       allow delete: if isAdmin();
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['neden', 'ad', 'olusturma'])
-        && shortString('neden', 200)
+        && uid != "gkXwWVHUirZTWZd7gYwRUqXUCUv2"
+        && request.resource.data.keys().hasOnly(['ad', 'olusturma'])
         && shortString('ad', 40)
         && request.resource.data.olusturma is number;
     }
