@@ -46,6 +46,7 @@ var ASSETS = [
   './seslab/denge.js',
   './seslab/dagilma.js',
   './seslab/duyum.js',
+  './seslab/gelisim.js',
   './seslab/abr.js',
   './seslab/seslab.js',
   './seslab/seslab.css',
