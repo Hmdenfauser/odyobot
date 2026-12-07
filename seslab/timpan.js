@@ -113,6 +113,7 @@
     var IP = window.SesLabIpucu, oynat = el('button', { type: 'button', 'class': 'sl-yuv' });
     var cerceve = el('div', { 'class': 'sl-g-sahne sl-tp-sahne' }, [cvK, el('div', { 'class': 'sl-sag-alt' }, [oynat])]);
     var grafikK = el('div', { 'class': 'sl-tp-gcerceve' }, [cvG]);
+    var anlik = el('p', { 'class': 'sl-tp-anlik' });   // östaki: o anda ne yapıldığı (manevra, nefes, hangi timpanogram)
     var oynatIp = IP ? IP.bagla(oynat, function () { return oynuyor ? T.duraklat : T.oynat; }) : null;
     oynat.addEventListener('click', function () {
       if (oynuyor) oynuyor = false; else { oynuyor = true; if (saat >= sure() - 0.05) saat = 0; }
@@ -129,7 +130,7 @@
     var kIp = el('p', { 'class': 'sl-tp-ipucu' }), kNot = el('p', { 'class': 'sl-tp-not' });
     [kB, kOzet, kDeger, kL, kIp, kNot].forEach(function (x) { kart.appendChild(x); });
     var uyari = el('p', { 'class': 'sl-g-uyari' }), kaynak = el('p', { 'class': 'sl-g-kaynak' }), duzen = el('div', { 'class': 'sl-tp-duzen' });
-    [sekmeler, giris, pTip, pOst, cerceve, grafikK, kart, uyari, kaynak, duzen].forEach(function (x) { kap.appendChild(x); });
+    [sekmeler, giris, pTip, pOst, cerceve, anlik, grafikK, kart, uyari, kaynak, duzen].forEach(function (x) { kap.appendChild(x); });
     kokEl.replaceChildren(kap);
 
     function tip() { for (var i = 0; i < T.tipler.length; i++) if (T.tipler[i].id === tipId) return T.tipler[i]; return T.tipler[0]; }
@@ -227,7 +228,7 @@
       for (var i = 0; i < n; i++) {
         var fx = ((i * 0.618 + tohum) % 1), fy = ((i * 0.37 + tohum * 1.7) % 1);
         var x = ara(x0, x1, 0.12 + fx * 0.76), y = ara(y0, y1, 0.15 + fy * 0.7);
-        yazi(c, p > 0 ? '+' : '−', x, y, renk, 13, 'center', true);
+        yazi(c, p > 0 ? '+' : '−', x, y, renk, 15, 'center', true);
       }
     }
 
@@ -287,24 +288,26 @@
         [[0.3, 0.3], [0.62, 0.55], [0.45, 0.78], [0.8, 0.25]].forEach(function (q, i) { c.beginPath(); c.arc(ara(zarX, ortaS, q[0]), ara(ortaU, ortaA, q[1]) + Math.sin(saat * 1.3 + i) * 2, 3 + i % 2, 0, Math.PI * 2); c.stroke(); });
       }
       // östaki tüpü: orta kulağın tabanından aşağı sağa, nazofarenkse
-      var t0 = { x: ortaS - w * 0.08, y: ortaA - 2 }, t1 = { x: w * 0.88, y: h * 0.8 }, nz = { x: w * 0.9, y: h * 0.9 };
-      var acik = s.tupAcik || sh === 'perf' && false, tg = acik ? 7 : 2.2;
+      // (sağ alttaki oynat düğmesinin altında kalmasın diye nazofarenks ortaya yakın)
+      var t0 = { x: ortaS - w * 0.07, y: ortaA - 2 }, kt = { x: w * 0.77, y: h * 0.71 }, t1 = { x: w * 0.69, y: h * 0.81 }, nz = { x: w * 0.68, y: h * 0.88 };
+      var tupNokta = function (q) { return { x: (1 - q) * (1 - q) * t1.x + 2 * (1 - q) * q * kt.x + q * q * t0.x, y: (1 - q) * (1 - q) * t1.y + 2 * (1 - q) * q * kt.y + q * q * t0.y }; };
+      var acik = s.tupAcik, tg = acik ? 7 : 2.2;
       c.lineCap = 'round';
-      c.strokeStyle = R.dokuK; c.lineWidth = tg + 6; c.beginPath(); c.moveTo(t0.x, t0.y); c.quadraticCurveTo(w * 0.8, h * 0.72, t1.x, t1.y); c.stroke();
-      c.strokeStyle = acik ? R.orta : R.dokuK; c.lineWidth = tg; c.beginPath(); c.moveTo(t0.x, t0.y); c.quadraticCurveTo(w * 0.8, h * 0.72, t1.x, t1.y); c.stroke();
+      c.strokeStyle = R.dokuK; c.lineWidth = tg + 6; c.beginPath(); c.moveTo(t0.x, t0.y); c.quadraticCurveTo(kt.x, kt.y, t1.x, t1.y); c.stroke();
+      c.strokeStyle = acik ? R.orta : R.dokuK; c.lineWidth = tg; c.beginPath(); c.moveTo(t0.x, t0.y); c.quadraticCurveTo(kt.x, kt.y, t1.x, t1.y); c.stroke();
       c.lineCap = 'butt';
       // nazofarenks
-      c.fillStyle = R.orta; c.beginPath(); c.ellipse(nz.x, nz.y, w * 0.11, h * 0.08, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = R.orta; c.beginPath(); c.ellipse(nz.x, nz.y, w * 0.12, h * 0.075, 0, 0, Math.PI * 2); c.fill();
       // tüpteki hava akışı
       if (s.hava) {
         for (var k = 0; k < 3; k++) {
           var f = ((saat * 0.9 + k / 3) % 1), q = s.hava > 0 ? f : 1 - f;
-          var bx = (1 - q) * (1 - q) * t1.x + 2 * (1 - q) * q * w * 0.8 + q * q * t0.x, by = (1 - q) * (1 - q) * t1.y + 2 * (1 - q) * q * h * 0.72 + q * q * t0.y;
-          c.fillStyle = R.hava; c.globalAlpha = 0.85 * Math.min(1, Math.abs(s.hava) * 1.5); c.beginPath(); c.arc(bx, by, 3.2, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+          var bn = tupNokta(q);
+          c.fillStyle = R.hava; c.globalAlpha = 0.85 * Math.min(1, Math.abs(s.hava) * 1.5); c.beginPath(); c.arc(bn.x, bn.y, 3.2, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
         }
       }
       if (sekme === 'ostaki' && durum === 'bozuk' && s.manevra && s.manevra.u > 0.2 && s.manevra.u < 0.85) {   // tüp açılmıyor
-        var mx = w * 0.82, my = h * 0.735, z = 6;
+        var mn = tupNokta(0.5), mx = mn.x, my = mn.y, z = 6;
         c.strokeStyle = R.eksi; c.lineWidth = 2.5; c.beginPath(); c.moveTo(mx - z, my - z); c.lineTo(mx + z, my + z); c.moveTo(mx + z, my - z); c.lineTo(mx - z, my + z); c.stroke();
       }
       // kulak kanalı (prob ucundan zara)
@@ -376,17 +379,12 @@
       yazi(c, T.etKanal, (probU + zarX) / 2, cy - kh * 0.95, m, b, 'center');
       yazi(c, T.etZar, zarX, za + 10, m, b, 'center');
       yazi(c, T.etOrta, (zarX + ortaS) / 2 + 6, ortaA - 10, sh === 'sivi' ? R.ink : m, b, 'center');
-      yazi(c, T.etTuba, w * 0.66, h * 0.72, m, b, 'right');
+      yazi(c, T.etTuba, w * 0.64, h * 0.7, m, b, 'right');
       yazi(c, T.etNazo, nz.x, nz.y + h * 0.005, m, b - 1, 'center');
       // basınç göstergeleri (sol üst)
       var gx0 = 8, gy0 = 13;
-      yazi(c, T.etKanal + ': ' + (sh === 'buson' || sh === 'perf' ? dapa(s.kanal) : dapa(s.kanal)), gx0, gy0, R.ink, 12, 'left', true);
+      yazi(c, T.etKanal + ': ' + dapa(s.kanal), gx0, gy0, R.ink, 12, 'left', true);
       if (sh !== 'perf' && sh !== 'sivi') yazi(c, T.etOrta + ': ' + dapa(s.orta), gx0, gy0 + 17, R.ink, 12, 'left', true);
-      // manevra / nefes yazısı
-      var alt = null;
-      if (s.manevra) alt = s.manevra.m === 'valsalva' ? T.eValsalvaYap : T.eToynbeeYap;
-      if (s.nefes) alt = T.eNefesYap + ' · ' + (s.nefes.al ? T.eAl : T.eVer);
-      if (alt) { c.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; var tw = c.measureText(alt).width + 16; c.fillStyle = R.yuzey; yuvarlakDort(c, 8, h - 30, tw, 22, 11); c.fill(); yazi(c, alt, 16, h - 19, R.ink, 12, 'left', true); }
     }
 
     /* ---------- timpanogram ---------- */
@@ -442,7 +440,7 @@
         }
         if (e.ad) {   // açıklama satırı (östaki)
           c.strokeStyle = e.renk; c.lineWidth = 2.6; if (k > 0) c.setLineDash(k === 1 ? [7, 4] : [2, 4]);
-          var lx = sl + gw - 128; c.beginPath(); c.moveTo(lx, etiketY + k * 15); c.lineTo(lx + 18, etiketY + k * 15); c.stroke(); c.setLineDash([]);
+          var lx = sl + 8; c.beginPath(); c.moveTo(lx, etiketY + k * 15); c.lineTo(lx + 18, etiketY + k * 15); c.stroke(); c.setLineDash([]);
           yazi(c, e.ad + (e.par.tepe != null && e.u >= 1 ? ' (' + dapa(e.par.tepe).replace(' daPa', '') + ')' : ''), lx + 23, etiketY + k * 15, R.ink, 10.5, 'left');
         }
       });
@@ -469,6 +467,14 @@
       if (!R) renkOku();
       var s = an(), k = hazir(cvK, 0.62), g = hazir(cvG, 0.58);
       cizKesit(k.c, k.w, k.h, s); cizGrafik(g.c, g.w, g.h, s);
+      var y = '';
+      if (sekme === 'ostaki') {
+        if (s.manevra) y = s.manevra.m === 'valsalva' ? T.eValsalvaYap : T.eToynbeeYap;
+        else if (s.nefes) y = T.eNefesYap + ' · ' + (s.nefes.al ? T.eAl : T.eVer);
+        else if (s.suan && s.suan.u < 1 && s.egriler.length) y = s.egriler[s.egriler.length - 1].ad || '';
+      }
+      anlik.hidden = sekme !== 'ostaki';
+      if (anlik.textContent !== y) anlik.textContent = y;
     }
     function adim(z) {
       kare = null;

@@ -252,6 +252,7 @@
 .sl-tp-bler .sl-d-tus, .sl-tp-durumlar .sl-d-tus { padding: 6px 4px; font-size: 14px; }
 .sl-tp-testler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .sl-tp-kesit { display: block; width: 100%; aspect-ratio: 50 / 31; }
+.sl-tp-anlik { margin: 0; min-height: 1.5em; text-align: center; font: 600 14px/1.5 var(--font-body); color: var(--ink); }
 .sl-tp-gcerceve { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
 .sl-tp-grafik { display: block; width: 100%; aspect-ratio: 50 / 29; }
 .sl-tp-kart { display: flex; flex-direction: column; gap: 8px; }
