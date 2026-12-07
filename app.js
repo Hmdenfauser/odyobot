@@ -1159,11 +1159,38 @@
     fill(ad, [canEdit && MAN_METIN ? adminPart('man.metin', MAN_METIN, Object.keys(MV.metin).map(function (f) { return { f: f, ad: 'Yazı: ' + f, cok: MV.metin[f].length > 60 }; }), 'Bölüm başlıklarını ve animasyon yazılarını düzenle') : null]);
   }
 
+  /* Kütüphane → Klinik cihazlar (#klinikcihaz, klinik-cihaz.js): yazılar kc.metin, türler kc.tur.<id>, cihazlar kc.<id> */
+  var KC = window.KLINIK_CIHAZ_VERI;
+  var KC_METIN = [{ f: 'baslik', ad: 'Sayfa başlığı' }, { f: 'lead', ad: 'Giriş yazısı', cok: true }, { f: 'tumu', ad: 'Süzgeç: tümü' }, { f: 'ozellikler', ad: '"Öne çıkan özellikler"' },
+    { f: 'neOlcer', ad: '"Bu cihaz türü ne yapar?"' }, { f: 'kaynak', ad: '"Kaynak"' }, { f: 'not', ad: 'Alttaki not', cok: true }, { f: 'kaynakNot', ad: 'Kaynak satırı', cok: true }];
+  var KC_TUR = [{ f: 'ad', ad: 'Tür adı' }, { f: 'aciklama', ad: 'Açıklama', cok: true }];
+  var KC_CIHAZ = [{ f: 'ad', ad: 'Model adı' }, { f: 'uretici', ad: 'Üretici' }, { f: 'ozet', ad: 'Kısa tanım' }, { f: 'ozellikler', ad: 'Özellikler (her satır bir madde)', cok: true }, { f: 'kaynak', ad: 'Kaynak' }];
+  if (KC) {
+    KC.metin.key = 'kc.metin'; editable(KC.metin, KC_METIN.map(function (a) { return a.f; }));
+    KC.turler.forEach(function (t) { t.key = 'kc.tur.' + t.id; editable(t, KC_TUR.map(function (a) { return a.f; })); });
+    KC.cihazlar.forEach(function (c) { c.key = 'kc.' + c.id; editable(c, KC_CIHAZ.map(function (a) { return a.f; })); });
+  }
+  function klinikCihazCiz() {
+    if (!KC || !window.KlinikCihaz) return;
+    applyOv(KC.metin.key, KC.metin);
+    KC.turler.forEach(function (t) { applyOv(t.key, t); });
+    KC.cihazlar.forEach(function (c) { applyOv(c.key, c); });
+    var M = KC.metin;
+    $('kc-baslik').textContent = M.baslik; $('kc-lead').textContent = M.lead; $('kc-not').textContent = M.not; $('kc-kaynak').textContent = M.kaynakNot;
+    window.KlinikCihaz.ciz({ kok: $('kc-kok'), duzen: function (k) {
+      var o = k.indexOf('kc.tur.') === 0 ? KC.turler.filter(function (t) { return t.key === k; })[0] : KC.cihazlar.filter(function (c) { return c.key === k; })[0];
+      return o ? adminPart(o.key, o, k.indexOf('kc.tur.') === 0 ? KC_TUR : KC_CIHAZ, 'Düzenle') : null;
+    } });
+    fill($('kc-admin'), [adminPart(M.key, M, KC_METIN, 'Sayfa yazılarını düzenle')]);
+  }
+  klinikCihazCiz();
+
   function refreshNotes() {
     NOTES.forEach(function (n) { applyOv(n.key, n); });
     MAN_NOTES.forEach(function (n) { applyOv(n.key, n); });
     if (MAN_METIN) applyOv(MAN_METIN.key, MAN_METIN);
     manevraListe();
+    klinikCihazCiz();
     applyOv(GRUP_AD.key, GRUP_AD);
     renderNotes($('n-ara').value);
     if (acikNot) notSayfaCiz();
@@ -1234,10 +1261,10 @@
   /* ---------- tabs ---------- */
   // 'uc-boyut' = 3D sayfası; adresi #3d. Alt çubukta sekmesi yok, o sırada Ana sayfa seçili görünür.
   // Alt sayfalar (2026-11-17): 'duyurular' (tam liste), 'not-sayfa' (#not/<anahtar>). Alt çubukta sekmeleri yok; bağlı oldukları sekme seçili görünür.
-  var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar', 'yonetim', 'xox', 'odyodetect'];
+  var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar', 'yonetim', 'xox', 'odyodetect', 'klinikcihaz'];
   // 4. adım (2026-11-21): Görsel depo, Ders notları ve Terimler sözlüğü alt çubukta Kütüphane'nin altında
   // 2026-12-03: 3D modeller ve Ses laboratuvarı ana sayfadan Kütüphane'ye taşındı.
-  var UST_SEKME = { 'uc-boyut': 'kutuphane', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'kutuphane', sozluk: 'kutuphane', manevralar: 'kutuphane', yonetim: 'anasayfa', xox: 'anasayfa', odyodetect: 'vakalarim' };
+  var UST_SEKME = { 'uc-boyut': 'kutuphane', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'kutuphane', sozluk: 'kutuphane', manevralar: 'kutuphane', klinikcihaz: 'kutuphane', yonetim: 'anasayfa', xox: 'anasayfa', odyodetect: 'vakalarim' };
   var UC_ESKI = ['uc-boyut', '3d-model', 'gorsel3d', 'depo/3d', 'model'];   // olası eski/başka adresler -> #3d/periferik (eskiden #3d doğrudan kulak modeliydi)
   var oncekiHash = '', ucGeldigi = null, ucListedenGeldi = false, slGeldigi = null, slSecimdenGeldi = false, ilkRota = true, gorunen = 'anasayfa';
   function adresDegistir(yeni) { try { history.replaceState(null, '', yeni); } catch (e) {} }
@@ -1507,6 +1534,7 @@
     if (SL && SL.vestib) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-vestib-ad').textContent, metin: 'vestibüler test kalorik bitermal Jongkees tek taraflı zayıflık kanal parezisi yön üstünlüğü COWS nistagmus VNG vHIT video baş itme testi kazanç gain gizli açık sakkad covert overt VEMP cVEMP oVEMP sakkül utrikül SCM P13 N23 SSCD', git: '#seslab/vestibuler' });
     if (SL && SL.sanal) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-sanal-ad').textContent, metin: 'sanal hasta odyometri eşik bulma saf ses Hughson Westlake maskeleme plato gölge eğri vaka alıştırma pratik simülasyon', git: '#seslab/sanalhasta' });
     l.push({ tur: AM('araTurBolum'), ad: $('xox').querySelector('h2').textContent, metin: 'oyun mola tic tac toe xox', git: '#xox' });
+    if (KC) KC.cihazlar.forEach(function (c) { var t = KC.turler.filter(function (x) { return x.id === c.tur; })[0]; l.push({ tur: KC.metin.baslik, ad: c.ad + ' (' + c.uretici + ')', metin: (t ? t.ad + ' ' : '') + c.ozet + ' ' + c.ozellikler, git: '#klinikcihaz' }); });
     l.push({ tur: AM('araTurBolum'), ad: $('sozluk').querySelector('h2').textContent, metin: 'terim sözlük anlam türkçe kart', git: '#sozluk' });
     // Sözlük terimleri (sozluk.js; internetsizken son indirilenler)
     if (window.Sozluk) window.Sozluk.terimler().forEach(function (x) { l.push({ tur: AM('araTurTerim'), ad: x.tr + (x.en ? ' (' + x.en + ')' : ''), metin: x.kisaltma + ' ' + x.aciklama, git: '#sozluk/terim/' + encodeURIComponent(x.id) }); });
@@ -2373,7 +2401,7 @@
   // Yönetim paneli (yonetim.js) için: bütün sayfa yazıları, bölüm adlarıyla
   var BOLUM_AD = { anasayfa: 'Ana sayfa', sozluk: 'Terimler sözlüğü', duyurular: 'Duyurular', seslab: 'Ses laboratuvarı', 'uc-boyut': '3D modeller',
     kutuphane: 'Kütüphane', topluluk: 'Topluluk', depo: 'Şemalar ve cihazlar', odybot: 'OdyoBOT', ayarlar: 'Ayarlar', giris: 'Giriş ve kayıt',
-    yasal: 'Yasal metinler', hesap: 'Hesabım', notlar: 'Ders notları', manevralar: 'Vestibüler manevralar', 'not-sayfa': 'Not sayfası', vakalarim: 'Vakalarım' };
+    yasal: 'Yasal metinler', hesap: 'Hesabım', notlar: 'Ders notları', manevralar: 'Vestibüler manevralar', klinikcihaz: 'Klinik cihazlar', 'not-sayfa': 'Not sayfası', vakalarim: 'Vakalarım' };
   function metinGrup(el) {
     var b = el.closest('.b-metinler');
     if (b) { var s = b.querySelector('summary'); return s ? s.textContent.replace(/\s*\(yönetici\)\s*$/, '').trim() : 'Gizli yazılar'; }

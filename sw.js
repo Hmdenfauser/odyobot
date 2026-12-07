@@ -55,6 +55,7 @@ var ASSETS = [
   './seslab/timpan.js',
   './seslab/seslab.js',
   './seslab/seslab.css',
+  './klinik-cihaz.js',
   './manevra/manevra-veri.js', './manevra/manevra-hesap.js', './manevra/manevra.js', './manevra/manevra.css',
   './firebase-config.js',
   './manifest.webmanifest',
