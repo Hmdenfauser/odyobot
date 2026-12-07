@@ -236,7 +236,7 @@
 .sl-sh-et:empty { display: none; }
 .sl-sh-sira { display: grid; gap: 6px; }
 .sl-sh-iki { grid-template-columns: 1fr 1fr; }
-.sl-sh-bes { grid-template-columns: repeat(5, 1fr); }
+.sl-sh-bes { grid-template-columns: repeat(4, 1fr); }   /* 8 vaka: iki satır */
 .sl-sh-alti { grid-template-columns: repeat(6, 1fr); }
 .sl-sh-tus { min-height: 44px; min-width: 0; padding: 6px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
   font: 600 14px/1.15 var(--font-body); cursor: pointer; }
@@ -428,3 +428,24 @@ html.kb-acik, html.kb-acik body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .kb-el { transition: none; } .kb-cal-sag .kb-dalga-sag, .kb-cal-sol .kb-dalga-sol { animation: none; opacity: 1; } }
 .kb-og svg.odyogram { width: 100%; height: 100%; max-width: none; max-height: none; }
 .kb-nr { min-width: 48px; }
+/* Kabin: ek tuşlar ve özel testler (2026-12-07) */
+.kb-ust-tus.kb-iletisim, .kb-ust-tus.kb-kulaklik { min-width: 0; padding: 0 8px; font-size: 12px; line-height: 1.1; white-space: normal; max-width: 92px; }
+.kb-ust-tus.kb-iletisim[aria-pressed="true"] { background: var(--kb-yanit); border-color: var(--kb-store-alt); }
+.kb-ust-tus.kb-verildi { box-shadow: inset 0 -4px 0 var(--kb-govde); }
+.kb-mod-gec { flex: 0 0 auto; padding: 0 8px; font-weight: 700; }
+.kb-mod-geri { background: var(--kb-panel2); }
+.kb-kes, .kb-sync { flex: 0 0 auto; padding: 0 7px; }
+.kb-bos { min-width: 48px; border-style: dashed; }
+.kb-ton.kb-basili { transform: translateY(2px); box-shadow: 0 2px 0 var(--kb-ton-alt); filter: brightness(1.15); }
+.kb-k-genis { flex: 1; }
+.kb-merdiven { width: 100%; height: 100%; }
+.kb-m-izgara { stroke: var(--kb-cizgi); stroke-width: .6; } .kb-m-yazi { fill: var(--kb-soluk); font: 600 8px var(--font-mono); text-anchor: middle; }
+.kb-m-bas { font: 700 11px var(--font-body); text-anchor: middle; } .kb-m-cizgi { stroke: var(--kb-yazi); stroke-width: 1.6; }
+circle.kb-m-sag, text.kb-m-sag { fill: var(--right); } circle.kb-m-sol, text.kb-m-sol { fill: var(--left); }
+.kb-sec-sira { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.kb-sec-sira label { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.2 var(--font-body); }
+.kb-sec { min-height: 44px; min-width: 150px; border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; font: 14px var(--font-body); color: var(--ink); background: var(--surface); }
+@media (orientation: portrait) { .kb-ust-tuslar { flex-wrap: wrap; } }
+.kb-kanallar > .kb-kanal:first-child { flex: 1.25; }
+.kb-balon { left: calc(50% + 26px); right: 4px; max-width: none; width: max-content; max-width: calc(50% - 30px); font-size: 12.5px; }
+@media (orientation: portrait) { .kb-modlar { flex-wrap: wrap; } .kb-modlar .kb-tus { flex: 1 1 auto; } }

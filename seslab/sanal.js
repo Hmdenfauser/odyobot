@@ -15,8 +15,14 @@
     v2: { sag: es([70, 75, 80, 85, 90, 95], [65, 70, 75, 80, 85]), sol: es([10, 10, 5, 10, 15, 20], [5, 5, 5, 10, 10]) },
     v3: { sag: es([10, 10, 5, 5, 10, 15], [5, 5, 0, 5, 5]), sol: es([45, 50, 45, 40, 35, 40], [5, 10, 5, 10, 10]) },
     v4: { sag: es([60, 65, 65, 70, 75, 80], [30, 35, 35, 40, 45]), sol: es([55, 60, 60, 65, 70, 75], [25, 30, 35, 35, 40]) },
-    v5: { sag: es([10, 10, 15, 25, 60, 40], [10, 10, 15, 20, 55]), sol: es([10, 15, 15, 30, 65, 45], [10, 10, 15, 25, 60]) }
+    v5: { sag: es([10, 10, 15, 25, 60, 40], [10, 10, 15, 20, 55]), sol: es([10, 15, 15, 30, 65, 45], [10, 10, 15, 25, 60]) },
+    // v6: fonksiyonel (organik olmayan) kayıp — burada hastanın BEYAN ettiği (davranışsal testte vereceği) eşikler; gerçek işitme GERCEK.v6
+    v6: { sag: es([10, 10, 5, 10, 10, 15], [5, 5, 5, 5, 10]), sol: es([65, 65, 70, 65, 70, 70], [60, 60, 65, 60, 65]) },
+    v7: { sag: es([45, 50, 50, 45, 45, 50], [40, 45, 45, 45, 40]), sol: es([10, 10, 5, 10, 10, 15], [5, 5, 5, 5, 10]) },
+    v8: { sag: es([10, 5, 10, 10, 15, 15], [5, 5, 5, 10, 10]), sol: es([15, 20, 25, 40, 55, 60], [15, 15, 20, 35, 50]) }
   };
+  // Gerçek işitmesi beyan ettiğinden farklı olan vakalar (Stenger ve konuşma testleri gerçek işitmeyi kullanır)
+  var GERCEK = { v6: { sag: VAKALAR.v6.sag, sol: es([10, 5, 10, 10, 15, 15], [5, 5, 5, 10, 10]) } };
   function karsi(k) { return k === 'sag' ? 'sol' : 'sag'; }
   // 8000 Hz'de kemik yolu ölçülmez: koklea eşiği hava yolu eşiği sayılır (Katz kuralı da orada karşı kulağın hava eşiğine bakar; ikisi tutarlı kalsın)
   function bc(v, k, f) { var e = v[k]; return f in e.kemik ? e.kemik[f] : e.hava[f]; }
@@ -116,7 +122,7 @@
     return { tur: son.yanit ? 'azalt' : 'artir' };
   }
 
-  var hesap = { VAKALAR: VAKALAR, HAVA_F: HAVA_F, KEMIK_F: KEMIK_F, SINIR: SINIR, marj: marj, olasilik: olasilik, rastgele: rastgele,
+  var hesap = { VAKALAR: VAKALAR, GERCEK: GERCEK, HAVA_F: HAVA_F, KEMIK_F: KEMIK_F, SINIR: SINIR, marj: marj, olasilik: olasilik, rastgele: rastgele,
     gorunur: gorunur, gerekenler: gerekenler, gercek: gercek, kontrol: kontrol, hwOneri: hwOneri };
   if (typeof module !== 'undefined' && module.exports) { module.exports = hesap; return; }
 
