@@ -1261,12 +1261,12 @@
     // 2026-11-20: #seslab = İşitme/Denge seçim ekranı; #seslab/isitme ve #seslab/denge = laboratuvar (seçim ekranı gizli).
     if (t.split('/')[0] === 'seslab') {
       if (oncekiHash.split('/')[0] !== 'seslab') slGeldigi = ilkRota ? null : oncekiHash;
-      var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'duyum' || slK === 'olcer' || slK === 'abr' || slK === 'corti' || slK === 'ampulla' ? slK : null;
+      var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'duyum' || slK === 'olcer' || slK === 'gelisim' || slK === 'abr' || slK === 'corti' || slK === 'ampulla' ? slK : null;
       if (slK && oncekiHash.split('/')[0] !== 'seslab') slSecimdenGeldi = false; else if (slK && oncekiHash === 'seslab') slSecimdenGeldi = true;
       if (!slK && t !== 'seslab') { ham = 'seslab'; adresDegistir('#seslab'); }
       t = 'seslab'; setTimeout(function () { slKipGoster(slK); }, 0);
     }
-    else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slB) slB.durdur(); if (slO) slO.durdur(); if (slD) slD.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
+    else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slB) slB.durdur(); if (slO) slO.durdur(); if (slE) slE.durdur(); if (slD) slD.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
     // Derin bağlantılar: işini yapıp adresi sade hâline çevirir (geri tuşu bir önceki sayfaya döner).
     var p = t.split('/');
     if (p[0] === 'depo' && p.length > 1) { t = 'depo'; ham = 'depo'; adresDegistir('#depo'); sonra = function () { depoGit(p.slice(1)); }; }
@@ -1499,6 +1499,7 @@
     });
     l.push({ tur: AM('araTurBolum'), ad: $('seslab').querySelector('h2').textContent, metin: 'animasyon kulak zarı kemikçik koklea yürüyen dalga frekans', git: '#seslab' });
     if (SL && SL.dagilma) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-dagilma-ad').textContent, metin: SL.dagilma.duvar.baslik + ' ' + SL.dagilma.bas.baslik + ' dalga boyu kırınım saçılma gölge duvar engel shadow ' + SL.dagilma.duvar.aciklama, git: '#seslab/dagilma' });
+    if (SL && SL.gelisim) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-gelisim-ad').textContent, metin: 'çocukta işitsel gelişim basamakları bebek refleks moro auropalpebral emme lokalizasyon baş çevirme dil gelişimi gıgıldama mırıldanma jargon ilk sözcük BOA VRA oyun odyometrisi fark etme ayırt etme tanıma anlama miyelinizasyon', git: '#seslab/gelisim' });
     if (SL && SL.abr) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-abr-ad').textContent, metin: 'ABR uyaran klik click tone burst tone pip chirp CE-Chirp yürüyen dalga gecikme senkron ' + SL.abr.klik.aciklama + ' ' + SL.abr.chirp.aciklama, git: '#seslab/abr' });
     if (SL && SL.olcer) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-olcer-ad').textContent, metin: 'ses düzeyi ölçer sound level meter slm desibel dba dbc mikrofon gürültü doz leq oktav bant ağırlıklama', git: '#seslab/olcer' });
     if (SL && SL.duyum) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-duyum-ad').textContent, metin: 'hasta nasıl duyar benzetim simülasyon ' + ['om', 'ic', 'ki', 'an'].map(function (k) { return SL.duyum[k].baslik; }).join(' ') + ' vokoder kanal ses', git: '#seslab/duyum' });
@@ -1986,7 +1987,7 @@
      seslab/seslab.js, gorsel3d.js'in kopyasından türetildi; 3D modelini (gorsel3d/periferik.*) yalnızca okur.
      Yönetici düzenlemesi: icerik/sl.sahne.<id> (ad, aciklama), sl.metin (uyari, frekansNot, sesNot, not).
      Yapıya dokununca çıkan ad/açıklama 3D sayfasıyla ortak (g3d.yapi.<id>). */
-  var SL = window.SESLAB_VERI, sl = null, slG = null, slD = null, slC = null, slA = null, slB = null, slO = null;   // slO: ses düzeyi ölçer (seslab/olcer.js)   // slB: ABR uyaranları (seslab/abr.js)
+  var SL = window.SESLAB_VERI, sl = null, slG = null, slD = null, slC = null, slA = null, slB = null, slO = null, slE = null;   // slE: çocukta işitsel gelişim (seslab/gelisim.js)   // slO: ses düzeyi ölçer (seslab/olcer.js)   // slB: ABR uyaranları (seslab/abr.js)
    // slD: hasta nasıl duyar (seslab/duyum.js)   // slA: ampulla animasyonu (korti/ampulla3d.js)
     // slC: Corti organı animasyonu (korti/korti.js)   // slG: dağılma (seslab/dagilma.js)
   var SL_METIN_ALAN = [{ f: 'uyari', ad: 'Uyarı (modelin altında)', cok: true }, { f: 'frekansNot', ad: 'Frekans notu ({f} frekans, {y} yüzde, {bolge} bölge)', cok: true },
@@ -2053,6 +2054,35 @@
     { f: 'arkaBaslik', ad: 'Arka plan başlığı' }, { f: 'arkaMetin', ad: 'Arka plan metni', cok: true }, { f: 'arkaToplam', ad: 'Arka plan: kaynak çalışırken' }, { f: 'arkaPlan', ad: 'Arka plan: kaynak kapalıyken' }, { f: 'arkaSonuc', ad: 'Arka plan: sonuç' },
     { f: 'arkaGerekYok', ad: 'Arka plan: düzeltme gerekmez' }, { f: 'arkaBelirsiz', ad: 'Arka plan: belirsiz' }, { f: 'arkaGecersiz', ad: 'Arka plan: geçersiz' },
     { f: 'uyari', ad: 'Uyarı', cok: true }, { f: 'kaynakNot', ad: 'Kaynak', cok: true }, { f: 'canvasGrafik', ad: 'Ekran okuyucu: grafik', cok: true }, { f: 'canvasEgri', ad: 'Ekran okuyucu: eğriler', cok: true }];
+  // Çocukta işitsel gelişim (#seslab/gelisim): ortak yazılar icerik/sl.gelisim, evreler sl.gelisim.<id>, refleksler sl.gelisim.ref.<id>, basamaklar sl.gelisim.bas.<id>
+  var SL_GEL_ORTAK = [
+    { f: 'sekmeYas', ad: 'Sekme: Yaş yaş' }, { f: 'sekmeBul', ad: 'Sekme: Sesi bulma' }, { f: 'sekmeRefleks', ad: 'Sekme: Refleksler' }, { f: 'sekmeBasamak', ad: 'Sekme: Basamaklar' },
+    { f: 'giris', ad: 'Yaş yaş: giriş', cok: true }, { f: 'yasSec', ad: 'Yaş düğmelerinin adı (ekran okuyucu)' }, { f: 'oynat', ad: 'Oynat' }, { f: 'duraklat', ad: 'Duraklat' },
+    { f: 'etTepki', ad: 'Başlık: sese tepkisi' }, { f: 'etSoyler', ad: 'Başlık: ne söyler' }, { f: 'etAnlar', ad: 'Başlık: ne anlar' }, { f: 'etEsik', ad: 'Başlık: en küçük tepki' },
+    { f: 'etTest', ad: 'Başlık: hangi test' }, { f: 'etNot', ad: 'Başlık: bilmen gereken' }, { f: 'etIpucu', ad: 'Başlık: akılda tut' }, { f: 'canvasYas', ad: 'Ekran okuyucu: yaş canlandırması', cok: true },
+    { f: 'bulBaslik', ad: 'Sesi bulma: başlık' }, { f: 'bulGiris', ad: 'Sesi bulma: giriş', cok: true }, { f: 'bulYas', ad: 'Sesi bulma: yaş' }, { f: 'bulKonum', ad: 'Sesi bulma: sesin yeri' },
+    { f: 'bulYan', ad: 'Yanda' }, { f: 'bulAsagi', ad: 'Aşağıda' }, { f: 'bulYukari', ad: 'Yukarıda' },
+    { f: 'bulD', ad: 'Durum: doğrudan' }, { f: 'bulI', ad: 'Durum: dolaylı' }, { f: 'bulY', ad: 'Durum: yalnızca yana' }, { f: 'bulR', ad: 'Durum: aramaz' },
+    { f: 'bulSatirlar', ad: 'Tablo (her satır: yaş|yan|aşağı|yukarı|ses düzeyi; d doğrudan, i dolaylı, y yalnızca yana, r aramaz)', cok: true },
+    { f: 'bulTabloBaslik', ad: 'Tablo başlığı' }, { f: 'bulTabloNot', ad: 'Tablo notu', cok: true }, { f: 'bulIpucu', ad: 'Sesi bulma: akılda tut', cok: true }, { f: 'canvasBul', ad: 'Ekran okuyucu: sesi bulma', cok: true },
+    { f: 'refBaslik', ad: 'Refleksler: başlık' }, { f: 'refGiris', ad: 'Refleksler: giriş', cok: true }, { f: 'refSkala', ad: 'Refleksler: çubuk başlığı' }, { f: 'refKarin', ad: 'Anne karnı yazısı' },
+    { f: 'refEsikYazi', ad: 'Eşiğe yakın yazısı' }, { f: 'refIpucu', ad: 'Refleksler: akılda tut', cok: true }, { f: 'refNot', ad: 'Refleksler: not', cok: true }, { f: 'canvasRef', ad: 'Ekran okuyucu: refleks', cok: true },
+    { f: 'basBaslik', ad: 'Basamaklar: başlık' }, { f: 'basGiris', ad: 'Basamaklar: giriş', cok: true }, { f: 'basIpucu', ad: 'Basamaklar: akılda tut', cok: true },
+    { f: 'olgBaslik', ad: 'Olgunlaşma: başlık' }, { f: 'olgGiris', ad: 'Olgunlaşma: giriş', cok: true }, { f: 'olgunlasma', ad: 'Olgunlaşma (her satır: yaş|açıklama)', cok: true }, { f: 'olgIpucu', ad: 'Olgunlaşma: akılda tut', cok: true },
+    { f: 'uyari', ad: 'Uyarı', cok: true }, { f: 'kaynakNot', ad: 'Kaynak', cok: true }];
+  var SL_GEL_EVRE = [{ f: 'ad', ad: 'Düğme adı' }, { f: 'yas', ad: 'Başlık' }, { f: 'tepki', ad: 'Sese tepkisi', cok: true }, { f: 'soyler', ad: 'Ne söyler', cok: true }, { f: 'anlar', ad: 'Ne anlar', cok: true },
+    { f: 'esik', ad: 'En küçük tepki düzeyi', cok: true }, { f: 'test', ad: 'Hangi test', cok: true }, { f: 'not', ad: 'Bilmen gereken', cok: true }, { f: 'ipucu', ad: 'Akılda tut', cok: true },
+    { f: 'balon', ad: 'Çocuğun balonu' }, { f: 'yetiskin', ad: 'Yetişkinin balonu' }];
+  var SL_GEL_REF = [{ f: 'ad', ad: 'Ad' }, { f: 'yas', ad: 'Yaş' }, { f: 'db', ad: 'Ses düzeyi (ör. 80-90; eşiğe yakınsa: esik; yoksa boş)' }, { f: 'metin', ad: 'Açıklama', cok: true }];
+  var SL_GEL_BAS = [{ f: 'ad', ad: 'Ad' }, { f: 'en', ad: 'İngilizcesi' }, { f: 'soru', ad: 'Soru' }, { f: 'metin', ad: 'Açıklama', cok: true }, { f: 'ornek', ad: 'Örnek', cok: true }];
+  function slGelNesne(kimlik) {
+    var G = SL.gelisim, i, l;
+    if (kimlik.indexOf('ref.') === 0) { l = G.refleksler; kimlik = kimlik.slice(4); }
+    else if (kimlik.indexOf('bas.') === 0) { l = G.basamaklar; kimlik = kimlik.slice(4); }
+    else l = G.evreler;
+    for (i = 0; i < l.length; i++) if (l[i].id === kimlik) return l[i];
+    return null;
+  }
   function slDagAlan(o) { return SL_DAG_SAHNE.filter(function (a) { return a.f in o; }); }
   if (SL) {
     SL.sahneler.forEach(function (b) { b.key = 'sl.sahne.' + b.id; editable(b, ['ad', 'aciklama']); });
@@ -2066,6 +2096,12 @@
     if (SL.dagilma) {
       SL.dagilma.key = 'sl.dagilma'; editable(SL.dagilma, SL_DAG_ORTAK.map(function (a) { return a.f; }));
       ['duvar', 'bas'].forEach(function (id) { var o = SL.dagilma[id]; o.key = 'sl.dagilma.' + id; editable(o, slDagAlan(o).map(function (a) { return a.f; })); });
+    }
+    if (SL.gelisim) {
+      SL.gelisim.key = 'sl.gelisim'; editable(SL.gelisim, SL_GEL_ORTAK.map(function (a) { return a.f; }));
+      SL.gelisim.evreler.forEach(function (o) { o.key = 'sl.gelisim.' + o.id; editable(o, SL_GEL_EVRE.map(function (a) { return a.f; })); });
+      SL.gelisim.refleksler.forEach(function (o) { o.key = 'sl.gelisim.ref.' + o.id; editable(o, SL_GEL_REF.map(function (a) { return a.f; })); });
+      SL.gelisim.basamaklar.forEach(function (o) { o.key = 'sl.gelisim.bas.' + o.id; editable(o, SL_GEL_BAS.map(function (a) { return a.f; })); });
     }
     if (SL.abr) {
       SL.abr.key = 'sl.abr'; editable(SL.abr, SL_ABR_ORTAK.map(function (a) { return a.f; }));
@@ -2098,6 +2134,11 @@
       a = adminPart(SL.duyum.key, SL.duyum, SL_DUY_ORTAK, 'Ortak yazıları düzenle (dört benzetim)');
     }
     else if (tur === 'olcer' && SL.olcer) a = adminPart(SL.olcer.key, SL.olcer, SL_OLC_ALAN, 'Ses düzeyi ölçerin yazılarını düzenle');
+    else if (tur === 'gelisim' && SL.gelisim) {
+      var gn = slGelNesne(kimlik);
+      if (gn) { var a5 = adminPart(gn.key, gn, kimlik.indexOf('ref.') === 0 ? SL_GEL_REF : kimlik.indexOf('bas.') === 0 ? SL_GEL_BAS : SL_GEL_EVRE, 'Bu bölümün yazılarını düzenle'); if (a5) yuva.appendChild(a5); }
+      a = adminPart(SL.gelisim.key, SL.gelisim, SL_GEL_ORTAK, 'Ortak yazıları düzenle (Çocukta işitsel gelişim)');
+    }
     else if (tur === 'abr' && SL.abr && SL.abr[kimlik]) {
       var ab = SL.abr[kimlik], a4 = adminPart(ab.key, ab, SL_ABR_UYARAN, 'Bu sekmenin yazılarını düzenle');
       if (a4) yuva.appendChild(a4);
@@ -2115,17 +2156,18 @@
   // Seçim ekranı (kip yok) ya da laboratuvar (isitme/denge). Laboratuvar ilk seçimde kurulur; model o zaman iner.
   // Dağılma (dagilma) 3D modeli kullanmaz: ayrı kapta (#sl-dagilma) 2D animasyon; model indirilmez.
   function slKipGoster(kip) {
-    var dag = kip === 'dagilma', duy = kip === 'duyum', cor = kip === 'corti', amp = kip === 'ampulla', abr = kip === 'abr', olc = kip === 'olcer';
-    $('sl-secim').hidden = !!kip; $('sl-kok').hidden = !kip || dag || duy || cor || amp || abr || olc; $('sl-olcer').hidden = !olc; $('sl-dagilma').hidden = !dag; $('sl-abr').hidden = !abr; $('sl-duyum').hidden = !duy; $('sl-corti').hidden = !cor; $('sl-ampulla').hidden = !amp;
+    var dag = kip === 'dagilma', duy = kip === 'duyum', cor = kip === 'corti', amp = kip === 'ampulla', abr = kip === 'abr', olc = kip === 'olcer', gel = kip === 'gelisim';
+    $('sl-secim').hidden = !!kip; $('sl-kok').hidden = !kip || dag || duy || cor || amp || abr || olc || gel; $('sl-olcer').hidden = !olc; $('sl-gelisim').hidden = !gel; $('sl-dagilma').hidden = !dag; $('sl-abr').hidden = !abr; $('sl-duyum').hidden = !duy; $('sl-corti').hidden = !cor; $('sl-ampulla').hidden = !amp;
     var ad = $('sl-kip-ad'), M = SL ? SL.metinler : {};
-    ad.hidden = !kip; ad.textContent = olc ? $('sl-olcer-ad').textContent : abr ? $('sl-abr-ad').textContent : dag ? $('sl-dagilma-ad').textContent : duy ? $('sl-duyum-ad').textContent : cor ? $('sl-corti-ad').textContent : amp ? $('sl-ampulla-ad').textContent : kip === 'denge' ? (M.modDenge || 'Denge') : kip ? (M.modIsitme || 'İşitme') : '';
+    ad.hidden = !kip; ad.textContent = olc ? $('sl-olcer-ad').textContent : gel ? $('sl-gelisim-ad').textContent : abr ? $('sl-abr-ad').textContent : dag ? $('sl-dagilma-ad').textContent : duy ? $('sl-duyum-ad').textContent : cor ? $('sl-corti-ad').textContent : amp ? $('sl-ampulla-ad').textContent : kip === 'denge' ? (M.modDenge || 'Denge') : kip ? (M.modIsitme || 'İşitme') : '';
     if (!dag && slG) slG.durdur();
     if (!abr && slB) slB.durdur();
     if (!olc && slO) slO.durdur();
+    if (!gel && slE) slE.durdur();
     if (!duy && slD) slD.durdur();
     if (!cor && slC) slC.durdur();
     if (!amp && slA) slA.durdur();
-    if (!kip || dag || duy || cor || amp || abr || olc) { if (sl) sl.durdur(); }
+    if (!kip || dag || duy || cor || amp || abr || olc || gel) { if (sl) sl.durdur(); }
     if (!kip) return;
     if (amp) {   // Ampulla (korti/ampulla3d.js -> Ampulla3D.kurAnim); yapılar 3D modelle ortak (icerik/ampulla3d.yapi.<id>)
       if (!slA && AMV && AMV.anim && window.Ampulla3D) slA = window.Ampulla3D.kurAnim($('sl-ampulla'), { veri: { genel: AMV.anim.genel, gruplar: AMV.gruplar, yapilar: AMV.yapilar, metinler: AMV.anim.metinler }, kartEki: amAnimKartEki });
@@ -2143,6 +2185,11 @@
     if (olc) {   // Ses düzeyi ölçer (seslab/olcer.js): mikrofon yalnızca "Ölçmeye başla" ile açılır
       if (!slO && SL && SL.olcer && window.SesLabOlcer) slO = window.SesLabOlcer.kur($('sl-olcer'), { veri: SL, kartEki: slKartEki });
       if (slO) slO.goster();
+      return;
+    }
+    if (gel) {   // Çocukta işitsel gelişim (seslab/gelisim.js): 2D canvas
+      if (!slE && SL && SL.gelisim && window.SesLabGelisim) slE = window.SesLabGelisim.kur($('sl-gelisim'), { veri: SL, kartEki: slKartEki });
+      if (slE) slE.goster();
       return;
     }
     if (abr) {   // ABR uyaranları (seslab/abr.js): 2D, 3D modeli kullanmaz
@@ -2164,6 +2211,7 @@
     if (SL.denge) SL.denge.sahneler.forEach(function (s) { applyOv(s.key, s); s.adimlar.forEach(function (a) { applyOv(a.key, a); }); });
     applyOv(SL.metinler.key, SL.metinler);
     if (SL.dagilma) { applyOv(SL.dagilma.key, SL.dagilma); applyOv(SL.dagilma.duvar.key, SL.dagilma.duvar); applyOv(SL.dagilma.bas.key, SL.dagilma.bas); }
+    if (SL.gelisim) { applyOv(SL.gelisim.key, SL.gelisim); ['evreler', 'refleksler', 'basamaklar'].forEach(function (l) { SL.gelisim[l].forEach(function (o) { applyOv(o.key, o); }); }); }
     if (SL.abr) { applyOv(SL.abr.key, SL.abr); SL_ABR_ID.forEach(function (id) { applyOv(SL.abr[id].key, SL.abr[id]); }); }
     if (SL.olcer) applyOv(SL.olcer.key, SL.olcer);
     if (SL.duyum) { applyOv(SL.duyum.key, SL.duyum); ['om', 'ic', 'ki', 'an'].forEach(function (id) { applyOv(SL.duyum[id].key, SL.duyum[id]); }); }
@@ -2171,13 +2219,14 @@
     if (slG) slG.yenile();
     if (slB) slB.yenile();
     if (slO) slO.yenile();
+    if (slE) slE.yenile();
     if (slD) slD.yenile();
     if (slC) slC.yenile();
     if (slA) slA.yenile();
   }
 
   // Açık/koyu görünüm değişince yapı renkleri (CSS değişkenleri) yeniden okunur.
-  function g3dRenk() { if (g3d) g3d.yenile(); if (sl) sl.yenile(); if (slG) slG.yenile(); if (slB) slB.yenile(); if (slD) slD.yenile(); if (kt) kt.yenile(); if (dn) dn.yenile(); if (slC) slC.yenile(); if (am) am.yenile(); if (slA) slA.yenile(); }
+  function g3dRenk() { if (g3d) g3d.yenile(); if (sl) sl.yenile(); if (slG) slG.yenile(); if (slB) slB.yenile(); if (slE) slE.yenile(); if (slD) slD.yenile(); if (kt) kt.yenile(); if (dn) dn.yenile(); if (slC) slC.yenile(); if (am) am.yenile(); if (slA) slA.yenile(); }
   new MutationObserver(g3dRenk).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (window.matchMedia) { var g3dMq = window.matchMedia('(prefers-color-scheme: dark)'); if (g3dMq.addEventListener) g3dMq.addEventListener('change', g3dRenk); }
 
