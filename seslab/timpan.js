@@ -93,15 +93,36 @@
     var bKutu = el('div', { 'class': 'sl-tp-bkutu' }, [bEt, bSira]);
     var pTip = el('div', { 'class': 'sl-tp-panel' }, [tipEt, tipSira, bKutu]);
 
+    // Östaki seçimleri: testler simgeli kartlar (renk = o testin eğri rengi), tüpün durumu iki parçalı anahtar
+    var SVG = 'http://www.w3.org/2000/svg';
+    var SIMGE = {
+      uclu: 'M2 19c2.5 0 3-8 4.5-8S8.5 19 11 19M7 19c2.5 0 3-11 4.5-11S13.5 19 16 19M13 19c2.5 0 3-8 4.5-8S19.5 19 22 19',
+      valsalva: 'M12 20V7M7.5 11.5L12 7l4.5 4.5M17.5 3v4M15.5 5h4',
+      toynbee: 'M12 4v13M7.5 12.5L12 17l4.5-4.5M15.5 5h4',
+      patulos: 'M2 12c1.7-4 3.3-4 5 0s3.3 4 5 0 3.3-4 5 0 2.5 3 5 1',
+      normal: 'M3 8h18M3 16h18M8.5 12l2.5 2.5 4.5-5',
+      bozuk: 'M3 7c6 0 6.5 4.2 9 4.2S15 7 21 7M3 17c6 0 6.5-4.2 9-4.2s3 4.2 9 4.2',
+      acik: 'M3 5h18M3 19h18M6.5 12h11M14 9l3.5 3-3.5 3M10 9l-3.5 3 3.5 3'
+    };
+    var TEST_RENK = { uclu: '--sl-tp-e1', valsalva: '--sl-tp-e2', toynbee: '--sl-tp-e3', patulos: '--sl-tp-hava' };
+    function simge(ad) {
+      var v = document.createElementNS(SVG, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('aria-hidden', 'true');
+      var y = document.createElementNS(SVG, 'path'); y.setAttribute('d', SIMGE[ad]); v.appendChild(y); return v;
+    }
+    function ikonluTus(sinif, ad) {
+      var ik = el('span', { 'class': 'sl-tp-ik' }); ik.appendChild(simge(ad));
+      var b = el('button', { type: 'button', 'class': sinif, 'aria-pressed': 'false' }, [ik, el('span', { 'class': 'sl-tp-tyazi' }, [el('strong'), el('small')])]);
+      b.ik = ik; b.ad = b.querySelector('strong'); b.alt = b.querySelector('small'); return b;
+    }
     var testEt = el('p', { 'class': 'sl-tp-et' }), testSira = el('div', { 'class': 'sl-tp-testler', role: 'group' });
     var oTus = T.testler.map(function (o) {
-      var b = el('button', { type: 'button', 'class': 'sl-d-tus', 'aria-pressed': 'false' });
+      var b = ikonluTus('sl-tp-ttus', o.id); b.style.setProperty('--t-renk', 'var(' + (TEST_RENK[o.id] || '--sl-tp-e1') + ')');
       b.addEventListener('click', function () { if (testId !== o.id) { testId = o.id; if (o.id === 'patulos') durum = durum === 'bozuk' ? 'patulos' : durum; else if (durum === 'patulos') durum = 'bozuk'; bastan(); } });
       testSira.appendChild(b); return { o: o, b: b };
     });
     var durEt = el('p', { 'class': 'sl-tp-et' }), durSira = el('div', { 'class': 'sl-tp-durumlar', role: 'group' });
     var dTus = ['normal', 'bozuk'].map(function (k) {
-      var b = el('button', { type: 'button', 'class': 'sl-d-tus', 'aria-pressed': 'false' });
+      var b = ikonluTus('sl-tp-dtus sl-tp-d-' + k, k);
       b.addEventListener('click', function () { var y = k === 'bozuk' && testId === 'patulos' ? 'patulos' : k; if (durum !== y) { durum = y; bastan(); } });
       durSira.appendChild(b); return { k: k, b: b };
     });
@@ -171,9 +192,13 @@
       bKutu.hidden = tipId !== 'B';
       bTus.forEach(function (x) { x.b.textContent = x.o.ad; x.b.setAttribute('aria-pressed', x.o.id === bId ? 'true' : 'false'); });
       testEt.textContent = T.testSec; testSira.setAttribute('aria-label', T.testSec); durEt.textContent = T.durumSec; durSira.setAttribute('aria-label', T.durumSec);
-      oTus.forEach(function (x) { x.b.textContent = x.o.ad; x.b.setAttribute('aria-pressed', x.o.id === testId ? 'true' : 'false'); });
+      oTus.forEach(function (x) { x.b.ad.textContent = x.o.ad; x.b.alt.textContent = x.o.kisa || ''; x.b.setAttribute('aria-pressed', x.o.id === testId ? 'true' : 'false'); });
+      durSira.classList.toggle('sag', durum !== 'normal');
       dTus.forEach(function (x) {
-        x.b.textContent = x.k === 'normal' ? T.durNormal : testId === 'patulos' ? T.durPatulos : T.durBozuk;
+        var pat = testId === 'patulos';
+        x.b.ad.textContent = x.k === 'normal' ? T.durNormal : pat ? T.durPatulos : T.durBozuk;
+        x.b.alt.textContent = x.k === 'normal' ? T.durNormalAlt : pat ? T.durPatulosAlt : T.durBozukAlt;
+        if (x.k === 'bozuk') x.b.ik.replaceChildren(simge(pat ? 'acik' : 'bozuk'));
         x.b.setAttribute('aria-pressed', (x.k === 'normal' ? durum === 'normal' : durum !== 'normal') ? 'true' : 'false');
       });
       cvK.setAttribute('aria-label', sekme === 'tip' ? T.canvasKesit : T.canvasOstaki); cvG.setAttribute('aria-label', T.canvasGrafik);

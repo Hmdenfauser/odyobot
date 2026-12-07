@@ -2037,7 +2037,7 @@
     { f: 'tepeYok', ad: 'Tepe yok yazısı' }, { f: 'etDis', ad: 'Başlık: dış kulak' }, { f: 'etOrtaK', ad: 'Başlık: orta kulak' }, { f: 'etNeden', ad: 'Başlık: görüldüğü durumlar' },
     { f: 'etIpucu', ad: 'Başlık: akılda tut' }, { f: 'ornekNot', ad: 'Örnek değerler notu', cok: true },
     { f: 'oGiris', ad: 'Östaki: giriş', cok: true }, { f: 'testSec', ad: 'Östaki: test başlığı' }, { f: 'durumSec', ad: 'Östaki: durum başlığı' },
-    { f: 'durNormal', ad: 'Durum: normal' }, { f: 'durBozuk', ad: 'Durum: disfonksiyon' }, { f: 'durPatulos', ad: 'Durum: patulöz' },
+    { f: 'durNormal', ad: 'Durum: normal' }, { f: 'durBozuk', ad: 'Durum: disfonksiyon' }, { f: 'durPatulos', ad: 'Durum: patulöz' }, { f: 'durNormalAlt', ad: 'Durum: normal açıklaması' }, { f: 'durBozukAlt', ad: 'Durum: disfonksiyon açıklaması' }, { f: 'durPatulosAlt', ad: 'Durum: patulöz açıklaması' },
     { f: 'eGrafik1', ad: 'Eğri: 1. başlangıç' }, { f: 'eGrafik2', ad: 'Eğri: 2. Valsalva sonrası' }, { f: 'eGrafik3', ad: 'Eğri: 3. Toynbee sonrası' }, { f: 'eOnce', ad: 'Eğri: önce' }, { f: 'eSonra', ad: 'Eğri: sonra' },
     { f: 'eZaman', ad: 'Grafik: zaman' }, { f: 'eAl', ad: 'Nefes al' }, { f: 'eVer', ad: 'Nefes ver' },
     { f: 'eAdim', ad: 'Sahne: adım' }, { f: 'eTarama', ad: 'Sahne: timpanogram çiziliyor' }, { f: 'eSonuc', ad: 'Sahne: sonuç' }, { f: 'eSonucAlt', ad: 'Sahne: sonuç açıklaması' },
@@ -2048,7 +2048,7 @@
     { f: 'neden', ad: 'Görüldüğü durumlar', cok: true }, { f: 'ipucu', ad: 'Akılda tut', cok: true },
     { f: 'tepe', ad: 'Örnek tepe basıncı (daPa; Tip B için boş)' }, { f: 'sk', ad: 'Örnek statik kompliyans (ml)' }, { f: 'genis', ad: 'Örnek genişlik (daPa)' }, { f: 'hacim', ad: 'Örnek DKK hacmi (ml)' }];
   var SL_TP_B = [{ f: 'ad', ad: 'Ad' }, { f: 'not', ad: 'Açıklama', cok: true }, { f: 'hacim', ad: 'Örnek DKK hacmi (ml)' }];
-  var SL_TP_TEST = [{ f: 'ad', ad: 'Ad' }, { f: 'metin', ad: 'Nasıl yapılır', cok: true }, { f: 'normal', ad: 'Normalde', cok: true }, { f: 'bozuk', ad: 'Bozuklukta', cok: true }, { f: 'ipucu', ad: 'Akılda tut', cok: true }];
+  var SL_TP_TEST = [{ f: 'ad', ad: 'Ad' }, { f: 'kisa', ad: 'Kısa açıklama (seçim kartında)' }, { f: 'metin', ad: 'Nasıl yapılır', cok: true }, { f: 'normal', ad: 'Normalde', cok: true }, { f: 'bozuk', ad: 'Bozuklukta', cok: true }, { f: 'ipucu', ad: 'Akılda tut', cok: true }];
   function slTpBul(l, id) { for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function slDagAlan(o) { return SL_DAG_SAHNE.filter(function (a) { return a.f in o; }); }
   if (SL) {
