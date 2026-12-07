@@ -1862,3 +1862,8 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .og-nr-tus .og-stus-svg { width: 28px; height: 22px; }
 .og-nr-tus[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); font-weight: 700; }
 .og-stus:focus-visible, .og-nr-tus:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Vakalarım: Sanal kabinden kaydedilen vaka işareti (2026-12-07). Sanal hasta kartının renkleri; kulak renkleri kullanılmaz. */
+.v-sanal-rozet { --sr1: #0B6E78; --sr2: #C2560C; align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--sr1), var(--sr2)); color: #fff; font: 600 12px/1.2 var(--font-body); white-space: nowrap; }
+.v-sanal-rozet svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

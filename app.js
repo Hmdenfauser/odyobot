@@ -1261,12 +1261,12 @@
     // 2026-11-20: #seslab = İşitme/Denge seçim ekranı; #seslab/isitme ve #seslab/denge = laboratuvar (seçim ekranı gizli).
     if (t.split('/')[0] === 'seslab') {
       if (oncekiHash.split('/')[0] !== 'seslab') slGeldigi = ilkRota ? null : oncekiHash;
-      var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'duyum' || slK === 'olcer' || slK === 'gelisim' || slK === 'timpan' || slK === 'vestibuler' || slK === 'abr' || slK === 'corti' || slK === 'ampulla' ? slK : null;
+      var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'duyum' || slK === 'olcer' || slK === 'gelisim' || slK === 'timpan' || slK === 'vestibuler' || slK === 'sanalhasta' || slK === 'abr' || slK === 'corti' || slK === 'ampulla' ? slK : null;
       if (slK && oncekiHash.split('/')[0] !== 'seslab') slSecimdenGeldi = false; else if (slK && oncekiHash === 'seslab') slSecimdenGeldi = true;
       if (!slK && t !== 'seslab') { ham = 'seslab'; adresDegistir('#seslab'); }
       t = 'seslab'; setTimeout(function () { slKipGoster(slK); }, 0);
     }
-    else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slB) slB.durdur(); if (slO) slO.durdur(); if (slE) slE.durdur(); if (slT) slT.durdur(); if (slV) slV.durdur(); if (slD) slD.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
+    else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slB) slB.durdur(); if (slO) slO.durdur(); if (slE) slE.durdur(); if (slT) slT.durdur(); if (slV) slV.durdur(); if (slS) slS.durdur(); if (slD) slD.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
     // Derin bağlantılar: işini yapıp adresi sade hâline çevirir (geri tuşu bir önceki sayfaya döner).
     var p = t.split('/');
     if (p[0] === 'depo' && p.length > 1) { t = 'depo'; ham = 'depo'; adresDegistir('#depo'); sonra = function () { depoGit(p.slice(1)); }; }
@@ -1505,6 +1505,7 @@
     if (SL && SL.olcer) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-olcer-ad').textContent, metin: 'ses düzeyi ölçer sound level meter slm desibel dba dbc mikrofon gürültü doz leq oktav bant ağırlıklama', git: '#seslab/olcer' });
     if (SL && SL.duyum) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-duyum-ad').textContent, metin: 'hasta nasıl duyar benzetim simülasyon ' + ['om', 'ic', 'ki', 'an'].map(function (k) { return SL.duyum[k].baslik; }).join(' ') + ' vokoder kanal ses', git: '#seslab/duyum' });
     if (SL && SL.vestib) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-vestib-ad').textContent, metin: 'vestibüler test kalorik bitermal Jongkees tek taraflı zayıflık kanal parezisi yön üstünlüğü COWS nistagmus VNG vHIT video baş itme testi kazanç gain gizli açık sakkad covert overt VEMP cVEMP oVEMP sakkül utrikül SCM P13 N23 SSCD', git: '#seslab/vestibuler' });
+    if (SL && SL.sanal) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-sanal-ad').textContent, metin: 'sanal hasta odyometri eşik bulma saf ses Hughson Westlake maskeleme plato gölge eğri vaka alıştırma pratik simülasyon', git: '#seslab/sanalhasta' });
     l.push({ tur: AM('araTurBolum'), ad: $('xox').querySelector('h2').textContent, metin: 'oyun mola tic tac toe xox', git: '#xox' });
     l.push({ tur: AM('araTurBolum'), ad: $('sozluk').querySelector('h2').textContent, metin: 'terim sözlük anlam türkçe kart', git: '#sozluk' });
     // Sözlük terimleri (sozluk.js; internetsizken son indirilenler)
@@ -1989,7 +1990,7 @@
      seslab/seslab.js, gorsel3d.js'in kopyasından türetildi; 3D modelini (gorsel3d/periferik.*) yalnızca okur.
      Yönetici düzenlemesi: icerik/sl.sahne.<id> (ad, aciklama), sl.metin (uyari, frekansNot, sesNot, not).
      Yapıya dokununca çıkan ad/açıklama 3D sayfasıyla ortak (g3d.yapi.<id>). */
-  var SL = window.SESLAB_VERI, sl = null, slG = null, slD = null, slC = null, slA = null, slB = null, slO = null, slE = null, slT = null, slV = null;   // slE: çocukta işitsel gelişim (seslab/gelisim.js)   // slO: ses düzeyi ölçer (seslab/olcer.js)   // slB: ABR uyaranları (seslab/abr.js)
+  var SL = window.SESLAB_VERI, sl = null, slG = null, slD = null, slC = null, slA = null, slB = null, slO = null, slE = null, slT = null, slV = null, slS = null;   // slE: çocukta işitsel gelişim (seslab/gelisim.js)   // slO: ses düzeyi ölçer (seslab/olcer.js)   // slB: ABR uyaranları (seslab/abr.js)
    // slD: hasta nasıl duyar (seslab/duyum.js)   // slA: ampulla animasyonu (korti/ampulla3d.js)
     // slC: Corti organı animasyonu (korti/korti.js)   // slG: dağılma (seslab/dagilma.js)
   var SL_METIN_ALAN = [{ f: 'uyari', ad: 'Uyarı (modelin altında)', cok: true }, { f: 'frekansNot', ad: 'Frekans notu ({f} frekans, {y} yüzde, {bolge} bölge)', cok: true },
@@ -2116,6 +2117,13 @@
       var t = String(o[k]).replace(/\s+/g, ' '); return { f: k, ad: k + ': ' + (t.length > 40 ? t.slice(0, 38) + '…' : t), cok: t.length > 60 };
     });
   }
+  // Sanal hasta (#seslab/sanalhasta, seslab/sanal.js): ortak yazılar icerik/sl.sanal, vakalar sl.sanal.vaka.<id>.
+  // Alanlar veriden kendiliğinden çıkarılır; pencerede başlık yazının başı, uzun yazılar çok satırlı.
+  function slSanalAlan(o) {
+    return Object.keys(o).filter(function (k) { return typeof o[k] === 'string' && k !== 'key' && k !== 'id'; }).map(function (k) {
+      var t = String(o[k]).replace(/\s+/g, ' '); return { f: k, ad: k + ': ' + (t.length > 40 ? t.slice(0, 38) + '…' : t), cok: t.length > 60 };
+    });
+  }
   function slDagAlan(o) { return SL_DAG_SAHNE.filter(function (a) { return a.f in o; }); }
   if (SL) {
     SL.sahneler.forEach(function (b) { b.key = 'sl.sahne.' + b.id; editable(b, ['ad', 'aciklama']); });
@@ -2151,6 +2159,11 @@
       SL.vestib.key = 'sl.vestib'; SL.vestib.alan = slVsAlan(SL.vestib); editable(SL.vestib, SL.vestib.alan.map(function (a) { return a.f; }));
       SL_VS_GRUP.forEach(function (g) { SL.vestib[g].forEach(function (o) { o.key = 'sl.vestib.' + g + '.' + o.id; o.alan = slVsAlan(o); editable(o, o.alan.map(function (a) { return a.f; })); }); });
     }
+    if (SL.sanal) {
+      SL.sanal.key = 'sl.sanal'; SL.sanal.alan = slSanalAlan(SL.sanal); editable(SL.sanal, SL.sanal.alan.map(function (a) { return a.f; }));
+      SL.sanal.vakalar.forEach(function (o) { o.key = 'sl.sanal.vaka.' + o.id; o.alan = slSanalAlan(o); editable(o, o.alan.map(function (a) { return a.f; })); });
+    }
+    if (SL.kabin) { SL.kabin.key = 'sl.kabin'; SL.kabin.alan = slSanalAlan(SL.kabin); editable(SL.kabin, SL.kabin.alan.map(function (a) { return a.f; })); }
     if (SL.duyum) {
       SL.duyum.key = 'sl.duyum'; editable(SL.duyum, SL_DUY_ORTAK.map(function (a) { return a.f; }));
       ['om', 'ic', 'ki', 'an'].forEach(function (id) { var o = SL.duyum[id]; o.key = 'sl.duyum.' + id; editable(o, SL_DUY_DURUM.map(function (a) { return a.f; })); });
@@ -2195,6 +2208,13 @@
       gr.forEach(function (x) { var o = VS[x[0]].filter(function (b) { return b.id === x[1]; })[0]; var p2 = o && adminPart(o.key, o, o.alan, 'Bu seçeneğin yazılarını düzenle (' + o.ad + ')'); if (p2) yuva.appendChild(p2); });
       a = adminPart(VS.key, VS, VS.alan, 'Ortak yazıları düzenle (vestibüler testler)');
     }
+    else if (tur === 'sanal' && SL.sanal) {
+      var sv = SL.sanal.vakalar.filter(function (b) { return b.id === kimlik; })[0], a5 = sv && adminPart(sv.key, sv, sv.alan, 'Bu vakanın yazılarını düzenle (' + sv.ad + ')');
+      if (a5) yuva.appendChild(a5);
+      a = adminPart(SL.sanal.key, SL.sanal, SL.sanal.alan, 'Ortak yazıları düzenle (sanal hasta)');
+      var a6 = SL.kabin && adminPart(SL.kabin.key, SL.kabin, SL.kabin.alan, 'Kabin modu yazılarını düzenle');
+      if (a6) yuva.appendChild(a6);
+    }
     else if (tur === 'abr' && SL.abr && SL.abr[kimlik]) {
       var ab = SL.abr[kimlik], a4 = adminPart(ab.key, ab, SL_ABR_UYARAN, 'Bu sekmenin yazılarını düzenle');
       if (a4) yuva.appendChild(a4);
@@ -2212,10 +2232,10 @@
   // Seçim ekranı (kip yok) ya da laboratuvar (isitme/denge). Laboratuvar ilk seçimde kurulur; model o zaman iner.
   // Dağılma (dagilma) 3D modeli kullanmaz: ayrı kapta (#sl-dagilma) 2D animasyon; model indirilmez.
   function slKipGoster(kip) {
-    var dag = kip === 'dagilma', duy = kip === 'duyum', cor = kip === 'corti', amp = kip === 'ampulla', abr = kip === 'abr', olc = kip === 'olcer', gel = kip === 'gelisim', tmp = kip === 'timpan', ves = kip === 'vestibuler';
-    $('sl-secim').hidden = !!kip; $('sl-kok').hidden = !kip || dag || duy || cor || amp || abr || ves || tmp || olc || gel; $('sl-olcer').hidden = !olc; $('sl-gelisim').hidden = !gel; $('sl-timpan').hidden = !tmp; $('sl-vestib').hidden = !ves; $('sl-dagilma').hidden = !dag; $('sl-abr').hidden = !abr; $('sl-duyum').hidden = !duy; $('sl-corti').hidden = !cor; $('sl-ampulla').hidden = !amp;
+    var dag = kip === 'dagilma', duy = kip === 'duyum', cor = kip === 'corti', amp = kip === 'ampulla', abr = kip === 'abr', olc = kip === 'olcer', gel = kip === 'gelisim', tmp = kip === 'timpan', ves = kip === 'vestibuler', san = kip === 'sanalhasta';
+    $('sl-secim').hidden = !!kip; $('sl-kok').hidden = !kip || dag || duy || cor || amp || abr || san || ves || tmp || olc || gel; $('sl-olcer').hidden = !olc; $('sl-gelisim').hidden = !gel; $('sl-timpan').hidden = !tmp; $('sl-vestib').hidden = !ves; $('sl-sanal').hidden = !san; $('sl-dagilma').hidden = !dag; $('sl-abr').hidden = !abr; $('sl-duyum').hidden = !duy; $('sl-corti').hidden = !cor; $('sl-ampulla').hidden = !amp;
     var ad = $('sl-kip-ad'), M = SL ? SL.metinler : {};
-    ad.hidden = !kip; ad.textContent = olc ? $('sl-olcer-ad').textContent : gel ? $('sl-gelisim-ad').textContent : tmp ? $('sl-timpan-ad').textContent : ves ? $('sl-vestib-ad').textContent : abr ? $('sl-abr-ad').textContent : dag ? $('sl-dagilma-ad').textContent : duy ? $('sl-duyum-ad').textContent : cor ? $('sl-corti-ad').textContent : amp ? $('sl-ampulla-ad').textContent : kip === 'denge' ? (M.modDenge || 'Denge') : kip ? (M.modIsitme || 'İşitme') : '';
+    ad.hidden = !kip; ad.textContent = olc ? $('sl-olcer-ad').textContent : gel ? $('sl-gelisim-ad').textContent : tmp ? $('sl-timpan-ad').textContent : ves ? $('sl-vestib-ad').textContent : san ? $('sl-sanal-ad').textContent : abr ? $('sl-abr-ad').textContent : dag ? $('sl-dagilma-ad').textContent : duy ? $('sl-duyum-ad').textContent : cor ? $('sl-corti-ad').textContent : amp ? $('sl-ampulla-ad').textContent : kip === 'denge' ? (M.modDenge || 'Denge') : kip ? (M.modIsitme || 'İşitme') : '';
     if (!dag && slG) slG.durdur();
     if (!abr && slB) slB.durdur();
     if (!olc && slO) slO.durdur();
@@ -2225,8 +2245,8 @@
     if (!ves && slV) slV.durdur();
     if (!cor && slC) slC.durdur();
     if (!amp && slA) slA.durdur();
-    if (!kip || dag || duy || cor || amp || abr || tmp || olc || gel) { if (sl) sl.durdur(); }
-    if (!kip || dag || duy || cor || amp || abr || ves) { if (sl) sl.durdur(); }
+    if (!san && slS) slS.durdur();
+    if (!kip || dag || duy || cor || amp || abr || san || ves || tmp || olc || gel) { if (sl) sl.durdur(); }
     if (!kip) return;
     if (amp) {   // Ampulla (korti/ampulla3d.js -> Ampulla3D.kurAnim); yapılar 3D modelle ortak (icerik/ampulla3d.yapi.<id>)
       if (!slA && AMV && AMV.anim && window.Ampulla3D) slA = window.Ampulla3D.kurAnim($('sl-ampulla'), { veri: { genel: AMV.anim.genel, gruplar: AMV.gruplar, yapilar: AMV.yapilar, metinler: AMV.anim.metinler }, kartEki: amAnimKartEki });
@@ -2261,6 +2281,11 @@
       if (slV) slV.goster();
       return;
     }
+    if (san) {   // Sanal hasta (seslab/sanal.js): 3D modeli kullanmaz
+      if (!slS && SL && SL.sanal && window.SesLabSanal && window.MaskelemeKural) slS = window.SesLabSanal.kur($('sl-sanal'), { veri: SL, kartEki: slKartEki });
+      if (slS) slS.goster();
+      return;
+    }
     if (abr) {   // ABR uyaranları (seslab/abr.js): 2D, 3D modeli kullanmaz
       if (!slB && SL && SL.abr && window.SesLabAbr) slB = window.SesLabAbr.kur($('sl-abr'), { veri: SL, kartEki: slKartEki });
       if (slB) slB.goster();
@@ -2285,6 +2310,8 @@
     if (SL.abr) { applyOv(SL.abr.key, SL.abr); SL_ABR_ID.forEach(function (id) { applyOv(SL.abr[id].key, SL.abr[id]); }); }
     if (SL.olcer) applyOv(SL.olcer.key, SL.olcer);
     if (SL.vestib) { applyOv(SL.vestib.key, SL.vestib); SL_VS_GRUP.forEach(function (g) { SL.vestib[g].forEach(function (o) { applyOv(o.key, o); }); }); }
+    if (SL.sanal) { applyOv(SL.sanal.key, SL.sanal); SL.sanal.vakalar.forEach(function (o) { applyOv(o.key, o); }); }
+    if (SL.kabin) applyOv(SL.kabin.key, SL.kabin);
     if (SL.duyum) { applyOv(SL.duyum.key, SL.duyum); ['om', 'ic', 'ki', 'an'].forEach(function (id) { applyOv(SL.duyum[id].key, SL.duyum[id]); }); }
     if (sl) sl.yenile();
     if (slG) slG.yenile();
@@ -2294,6 +2321,7 @@
     if (slT) slT.yenile();
     if (slD) slD.yenile();
     if (slV) slV.yenile();
+    if (slS) slS.yenile();
     if (slC) slC.yenile();
     if (slA) slA.yenile();
   }
