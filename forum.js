@@ -101,9 +101,23 @@
   function U() { return window.OdyoUye || null; }
   function uye() { var u = U(); return u ? u.kim() : null; }
   function askida() { var u = U(); return !!(u && u.askida && u.askida()); }
+  // Moderatör (2026-12-07, moderatorler/{uid}): yönetici gibi gizler, siler, şikâyetleri görür. Hız/bağlantı muafiyeti yalnızca yöneticide.
+  function moderator() { var u = U(); return !!(u && u.moderator && u.moderator()); }
+  function yetkili() { return yonetici || moderator(); }
+  // Rozet için moderatör listesi (herkese açık; yalnızca ad) ve yönetici
+  var MODLAR = {}, modlarDin = null;
+  function modlarDinle() {
+    if (!db || modlarDin) return;
+    modlarDin = db.collection('moderatorler').limit(200).onSnapshot(function (s) { MODLAR = {}; s.docs.forEach(function (d) { MODLAR[d.id] = true; }); ciz(); }, function () {});
+  }
+  function rolRozet(uid) {
+    if (uid && uid === window.ODYOBOT_ADMIN_UID) return h('span', 'fr-rozet fr-rol', M('rozetYonetici'));
+    if (uid && MODLAR[uid]) return h('span', 'fr-rozet fr-rol', M('rozetMod'));
+    return null;
+  }
   function engelli() { var u = U(), p = u && u.profil(); return (p && p.engelli) || {}; }
   // Görünür mü: gizlenmemiş (yönetici hepsini görür), engellenmemiş, şikâyet eşiğini aşmamış (yazarı ve yönetici yine görür)
-  function gorunur(x) { return x && (!x.gizli || yonetici) && !engelli()[x.yazarId] && (!incelemede(x) || yonetici || benim(x)); }
+  function gorunur(x) { return x && (!x.gizli || yetkili()) && !engelli()[x.yazarId] && (!incelemede(x) || yetkili() || benim(x)); }
   function benim(x) { var u = uye(); return !!(u && x && x.yazarId === u.uid); }
   function yazabilir() { var u = U(); return !!(u && u.kim() && u.dogrulandi() && u.hazir() && (acik || yonetici) && !askida()); }
   // Hata yazısı: izin reddi (çoğu zaman eski giriş kimliği) ile bağlantı sorununu ayırır
@@ -136,7 +150,7 @@
     }, function () {}));
   }
   function sikayetDinle() {
-    if (!db || !yonetici || sikayetDin) return;
+    if (!db || !yetkili() || sikayetDin) return;
     sikayetDin = db.collection('sikayetler').orderBy('olusturma', 'desc').limit(100).onSnapshot(function (s) {
       sikayetler = s.docs.map(function (d) { var v = d.data() || {}; v.id = d.id; return v; }); if (gorunum().tur === 'liste') ciz();
     }, function () {});
@@ -173,18 +187,19 @@
   function yazarSatir(x) {
     var s = h('div', 'fr-yazar');
     s.appendChild(h('span', 'fr-ad', yazarAdi(x)));
+    var rr = rolRozet(x.yazarId); if (rr) s.appendChild(rr);
     var pr = PROFIL[x.yazarId], r = pr && pr.silinmis ? '' : rozet(pr ? pr.meslek : x.yazarMeslek); if (r) s.appendChild(h('span', 'fr-rozet', r));
     var ar = pr && !pr.silinmis ? alanRozet(pr.alan) : ''; if (ar) s.appendChild(h('span', 'fr-rozet fr-alan', ar));
     var tz = h('span', 'fr-tarih', zamanOnce(x.olusturma) + (x.guncelleme && x.guncelleme > x.olusturma + 60000 ? ' · ' + M('duzenlendi') : '')); tz.title = tarih(x.olusturma);
     s.appendChild(tz);
     if (x.gizli) s.appendChild(h('span', 'fr-gizli-et', M('gizliEtiket')));
-    if (incelemede(x)) { var ie = h('span', 'fr-gizli-et', M('incelemede') + (yonetici ? ' · ' + (x.sikayetSayisi || 0) : '')); ie.title = M('incelemedeNot'); s.appendChild(ie); }
+    if (incelemede(x)) { var ie = h('span', 'fr-gizli-et', M('incelemede') + (yetkili() ? ' · ' + (x.sikayetSayisi || 0) : '')); ie.title = M('incelemedeNot'); s.appendChild(ie); }
     return s;
   }
   function yazmaUyari() {
     var u = U(), k = h('div', 'fr-uyari');
     if (!u || !u.kim()) { k.appendChild(h('span', null, M('girisGerekli') + ' ')); var a = h('a', 'linkbtn', M('girisYap')); a.href = '#giris'; k.appendChild(a); }
-    else if (askida()) k.textContent = M('askida');
+    else if (askida()) { var bt = U().askiBitis ? U().askiBitis() : 0; k.textContent = M('askida') + (bt ? ' ' + M('askidaSure').replace('{t}', tarih(bt)) : ''); }
     else if (!u.dogrulandi()) k.textContent = M('dogrulaGerekli');
     else if (!u.hazir()) k.textContent = M('yukleniyor');
     return k;
@@ -221,7 +236,7 @@
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', sirala === p[0] ? 'true' : 'false'); sr.appendChild(b);
     });
     kap.appendChild(sr);
-    if (yonetici && sikayetler.length) { var sp = h('a', 'fr-uyari fr-panel-bag', M('sikayetPanel').replace('{n}', sikayetler.length)); sp.href = '#yonetim/topluluk'; kap.appendChild(sp); }
+    if (yetkili() && sikayetler.length) { var sp = h('a', 'fr-uyari fr-panel-bag', M('sikayetPanel').replace('{n}', sikayetler.length)); sp.href = '#yonetim/topluluk'; kap.appendChild(sp); }
     var gor = gorTum.filter(function (x) { return !suzgec || x.kategori === suzgec; });
     if (sirala === 'cevapsiz') gor = gor.filter(function (x) { return !(x.cevapSayisi > 0); });
     if (sirala === 'aktif') gor = gor.slice().sort(function (a, b) { return Math.max(b.sonCevap || 0, b.olusturma || 0) - Math.max(a.sonCevap || 0, a.olusturma || 0); });
@@ -246,6 +261,7 @@
       var on = (x.metin || '').replace(/\s+/g, ' ').slice(0, 160); orta.appendChild(h('span', 'fr-ozet', on + ((x.metin || '').length > 160 ? '…' : '')));
       var alt = h('span', 'fr-konu-alt');
       alt.appendChild(h('span', 'fr-ad', yazarAdi(x)));
+      var rr2 = rolRozet(x.yazarId); if (rr2) alt.appendChild(rr2);
       var pr = PROFIL[x.yazarId], r = pr && pr.silinmis ? '' : rozet(pr ? pr.meslek : x.yazarMeslek); if (r) alt.appendChild(h('span', 'fr-rozet', r));
       var son = sirala === 'aktif' && x.sonCevap > (x.olusturma || 0);
       var z = h('span', 'fr-tarih', (son ? M('sonCevap') + ' ' : '') + zamanOnce(son ? x.sonCevap : x.olusturma)); z.title = tarih(son ? x.sonCevap : x.olusturma); alt.appendChild(z);
@@ -271,7 +287,7 @@
       if (tur === 'gonderi') { var e = h('a', 'linkbtn', M('duzenle')); e.href = '#topluluk/duzenle/' + encodeURIComponent(x.id); bar.appendChild(e); }
       else bar.appendChild(btn('linkbtn', M('duzenle'), function () { cevapDuzenle(x); }));
     }
-    if (benim(x) || yonetici || (tur === 'cevap' && gonderi && benim(gonderi))) bar.appendChild(btn('linkbtn danger', M('sil'), function () { tur === 'gonderi' ? gonderiSil(x) : cevapSil(x); }));
+    if (benim(x) || yetkili() || (tur === 'cevap' && gonderi && benim(gonderi))) bar.appendChild(btn('linkbtn danger', M('sil'), function () { tur === 'gonderi' ? gonderiSil(x) : cevapSil(x); }));
     if (!benim(x)) {
       bar.appendChild(btn('linkbtn', M('sikayetEt'), function () { sikayetEt(x, tur); }));
       bar.appendChild(btn('linkbtn', M('engelle'), function () {
@@ -279,7 +295,7 @@
         U().engelle(x.yazarId, yazarAdi(x)).then(function () { bildirim(M('engellendi')); if (tur === 'gonderi') location.hash = '#topluluk'; else ciz(); });
       }));
     }
-    if (yonetici) bar.appendChild(btn('linkbtn', x.gizli ? M('goster') : M('gizle'), function () { gizliYap(x, tur, !x.gizli); }));
+    if (yetkili()) bar.appendChild(btn('linkbtn', x.gizli ? M('goster') : M('gizle'), function () { gizliYap(x, tur, !x.gizli); }));
     return bar;
   }
   function cizDetay(id) {
@@ -386,7 +402,7 @@
     if (!kok) return;
     var g = gorunum();
     if (g.tur === 'yok') return;
-    var goster = acik || yonetici;
+    var goster = acik || yetkili();
     $('topluluk-yakinda').hidden = goster; kok.hidden = !goster;
     $('fr-ust-bas').hidden = goster && g.tur !== 'liste';
     $('fr-alt-bas').hidden = !(goster && g.tur !== 'liste');
@@ -473,12 +489,16 @@
   }
 
   /* ---------- olaylar ---------- */
-  function dbBaglan(d) { if (db || !d) return; db = d; listeDinle(); sikayetDinle(); modDinle(); kendimDinle(); ciz(); }
+  function dbBaglan(d) { if (db || !d) return; db = d; listeDinle(); sikayetDinle(); modlarDinle(); modDinle(); kendimDinle(); ciz(); }
   window.addEventListener('odyo:askida', function () { ciz(); });
+  window.addEventListener('odyo:moderator', function () {
+    if (!yetkili() && sikayetDin) { try { sikayetDin(); } catch (x) {} sikayetDin = null; sikayetler = []; }
+    sikayetDinle(); ciz();
+  });
   window.addEventListener('odyo:db', function (e) { dbBaglan(e.detail); });
   window.addEventListener('odyo:yetki', function (e) {
     yonetici = !!e.detail;
-    if (!yonetici && sikayetDin) { try { sikayetDin(); } catch (x) {} sikayetDin = null; sikayetler = []; }
+    if (!yetkili() && sikayetDin) { try { sikayetDin(); } catch (x) {} sikayetDin = null; sikayetler = []; }
     sikayetDinle(); ciz();
   });
   window.addEventListener('odyo:uyelik', function (e) { acik = !!e.detail; ciz(); });

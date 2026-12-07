@@ -124,14 +124,30 @@
     }, 400);
   }
   // Askıya alma (yasaklar/{uid}): askıdaki üye okuyabilir ama yazamaz; forum.js yazma alanı yerine uyarı gösterir.
-  var askida = false, askiDin = null;
+  // 2026-12-07: askının süresi olabilir (bitis, ms; 0/yok = süresiz uzaklaştırma). Süre dolunca kendiliğinden kalkar (kural da öyle).
+  // Moderatörlük (moderatorler/{uid}): forum.js ve yonetim.js 'odyo:moderator' olayını dinler.
+  var askida = false, askiDin = null, askiBitis = 0, askiZ = null, moderator = false, modDin = null;
+  function askiHaber() { try { window.dispatchEvent(new CustomEvent('odyo:askida', { detail: askida })); } catch (e) {} }
   function askiDinle() {
     if (askiDin) { try { askiDin(); } catch (e) {} askiDin = null; }
-    var onceki = askida; askida = false;
-    if (db && uye) askiDin = db.collection('yasaklar').doc(uye.uid).onSnapshot(function (s) {
-      askida = !!s.exists; try { window.dispatchEvent(new CustomEvent('odyo:askida', { detail: askida })); } catch (e) {}
-    }, function () { askida = false; });
-    if (onceki) try { window.dispatchEvent(new CustomEvent('odyo:askida', { detail: false })); } catch (e) {}
+    if (modDin) { try { modDin(); } catch (e) {} modDin = null; }
+    clearTimeout(askiZ);
+    var onceki = askida, oncekiMod = moderator; askida = false; askiBitis = 0; moderator = false;
+    if (db && uye) {
+      askiDin = db.collection('yasaklar').doc(uye.uid).onSnapshot(function (s) {
+        var v = s.exists ? (s.data() || {}) : null;
+        askiBitis = v && typeof v.bitis === 'number' ? v.bitis : 0;
+        askida = !!v && (!askiBitis || askiBitis > Date.now());
+        clearTimeout(askiZ);
+        if (askida && askiBitis) askiZ = setTimeout(function () { askida = false; askiHaber(); }, Math.min(askiBitis - Date.now() + 1000, 2147483000));
+        askiHaber();
+      }, function () { askida = false; });
+      modDin = db.collection('moderatorler').doc(uye.uid).onSnapshot(function (s) {
+        moderator = !!s.exists; try { window.dispatchEvent(new CustomEvent('odyo:moderator', { detail: moderator })); } catch (e) {}
+      }, function () { moderator = false; });
+    }
+    if (onceki) askiHaber();
+    if (oncekiMod) try { window.dispatchEvent(new CustomEvent('odyo:moderator', { detail: false })); } catch (e) {}
   }
   window.addEventListener('odyo:favori', function () { kaydet(false); });
   window.addEventListener('odyo:sozluk-durum', function () { kaydet(false); });
@@ -165,7 +181,8 @@
     kim: function () { return uye; }, hazir: function () { return profilHazir; }, dogrulandi: dogrulandi, kayitAcik: function () { return kayitAcik; },
     profil: function () { return profil ? { ad: profil.ad, meslek: profil.meslek, alan: profil.alan, engelli: Object.assign({}, profil.engelli) } : null; },
     meslekRozet: meslekRozet, meslekAd: meslekAd, alanAd: alanAd,
-    engelle: engelle, engelKaldir: engelKaldir, kimlikTazele: kimlikTazele, askida: function () { return askida; }
+    engelle: engelle, engelKaldir: engelKaldir, kimlikTazele: kimlikTazele, askida: function () { return askida; }, askiBitis: function () { return askida ? askiBitis : 0; },
+    moderator: function () { return moderator; }
   };
 
   /* ---------- ekran ---------- */

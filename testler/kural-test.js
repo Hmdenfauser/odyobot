@@ -2,7 +2,7 @@
 // firebase-tools, @firebase/rules-unit-testing, firebase (ayrı bir geçici klasöre kurulur; CLAUDE.md §4 "Kural testi").
 // Çalıştırma: o klasörde firebase.json + firestore.rules kopyası ile
 //   npx firebase emulators:exec --only firestore --project demo-odyobot "node kural-test.js firestore.rules"
-// 2026-12-01: 60/60 geçti (meslek/alan dahil).
+// 2026-12-01: 60/60 geçti (meslek/alan dahil). 2026-12-07: moderatör, süreli askı, Kütüphane sırası eklendi.
 const fs = require('fs');
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
 const { doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, writeBatch, collection, serverTimestamp, increment, Timestamp } = require('firebase/firestore');
@@ -117,6 +117,58 @@ async function dene(ad, beklenen, fn) {
   await dene("özet: alan", true, () => setDoc(doc(taze, "uyeOzet/" + yeniUid), ozet({ meslek: "dkt", alan: "pediatrik" }), { merge: true }));
   await dene("özet: geçersiz alan", false, () => setDoc(doc(taze, "uyeOzet/" + yeniUid), ozet({ alan: "x" }), { merge: true }));
   await dene("gönderi: yeni meslek rozeti", true, () => yaz(kim("eski5"), "eski5", "m1", Object.assign(gonderi("eski5", "Meslek", "Metin"), { yazarMeslek: "tipogrenci" })));
+  // Moderatör ve süreli askı (2026-12-07)
+  await env.withSecurityRulesDisabled(async (c) => {
+    const d = c.firestore();
+    await setDoc(doc(d, 'forum/g2'), { kategori: 'ders', baslik: 'İkinci', metin: 'Metin', yazarId: 'eski1', yazarAd: 'e1', yazarMeslek: '', olusturma: simdi, guncelleme: simdi, cevapSayisi: 0, sonCevap: 0, gizli: false });
+    await setDoc(doc(d, 'forum/g2/cevaplar/c9'), { metin: 'Cevap', yazarId: 'eski1', yazarAd: 'e1', yazarMeslek: '', olusturma: simdi, guncelleme: simdi, gizli: false });
+    await setDoc(doc(d, 'yasaklar/suresi'), { neden: 'x', ad: 'suresi', olusturma: simdi - 3 * gun, bitis: simdi - gun, rol: 'yonetici' });
+    await setDoc(doc(d, 'uyeOzet/suresi'), { ad: 'suresi', meslek: '', eposta: 'suresi@x.com', dogrulandi: true, saglayici: 'password', olusturma: Timestamp.fromMillis(simdi - 9 * gun), sonGiris: Timestamp.fromMillis(simdi) });
+    await setDoc(doc(d, 'yasaklar/yonask'), { neden: 'x', ad: 'yonask', olusturma: simdi, bitis: 0, rol: 'yonetici' });
+  });
+  const mo = kim('modci'), mo2 = kim('modci2');
+  await dene('mod: üye kendini moderatör yapamaz', false, () => setDoc(doc(kim('modci'), 'moderatorler/modci'), { ad: 'M', olusturma: Date.now() }));
+  await dene('mod: yönetici atar', true, () => setDoc(doc(ad, 'moderatorler/modci'), { ad: 'Mod', olusturma: Date.now() }));
+  await dene('mod: yönetici ikinci moderatörü atar', true, () => setDoc(doc(ad, 'moderatorler/modci2'), { ad: 'Mod2', olusturma: Date.now() }));
+  await dene('mod: yönetici kendini atayamaz (gereksiz)', false, () => setDoc(doc(ad, 'moderatorler/' + ADMIN), { ad: 'Y', olusturma: Date.now() }));
+  await dene('mod: fazladan alan', false, () => setDoc(doc(ad, 'moderatorler/eski5'), { ad: 'X', olusturma: Date.now(), eposta: 'a@b.c' }));
+  await dene('mod: liste herkese açık', true, () => getDocs(collection(env.unauthenticatedContext().firestore(), 'moderatorler')));
+  await dene('mod: şikâyetleri okur', true, () => getDocs(collection(mo, 'sikayetler')));
+  await dene('mod: şikâyet kapatır (siler)', true, () => deleteDoc(doc(mo, 'sikayetler/g1_eski1')));
+  await dene('mod: gönderiyi gizler', true, () => updateDoc(doc(mo, 'forum/g2'), { gizli: true }));
+  await dene('mod: gönderi metnini değiştiremez', false, () => updateDoc(doc(mo, 'forum/g2'), { metin: 'değişti' }));
+  await dene('mod: cevabı gizler', true, () => updateDoc(doc(mo, 'forum/g2/cevaplar/c9'), { gizli: true }));
+  await dene('mod: cevabı siler', true, () => deleteDoc(doc(mo, 'forum/g2/cevaplar/c9')));
+  await dene('mod: üye listesini (e-posta) okuyamaz', false, () => getDocs(collection(mo, 'uyeOzet')));
+  await dene('mod: geri bildirimleri okuyamaz', false, () => getDocs(collection(mo, 'geribildirim')));
+  await dene('mod: ayar yazamaz', false, () => setDoc(doc(mo, 'ayar/moderasyon'), { kufurler: [] }));
+  await dene('mod: içerik yazamaz', false, () => setDoc(doc(mo, 'icerik/x'), { alanlar: {} }));
+  await dene('mod: askıları okur', true, () => getDocs(collection(mo, 'yasaklar')));
+  const askV = (gunSay, ek) => Object.assign({ neden: 'n', ad: 'a', olusturma: Date.now(), bitis: Date.now() + gunSay * gun, veren: 'modci', rol: 'mod' }, ek || {});
+  await dene('mod: 7 gün askı verir', true, () => setDoc(doc(mo, 'yasaklar/eski5'), askV(7)));
+  await dene('mod: 8 gün veremez', false, () => setDoc(doc(mo, 'yasaklar/eski5'), askV(8)));
+  await dene('mod: süresiz veremez', false, () => setDoc(doc(mo, 'yasaklar/eski5'), askV(0, { bitis: 0 })));
+  await dene('mod: rolü yönetici yazamaz', false, () => setDoc(doc(mo, 'yasaklar/eski5'), askV(3, { rol: 'yonetici' })));
+  await dene('mod: başkası adına (veren) yazamaz', false, () => setDoc(doc(mo, 'yasaklar/eski5'), askV(3, { veren: ADMIN })));
+  await dene('mod: yöneticiyi askıya alamaz', false, () => setDoc(doc(mo, 'yasaklar/' + ADMIN), askV(1)));
+  await dene('mod: başka moderatörü askıya alamaz', false, () => setDoc(doc(mo, 'yasaklar/modci2'), askV(1)));
+  await dene('mod: kendini askıya alamaz', false, () => setDoc(doc(mo, 'yasaklar/modci'), askV(1)));
+  await dene('mod: yöneticinin askısını değiştiremez', false, () => setDoc(doc(mo, 'yasaklar/yonask'), askV(1)));
+  await dene('mod: yöneticinin askısını kaldıramaz', false, () => deleteDoc(doc(mo, 'yasaklar/yonask')));
+  await dene('mod: başka modun askısını kaldırır', true, () => deleteDoc(doc(mo2, 'yasaklar/eski5')));
+  await dene('askı: modun verdiği askıda üye yazamaz', true, () => setDoc(doc(mo, 'yasaklar/eski5'), askV(2)));
+  await dene('askı: modun askısındaki üye gönderi', false, () => yaz(kim('eski5'), 'eski5', 'm2', gonderi('eski5', 'Deneme', 'Metin')));
+  await dene('askı: süresi dolan üye yazar', true, () => yaz(kim('suresi'), 'suresi', 's1', gonderi('suresi', 'Döndüm', 'Metin')));
+  await dene('askı: yönetici süresiz verir', true, () => setDoc(doc(ad, 'yasaklar/eski3'), { neden: 'x', ad: 'e3', olusturma: Date.now(), bitis: 0, veren: ADMIN, rol: 'yonetici' }));
+  await dene('askı: yönetici rol "mod" yazamaz', false, () => setDoc(doc(ad, 'yasaklar/eski3'), { neden: 'x', ad: 'e3', olusturma: Date.now(), bitis: 0, veren: ADMIN, rol: 'mod' }));
+  await dene('askı: süresiz askıdaki yazamaz', false, () => yaz(e3, 'eski3', 'p11', gonderi('eski3', 'Deneme', 'Metin')));
+  await dene('askı: yönetici modun askısını kaldırır', true, () => deleteDoc(doc(ad, 'yasaklar/eski5')));
+  await dene('mod: kaldırılınca yetkisi gider', true, () => deleteDoc(doc(ad, 'moderatorler/modci2')));
+  await dene('mod: eski mod şikâyet okuyamaz', false, () => getDocs(collection(mo2, 'sikayetler')));
+  await dene('ayar/kutuphane: yönetici yazar', true, () => setDoc(doc(ad, 'ayar/kutuphane'), { sira: ['#sozluk', '#notlar'], guncelleme: Date.now() }));
+  await dene('ayar/kutuphane: mod yazamaz', false, () => setDoc(doc(mo, 'ayar/kutuphane'), { sira: [] }));
+  await dene('ayar/kutuphane: herkes okur', true, () => getDoc(doc(env.unauthenticatedContext().firestore(), 'ayar/kutuphane')));
+
   // Eski özellikler bozulmadı
   await dene('profil yazma', true, () => setDoc(doc(e1, 'profiller/eski1'), { ad: 'E1', meslek: 'odyolog' }));
   await dene('duyuru okuma herkese', true, () => getDocs(collection(env.unauthenticatedContext().firestore(), 'duyurular')));
