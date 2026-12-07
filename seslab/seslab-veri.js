@@ -213,6 +213,53 @@ window.SESLAB_VERI = {
   },
   frekanslar: [125, 250, 500, 1000, 2000, 4000, 8000],
   sesDuzeyi: 0.06,   // Web Audio kazancı (0–1); bilerek düşük
+  /* Sanal hasta (#seslab/sanalhasta, seslab/sanal.js; 2026-12-07). Cümle–kaynak listesi:
+     [L3] Odyolojide Laboratuvar Uygulamaları ders notu "ODY 104, 3. hafta" (Gazi ODY1 Bahar): yönerge, kırmızı kulaklık sağa / mavi sola,
+          daha iyi işittiği kulaktan başlanır, 1000 Hz'den başlayıp 2000–8000, ilk kulakta 1000 Hz tekrar, sonra 500–250 Hz; iki frekans arası
+          25 dB ve üstü fark varsa ara frekanslar; Modified Hughson-Westlake: normal düşünülüyorsa ilk uyaran 30 dB HL, yanıt yoksa 15–20 dB artırım,
+          yanıt alınınca 10 dB azaltım, 5 dB artırarak çıkılır; uyaranlar arası süre değiştirilmeli (şartlanma); uyaran 300 ms–3 sn, kesikli;
+          her şiddette uyaran bir kez; çıkışlardaki uyaranların en az %50'sine yanıt alınan en düşük düzey eşik; yanlış pozitif / negatif yanıtlar;
+          kemik yolunda kulaklar arası azalma 0 dB; hava yolu farkı 40 dB ve üstünde iyi kulak maskelenir; insert kulaklık ~20 dB daha fazla IA.
+     [K6] Katz, Temel Klinik Odyoloji 7. baskı, Bölüm 6 (maskeleme-kural.js, proje sahibince doğrulandı 2026-11-10): KAA değerleri, başlangıç
+          maskeleme = karşı kulak hava eşiği + 10 dB (+ tıkanma etkisi), kemikte ABG ≥ 15 dB, en çok = TK kemik + KAA − 5, plato 3 artış (15 dB).
+     Vakalar kurgusaldır (öğretim için üretildi); gerçek hasta verisi değildir. Hastanın yanıt modeli şematiktir. */
+  sanal: {
+    giris: 'Sanal odyometre başında bir hasta var. Gerçek eşiklerini bilmiyorsun: tonu ver, hastanın yanıtına göre şiddeti değiştir, eşiği bul ve odyograma işaretle. Gerektiğinde karşı kulağı maskele. Bitirince "Kontrol et" ile sonucunu gör.',
+    vakaSec: 'Vaka', kulaklikSec: 'Kulaklık', kulakUstu: 'Kulak üstü', insert: 'Insert',
+    vakalar: [
+      { id: 'v1', ad: 'Vaka 1', kisa: '24 yaş, işe giriş taraması', tani: 'Normal işitme', aciklama: 'İki kulakta da bütün frekanslarda eşikler normal sınırlarda. Maskeleme gerekmez.' },
+      { id: 'v2', ad: 'Vaka 2', kisa: '58 yaş, sağda ani işitme kaybı öyküsü', tani: 'Sağda ileri derecede sensörinöral işitme kaybı, sol normal', aciklama: 'Sağ kulağın maskesiz hava yolu eşikleri, sol kulağın kemik yolu eşiğinin kulaklar arası azalma kadar üstünde bir "gölge eğri" verir: ses sol kulakta duyulur. Sağ hava ve kemik yolu maskeleme ile ölçülmelidir.' },
+      { id: 'v3', ad: 'Vaka 3', kisa: '7 yaş, solda kulak ağrısı geçirmiş', tani: 'Solda iletim tipi işitme kaybı, sağ normal', aciklama: 'Sol kulakta hava-kemik aralığı var. Maskesiz kemik yolu iyi kulağı (sağı) ölçer; sol kemik yolu için sağ kulak maskelenmelidir. Sol hava yolu eşiği ile sağ kemik yolu eşiği arasındaki fark kulaklar arası azalmaya ulaşan frekanslarda (supra-aural kulaklıkta 40 dB) hava yolu da maskeli ölçülür.' },
+      { id: 'v4', ad: 'Vaka 4', kisa: '66 yaş, iki kulakta yıllardır akıntı', tani: 'İki taraflı mikst tip işitme kaybı', aciklama: 'İki kulakta da hava-kemik aralığı var; kemik yolu her iki tarafta maskeli ölçülmelidir. Supra-aural kulaklıkta bazı frekanslarda maskeleme ikilemine yaklaşılır; insert kulaklık kulaklar arası azalmayı artırır.' },
+      { id: 'v5', ad: 'Vaka 5', kisa: '45 yaş, fabrikada 20 yıl çalışmış', tani: 'İki taraflı yüksek frekans sensörinöral kayıp (4000 Hz çentiği)', aciklama: 'Eşikler 4000 Hz\'de belirgin düşer, 8000 Hz\'de kısmen düzelir. İki kulak birbirine yakın olduğu için maskeleme gerekmez.' }
+    ],
+    kanal1: 'Kanal 1 · Ton', kanal2: 'Kanal 2 · Maskeleme (karşı kulak)',
+    kulak: 'Kulak', yol: 'Yol', hava: 'Hava', kemik: 'Kemik', frekans: 'Frekans', siddet: 'Şiddet',
+    tonVer: 'Ton ver', maskeAc: 'Maskeleme açık', maskeKapali: 'Maskeleme kapalı', maskeDuzey: 'Gürültü (dB EM)',
+    hastaBekliyor: 'Hasta bekliyor', hastaBasti: 'Hasta düğmeye bastı', hastaYok: 'Yanıt yok', hastaBaslik: 'Hasta',
+    isaretle: 'Eşiği işaretle', nrIsaretle: 'Yanıt yok olarak işaretle', sil: 'Bu noktayı sil', kontrol: 'Kontrol et', yeniden: 'Vakayı baştan başlat',
+    rehber: 'Hughson-Westlake rehberi', rehberAcik: 'Rehberi göster',
+    rYanitVar: 'Yanıt var → şiddeti 10 dB azalt.',
+    rYanitYok: 'Yanıt yok → şiddeti 5 dB artır (ilk tonda yanıt yoksa 15–20 dB artırılır).',
+    rIlk: 'Normal işittiği düşünülüyorsa ilk ton 30 dB HL\'de verilir.',
+    rEsik: 'Bu şiddette çıkışlardaki tonların en az yarısına yanıt alındı: {db} dB eşik olabilir. Eşiği işaretle.',
+    rCihaz: 'Cihazın en yüksek şiddetinde yanıt yok: "Yanıt yok" olarak işaretleyebilirsin.',
+    gecmis: 'Son sunumlar', gecmisBos: 'Henüz ton verilmedi.',
+    maskeIpucu: 'Maskeleme gerekir mi?', maskeIpucuAc: 'Katz kuralına göre kontrol et',
+    mGerek: 'Maskeleme gerekir', mGerekmez: 'Maskeleme gerekmez', mBilinmez: 'Karar için karşı kulağın eşiği gerekli',
+    mBaslangic: 'Başlangıç: {db} dB EM', mEnCok: 'En çok: {db} dB EM', mPlato: 'Plato: maskeyi 5 dB artır; eşik 3 artışta (15 dB) değişmiyorsa maskeli eşik budur. Eşik yükselirse tonu 5 dB artır.',
+    sonuc: 'Sonuç', puan: '{dogru} / {toplam} nokta doğru', dogru: 'Doğru', yanlis: 'Yanlış', eksik: 'Ölçülmedi',
+    sGercek: 'gerçek eşik {db} dB', sMaskeGerek: 'maskeleme gerekiyordu', sMaskeGereksiz: 'maskeleme gerekmiyordu (yanlış değil)', sNr: 'gerçekte yanıt yok', sNrDegil: 'gerçekte yanıt var',
+    gercekGoster: 'Gerçek odyogramı göster', gercekGizle: 'Kendi odyogramıma dön', tani: 'Vaka', odyogramBaslik: 'Senin odyogramın', gercekBaslik: 'Gerçek odyogram',
+    yontemBaslik: 'Nasıl yapılır',
+    yontem: 'Hastaya yönerge verilir: "Sesi her duyduğunuzda, çok az duysanız bile düğmeye basın." Kırmızı kulaklık sağa, mavi kulaklık sola takılır; daha iyi işittiği kulaktan başlanır. 1000 Hz\'den başlanır, 2000, 4000, 8000 Hz ölçülür; ilk kulakta 1000 Hz tekrar edilir, sonra 500 ve 250 Hz. İki frekans arasında 25 dB ve üstü fark varsa ara frekanslara bakılır. Uyaran kesikli verilir; uyaranlar arası süre değiştirilir ki hasta şartlanmasın.',
+    yontemHW: 'Modified Hughson-Westlake: yanıt alınınca 10 dB azaltılır, yanıt alınana kadar 5 dB artırılır. Her şiddette ton bir kez verilir. Çıkışlarda verilen tonların en az %50\'sine yanıt alınan en düşük düzey eşiktir.',
+    yontemMaske: 'Hava yolunda bir kulağa verilen ses kafatası yoluyla karşı kokleaya ulaşabilir (kulaklar arası azalma; kemik yolunda 0 dB). Test kulağının hava yolu eşiği ile karşı kulağın kemik yolu eşiği arasındaki fark kulaklar arası azalmaya eşit ya da büyükse, kemik yolunda hava-kemik aralığı 15 dB ve üstündeyse karşı kulak maskelenir (Katz).',
+    kanallar: 'Kanal 1 tonu seçili kulağa verir; Kanal 2 açıkken karşı kulağa dar bant gürültü verilir.',
+    sinirNot: 'Bu sanal odyometrede hava yolu en çok 120, kemik yolu en çok 70 dB HL, gürültü en çok 110 dB EM verir.',
+    uyari: 'Vakalar kurgusaldır ve hastanın yanıtları şematik bir modelle üretilir (eşikte her zaman değil, çoğunlukla yanıt verir). Gerçek ölçümün yerini tutmaz.',
+    kaynakNot: 'Kaynak: Odyolojide Laboratuvar Uygulamaları ders notu (ODY 104, 3. hafta: saf ses odyometri, Modified Hughson-Westlake). Maskeleme kararları: Katz, Temel Klinik Odyoloji 7. baskı, Bölüm 6 (OdyoBOT maskeleme kurallarıyla aynı).'
+  },
   metinler: {
     canvasEtiketi: 'Ses laboratuvarı: hareketli orta ve iç kulak modeli',
     taraf: 'Sağ kulak',
