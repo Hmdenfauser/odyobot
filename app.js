@@ -2040,6 +2040,7 @@
     { f: 'durNormal', ad: 'Durum: normal' }, { f: 'durBozuk', ad: 'Durum: disfonksiyon' }, { f: 'durPatulos', ad: 'Durum: patulöz' },
     { f: 'eGrafik1', ad: 'Eğri: 1. başlangıç' }, { f: 'eGrafik2', ad: 'Eğri: 2. Valsalva sonrası' }, { f: 'eGrafik3', ad: 'Eğri: 3. Toynbee sonrası' }, { f: 'eOnce', ad: 'Eğri: önce' }, { f: 'eSonra', ad: 'Eğri: sonra' },
     { f: 'eZaman', ad: 'Grafik: zaman' }, { f: 'eAl', ad: 'Nefes al' }, { f: 'eVer', ad: 'Nefes ver' },
+    { f: 'eAdim', ad: 'Sahne: adım' }, { f: 'eTarama', ad: 'Sahne: timpanogram çiziliyor' }, { f: 'eSonuc', ad: 'Sahne: sonuç' }, { f: 'eSonucAlt', ad: 'Sahne: sonuç açıklaması' },
     { f: 'eValsalvaYap', ad: 'Valsalva sırasında yazı' }, { f: 'eToynbeeYap', ad: 'Toynbee sırasında yazı' }, { f: 'eNefesYap', ad: 'Patulöz testinde yazı' },
     { f: 'canvasKesit', ad: 'Ekran okuyucu: kesit', cok: true }, { f: 'canvasGrafik', ad: 'Ekran okuyucu: grafik', cok: true }, { f: 'canvasOstaki', ad: 'Ekran okuyucu: östaki', cok: true },
     { f: 'uyari', ad: 'Uyarı', cok: true }, { f: 'kaynakNot', ad: 'Kaynak', cok: true }];

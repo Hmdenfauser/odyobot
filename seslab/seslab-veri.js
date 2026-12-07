@@ -154,6 +154,7 @@ window.SESLAB_VERI = {
     eNefes: 'Nefes', eZaman: 'Zaman', eVer: 'Ver', eAl: 'Al',
     eValsalvaYap: 'Ağız ve burun kapalı, yanaklar şişirilir', eToynbeeYap: 'Burun kapalı, yutkunulur', eNefesYap: 'Hasta nefes alıp verir',
     canvasOstaki: 'Östaki testi canlandırması',
+    eAdim: 'Adım', eTarama: 'Timpanogram çiziliyor', eSonuc: 'Sonuç', eSonucAlt: 'Tepeleri karşılaştır: kaydı mı?',
     uyari: 'Örnek eğriler ve sayılar şematiktir; tek başına timpanometrinin tanısal değeri yoktur, diğer testlerle birlikte yorumlanır.',
     kaynakNot: 'Kaynaklar: Elektrofizyolojik Testler 2. ders (Timpanometri), Odyolojide Enstrümantasyon (Akustik İmmitansmetre), Odyolojiye Giriş (İmmitansmetri; Jerger 1970, Paradise 1976, Margolis ve Heller 1987).'
   },

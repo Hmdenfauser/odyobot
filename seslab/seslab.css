@@ -252,7 +252,15 @@
 .sl-tp-bler .sl-d-tus, .sl-tp-durumlar .sl-d-tus { padding: 6px 4px; font-size: 14px; }
 .sl-tp-testler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .sl-tp-kesit { display: block; width: 100%; aspect-ratio: 50 / 31; }
-.sl-tp-anlik { margin: 0; min-height: 1.5em; text-align: center; font: 600 14px/1.5 var(--font-body); color: var(--ink); }
+.sl-tp-adim { --adim-renk: var(--sl-tp-e1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; padding: 10px 14px;
+  border-radius: 14px; border: 2px solid var(--adim-renk); background: color-mix(in srgb, var(--adim-renk) 14%, var(--surface)); text-align: center; }
+.sl-tp-adim[hidden] { display: none; }
+.sl-tp-adim-no { font: 600 12px/1.2 var(--font-mono); color: var(--muted); letter-spacing: .02em; }
+.sl-tp-adim-ad { font: 700 20px/1.25 var(--font-display); color: var(--ink); }
+.sl-tp-adim-alt { font: 500 15px/1.35 var(--font-body); color: var(--ink); }
+.sl-tp-adim-yeni { animation: sl-tp-adim-gel .45s ease-out; }
+@keyframes sl-tp-adim-gel { from { transform: scale(.94); box-shadow: 0 0 0 6px color-mix(in srgb, var(--adim-renk) 35%, transparent); } to { transform: none; box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .sl-tp-adim-yeni { animation: none; } }
 .sl-tp-gcerceve { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
 .sl-tp-grafik { display: block; width: 100%; aspect-ratio: 50 / 29; }
 .sl-tp-kart { display: flex; flex-direction: column; gap: 8px; }

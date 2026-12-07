@@ -113,7 +113,9 @@
     var IP = window.SesLabIpucu, oynat = el('button', { type: 'button', 'class': 'sl-yuv' });
     var cerceve = el('div', { 'class': 'sl-g-sahne sl-tp-sahne' }, [cvK, el('div', { 'class': 'sl-sag-alt' }, [oynat])]);
     var grafikK = el('div', { 'class': 'sl-tp-gcerceve' }, [cvG]);
-    var anlik = el('p', { 'class': 'sl-tp-anlik' });   // östaki: o anda ne yapıldığı (manevra, nefes, hangi timpanogram)
+    // Östaki: animasyonun üstünde o anki sahne (adım sayısı, ad, ne yapıldığı); sahne değişince kısa bir vurguyla belirir
+    var aNo = el('span', { 'class': 'sl-tp-adim-no' }), aAd = el('strong', { 'class': 'sl-tp-adim-ad' }), aAlt = el('span', { 'class': 'sl-tp-adim-alt' });
+    var anlik = el('div', { 'class': 'sl-tp-adim', 'aria-live': 'polite' }, [aNo, aAd, aAlt]), anlikAnahtar = '';
     var oynatIp = IP ? IP.bagla(oynat, function () { return oynuyor ? T.duraklat : T.oynat; }) : null;
     oynat.addEventListener('click', function () {
       if (oynuyor) oynuyor = false; else { oynuyor = true; if (saat >= sure() - 0.05) saat = 0; }
@@ -130,7 +132,7 @@
     var kIp = el('p', { 'class': 'sl-tp-ipucu' }), kNot = el('p', { 'class': 'sl-tp-not' });
     [kB, kOzet, kDeger, kL, kIp, kNot].forEach(function (x) { kart.appendChild(x); });
     var uyari = el('p', { 'class': 'sl-g-uyari' }), kaynak = el('p', { 'class': 'sl-g-kaynak' }), duzen = el('div', { 'class': 'sl-tp-duzen' });
-    [sekmeler, giris, pTip, pOst, cerceve, anlik, grafikK, kart, uyari, kaynak, duzen].forEach(function (x) { kap.appendChild(x); });
+    [sekmeler, giris, pTip, pOst, anlik, cerceve, grafikK, kart, uyari, kaynak, duzen].forEach(function (x) { kap.appendChild(x); });
     kokEl.replaceChildren(kap);
 
     function tip() { for (var i = 0; i < T.tipler.length; i++) if (T.tipler[i].id === tipId) return T.tipler[i]; return T.tipler[0]; }
@@ -340,22 +342,28 @@
         c.beginPath(); c.moveTo(zarX, za); c.quadraticCurveTo(zarX + 2, cy + kh * 0.4, zarX + 3, cy + kh * 0.22); c.stroke();
       } else { c.beginPath(); c.moveTo(zarX, zu); c.quadraticCurveTo(umboX * 2 - zarX, cy, zarX, za); c.stroke(); }
       c.lineCap = 'butt';
-      // kemikçikler: malleus sapı umboda, başı yukarıda; inkus; stapes oval pencereye
-      var gx = sh === 'sert' ? 0.25 : sh === 'kopuk' ? 1 : 1, kayU = (umboX - zarX) * (sh === 'sert' ? 0.3 : 0.6);
-      var umb = { x: zarX + (umboX - zarX) * 0.5 + 2, y: cy }, mBas = { x: zarX + w * 0.05 + kayU * 0.4, y: ortaU + h * 0.07 };
-      var inG = { x: zarX + w * 0.11 + kayU * 0.4, y: ortaU + h * 0.075 }, inU = { x: zarX + w * 0.14 + kayU * 0.6, y: cy - h * 0.02 };
-      var stK = sh === 'kopuk' ? 0 : kayU * gx * 0.7, stB = { x: inU.x + (sh === 'kopuk' ? w * 0.035 : 3) + (sh === 'kopuk' ? 0 : 0), y: inU.y }, ayak = { x: ortaS - 4 + stK * 0.2, y: cy - h * 0.02 };
-      c.strokeStyle = R.kemik; c.fillStyle = R.kemik; c.lineCap = 'round';
-      c.lineWidth = 4; c.beginPath(); c.moveTo(umb.x, umb.y); c.lineTo(mBas.x, mBas.y + 4); c.stroke();
-      c.beginPath(); c.arc(mBas.x, mBas.y, 6, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(inG.x, inG.y, 7, 6, 0, 0, Math.PI * 2); c.fill();
-      c.lineWidth = 3.5; c.beginPath(); c.moveTo(inG.x, inG.y); c.lineTo(inU.x, inU.y); c.stroke();
-      // stapes (üzengi)
-      c.lineWidth = 2.5; c.beginPath(); c.moveTo(stB.x + stK, stB.y); c.lineTo(ayak.x - 2, ayak.y - 7); c.moveTo(stB.x + stK, stB.y); c.lineTo(ayak.x - 2, ayak.y + 7); c.stroke();
-      c.lineWidth = 3; c.beginPath(); c.moveTo(ayak.x, ayak.y - 9); c.lineTo(ayak.x, ayak.y + 9); c.stroke();
-      c.lineCap = 'butt';
+      // kemikçikler (birbirine eklemli zincir): malleus sapı umboda, başı yukarıda; inkus gövdesi malleus başına bitişik,
+      // uzun kolu aşağı iner ve stapes başına eklenir; stapes ayak tabanı oval pencerede. Ad'de (kopuk) inkus ile stapes arası açık.
+      var kopuk = sh === 'kopuk', kayU = (umboX - zarX) * (sh === 'sert' ? 0.3 : 0.6);
+      var umb = { x: umboX + 1, y: cy + kh * 0.05 }, mBas = { x: zarX + w * 0.06 + kayU * 0.4, y: ortaU + h * 0.08 };
+      var inG = { x: mBas.x + 10, y: mBas.y + 1 }, inU = { x: inG.x + w * 0.05 + kayU * 0.2, y: cy - h * 0.03 };
+      var ayak = { x: ortaS - 4 + (kopuk ? 0 : kayU * 0.12), y: cy - h * 0.03 };
+      var stB = kopuk ? { x: zarX + w * 0.07 + w * 0.05 + 10 + w * 0.045, y: inU.y } : { x: inU.x, y: inU.y };
+      c.strokeStyle = R.kemik; c.fillStyle = R.kemik; c.lineCap = 'round'; c.lineJoin = 'round';
+      // malleus: sap + baş
+      c.lineWidth = 4; c.beginPath(); c.moveTo(umb.x, umb.y); c.lineTo(mBas.x, mBas.y + 3); c.stroke();
+      c.beginPath(); c.arc(mBas.x, mBas.y, 6.5, 0, Math.PI * 2); c.fill();
+      // inkus: gövde (malleus başıyla eklem) + uzun kol + lentiküler uç
+      c.beginPath(); c.ellipse(inG.x, inG.y, 7.5, 6.5, 0, 0, Math.PI * 2); c.fill();
+      c.lineWidth = 4; c.beginPath(); c.moveTo(inG.x + 2, inG.y + 3); c.lineTo(inU.x, inU.y); c.stroke();
+      c.beginPath(); c.arc(inU.x, inU.y, 3.2, 0, Math.PI * 2); c.fill();
+      // stapes (üzengi): baş, iki bacak, ayak tabanı
+      c.beginPath(); c.arc(stB.x, stB.y, 3, 0, Math.PI * 2); c.fill();
+      c.lineWidth = 2.6; c.beginPath(); c.moveTo(stB.x, stB.y); c.lineTo(ayak.x - 2, ayak.y - 7); c.moveTo(stB.x, stB.y); c.lineTo(ayak.x - 2, ayak.y + 7); c.stroke();
+      c.lineWidth = 3.4; c.beginPath(); c.moveTo(ayak.x, ayak.y - 9); c.lineTo(ayak.x, ayak.y + 9); c.stroke();
+      c.lineCap = 'butt'; c.lineJoin = 'miter';
       if (sh === 'kopuk') {   // kopukluk işareti
-        c.strokeStyle = R.eksi; c.lineWidth = 2; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(inU.x + 4, inU.y - 9); c.lineTo(stB.x - 2, inU.y + 9); c.stroke(); c.setLineDash([]);
+        c.strokeStyle = R.eksi; c.lineWidth = 2; c.setLineDash([3, 3]); c.beginPath(); c.moveTo((inU.x + stB.x) / 2 + 3, inU.y - 9); c.lineTo((inU.x + stB.x) / 2 - 3, inU.y + 9); c.stroke(); c.setLineDash([]);
       }
       if (sh === 'sert') {    // fiksasyon: ayak tabanında kilit taraması
         c.strokeStyle = R.kilit; c.lineWidth = 2;
@@ -467,14 +475,25 @@
       if (!R) renkOku();
       var s = an(), k = hazir(cvK, 0.62), g = hazir(cvG, 0.58);
       cizKesit(k.c, k.w, k.h, s); cizGrafik(g.c, g.w, g.h, s);
-      var y = '';
-      if (sekme === 'ostaki') {
-        if (s.manevra) y = s.manevra.m === 'valsalva' ? T.eValsalvaYap : T.eToynbeeYap;
-        else if (s.nefes) y = T.eNefesYap + ' · ' + (s.nefes.al ? T.eAl : T.eVer);
-        else if (s.suan && s.suan.u < 1 && s.egriler.length) y = s.egriler[s.egriler.length - 1].ad || '';
-      }
+      sahneYaz(s);
+    }
+    function sahneYaz(s) {
       anlik.hidden = sekme !== 'ostaki';
-      if (anlik.textContent !== y) anlik.textContent = y;
+      if (sekme !== 'ostaki') return;
+      var n = nerede(saat), a = n.a, no = '', ad = '', alt = '', renk = '--sl-tp-e1';
+      if (s.nefes) { ad = T.eNefesYap; alt = s.nefes.al ? T.eAl : T.eVer; renk = '--sl-tp-hava'; }
+      else {
+        no = T.eAdim + ' ' + (n.i + 1) + ' / ' + n.l.length;
+        if (a.tur === 'tarama') { var e = s.egriler[s.egriler.length - 1]; ad = (e && e.ad) || ''; alt = T.eTarama; renk = ['--sl-tp-e1', '--sl-tp-e2', '--sl-tp-e3'][a.i] || renk; }
+        else if (a.tur === 'manevra') { ad = T.testler.filter(function (x) { return x.id === a.m; }).map(function (x) { return x.ad; })[0] || a.m; alt = a.m === 'valsalva' ? T.eValsalvaYap : T.eToynbeeYap; renk = '--sl-tp-hava'; }
+        else { ad = T.eSonuc; alt = T.eSonucAlt; renk = '--sl-tp-e1'; }
+      }
+      var anahtar = no + '|' + ad + '|' + alt;
+      if (anahtar === anlikAnahtar) return;
+      anlikAnahtar = anahtar;
+      aNo.textContent = no; aNo.hidden = !no; aAd.textContent = ad; aAlt.textContent = alt;
+      anlik.style.setProperty('--adim-renk', 'var(' + renk + ')');
+      if (!reduce) { anlik.classList.remove('sl-tp-adim-yeni'); void anlik.offsetWidth; anlik.classList.add('sl-tp-adim-yeni'); }
     }
     function adim(z) {
       kare = null;
