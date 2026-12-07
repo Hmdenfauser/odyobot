@@ -218,6 +218,97 @@ window.SESLAB_VERI = {
     olgIpucu: 'Akılda tut: olgunlaşma aşağıdan yukarıya ilerler: sinir (1 ay) → beyin sapı (1 yaş) → korteks yolları (5 yaş) → korteks (10–14 yaş) → P300 (15–20 yaş).',
     uyari: 'Yaş sınırları ortalamadır; çocuktan çocuğa ve kaynaktan kaynağa değişir. Bu sayfa öğretim içindir, tanı koymaz.',
     kaynakNot: 'Kaynaklar: Davranışsal Testler ders notları (Yaşamın ilk yıllarında işitsel refleksler ve cevaplar; Davranışsal gözlem ve görsel pekiştireçli odyometri; Northern ve Downs 1991), Pediatrik Odyoloji (Embriyoloji ve işitsel refleksler), Dil Gelişimi (aşamalar; Benedict 1979), İşitsel Algı Gelişimi I–II (Erber ve Alencewicz 1976), İşitme Taramaları.'
+  /* ---------- Timpanometri ve östaki testleri (#seslab/timpan, 2026-12-07, seslab/timpan.js) ----------
+     Cümle–kaynak listesi (proje sahibinin Drive'daki ders notları; "Akılda tut" satırları bu bilgilerin özetidir):
+     [T2]  Elektrofizyolojik Testler 2. ders "Timpanometri": statik kompliyans 0,39–1,30, Tip A/Ad/As/B/C tanımları ve görüldüğü durumlar,
+           Tip C mekanizması (tüp kapalı → hava mukoza tarafından emilir → negatif basınç → zar retrakte), DKK hacmiyle Tip B ayrımı,
+           timpanogram genişliği (otosklerozda daralır, efüzyonda genişler), östaki disfonksiyonunda 3 timpanogramın negatifte çakışması,
+           patulöz (patent) östaki testi (nefesle dalgalanma; inspirasyonda zar içe, ekspirasyonda dışa; otofoni; yatınca azalır).
+     [EN]  Odyolojide Enstrümantasyon "Akustik İmmitansmetre": DKK hacmi (çocuk 0,42–0,97, erişkin 0,63–1,46 ml), tepe basıncı −100/+50 daPa,
+           Tip Ad 1,30 üstü, Tip As 0,35 altı, Tip B nedenleri, Tip C −100 daPa'dan negatif; östaki tüpü yutkunma/çiğneme/esnemede açılır;
+           Valsalva (ağız ve burun kapalı yanak şişirme → tepe pozitife, en az 15–20 daPa) ve Toynbee (+200 daPa'da burun kapalı yutkunma → tepe negatife).
+     [GI]  Odyolojiye Giriş "İmmitansmetri": +200 → −400 daPa basınç taraması, uç basınçlarda zarın gerilmesi, tepe = basınçlar eşit,
+           DKKH > 2,5 cc perforasyon / patent ventilasyon tüpü, 1,0–1,5 cc efüzyon, < 1 cc serumen / prob tıkalı ya da duvara dayalı;
+           östaki fonksiyon testi: 1. timpanogram, Valsalva ile 2., Toynbee ile 3.; disfonksiyonda ilki negatifte ve diğerleriyle çakışır;
+           As nedenleri (ossiküler fiksasyon, seröz otit, kolesteatom, polip, granülom, glomus), Ad nedenleri (zar anomalisi, zincir kopukluğu).
+     Uygulamadaki tip sınırları Vakalarım ile aynı (odyo-hesap.js → TIMPAN_SINIR: tepe −100…+50 daPa, kompliyans 0,35…1,30). Örnek eğriler şematiktir. */
+  timpan: {
+    sekmeTip: 'Timpanogram tipleri', sekmeOstaki: 'Östaki testleri',
+    giris: 'Bir tip seç: cihaz kulak kanalındaki basıncı +200 daPa\'dan −400 daPa\'ya değiştirir, zarın ne kadar hareket ettiğini ölçer. Kesitte dış ve orta kulağın durumunu, altta timpanogramın nasıl çizildiğini izle.',
+    tipSec: 'Timpanogram tipi', bSec: 'Tip B\'nin nedeni', oynat: 'Oynat', duraklat: 'Duraklat',
+    etKanal: 'Kulak kanalı', etOrta: 'Orta kulak', etTuba: 'Östaki tüpü', etProb: 'Prob', etNazo: 'Nazofarenks', etZar: 'Zar', etHacim: 'Ölçülen hacim',
+    etBasinc: 'Basınç', etKomp: 'Kompliyans (ml)', etTepe: 'Tepe basıncı', etSK: 'Statik kompliyans', etDKK: 'DKK hacmi', etAlan: 'Tip A alanı',
+    etDis: 'Dış kulak', etOrtaK: 'Orta kulak', etNeden: 'Görüldüğü durumlar', etIpucu: 'Akılda tut', tepeYok: 'tepe yok',
+    ornekNot: 'Değerler ders notundaki aralıklara uyan şematik örneklerdir. Tip sınırları Vakalarım\'daki ile aynıdır: tepe −100 ile +50 daPa arası, statik kompliyans 0,35–1,30 ml.',
+    canvasKesit: 'Kulak kanalı, zar ve orta kulak kesiti', canvasGrafik: 'Timpanogram grafiği',
+    tipler: [
+      { id: 'A', ad: 'Tip A', kisa: 'Normal', tepe: '0', sk: '0.70', hacim: '1.0', genis: '60', sahne: 'normal',
+        ozet: 'Normal orta kulak: tepe normal basınçta (−100 ile +50 daPa arası), statik kompliyans 0,39–1,30 ml.',
+        dis: 'Kanal açık, zar sağlam ve hareketli. DKK hacmi erişkinde 0,63–1,46 ml, çocukta 0,42–0,97 ml.',
+        orta: 'Orta kulak hava dolu ve basıncı dış kulakla eşit. Östaki tüpü yutkunma, çiğneme ve esneme sırasında açılarak basıncı dengeler. Kemikçik zinciri sağlam.',
+        neden: 'Normal orta kulak fonksiyonu.',
+        ipucu: 'Tepe ortada, boyu normal: hava var, basınç eşit, zincir sağlam. Zarın iki tarafındaki basınç eşitlendiğinde ses en iyi geçer, tepe orada çıkar.' },
+      { id: 'As', ad: 'Tip As', kisa: 'Basık', tepe: '-15', sk: '0.22', hacim: '1.0', genis: '42', sahne: 'sert',
+        ozet: 'Şekli Tip A gibi, tepe normal basınçta ama basık: statik kompliyans 0,35 ml\'nin altında.',
+        dis: 'Kanal ve DKK hacmi normal.',
+        orta: 'Sistemin sertliği (stiffness) artmış: zar ve kemikçikler az hareket eder. Otosklerozda timpanogram genişliği daralır.',
+        neden: 'Otosklerozun tipik bulgusu; kemikçik fiksasyonu, kalınlaşmış zar, seröz otitis media, kolesteatom, polip, granülom, glomus tümörü.',
+        ipucu: '"s" = sığ ve sert (stiff): tepe basık. Aklına otoskleroz gelsin: stapes sabitlenmiş, zincir sallanmıyor.' },
+      { id: 'Ad', ad: 'Tip Ad', kisa: 'Çok yüksek', tepe: '0', sk: '1.90', hacim: '1.0', genis: '55', sahne: 'kopuk',
+        ozet: 'Şekli Tip A gibi, tepe normal basınçta ama çok yüksek: statik kompliyans 1,30 ml\'nin üstünde.',
+        dis: 'Kanal ve DKK hacmi normal; zar atrofik, gevşek (flask) ya da skarlı olabilir.',
+        orta: 'Sertlik azalmış: kemikçik zinciri kopuk (disartikülasyon) ya da zar gevşek olduğu için zar çok fazla hareket eder.',
+        neden: 'Kemikçik zincir kopukluğu (dislokasyon), atrofik ya da flask zar, pseudomembran.',
+        ipucu: '"d" = derin ve dağılmış (disartikülasyon): tepe tavana vurur. Zinciri kopuk zar serbestçe sallanır.' },
+      { id: 'B', ad: 'Tip B', kisa: 'Düz', tepe: '', sk: '0.05', hacim: '1.2', genis: '0', sahne: 'sivi',
+        ozet: 'Tepe yok, düz çizgi: kulak kanalındaki basınç ne olursa olsun kompliyans değişmez. Nedeni DKK hacmine bakarak ayırt edilir.',
+        dis: 'Sıvıda kanal ve DKK hacmi normal; perforasyonda hacim çok büyük, buşonda ya da prob duvara dayalıysa çok küçük.',
+        orta: 'Efüzyonda orta kulak yoğun sıvıyla dolu, zar hareket edemez.',
+        neden: 'Efüzyonlu otitis media (glue ear\'ın tipik bulgusu), zar perforasyonu, açık ventilasyon (PE) tüpü, buşon ya da yabancı cisim, probun kanala dayanması.',
+        ipucu: 'Düz çizgide önce hacme bak: büyükse delik (perforasyon ya da açık tüp), küçükse tıkaç (buşon ya da dayalı prob), normalse sıvı.' },
+      { id: 'C', ad: 'Tip C', kisa: 'Negatif', tepe: '-220', sk: '0.60', hacim: '1.0', genis: '75', sahne: 'negatif',
+        ozet: 'Şekli normal, ama tepe −100 daPa\'dan daha negatif basınçta.',
+        dis: 'Kanal ve DKK hacmi normal; zar içe çekilmiş (retrakte).',
+        orta: 'Östaki tüpü açılmayınca orta kulaktaki hava mukoza tarafından emilir ve basınç düşer; zar içe çekilir. Tepe, cihaz kanalda da aynı negatif basıncı yakalayınca çıkar.',
+        neden: 'Östaki disfonksiyonu, efüzyonlu otitis medianın erken dönemi. Statik kompliyans düşmüşse orta kulakta sıvı birikimine işaret eder.',
+        ipucu: '"C" = çekilmiş zar: orta kulak havası emiliyor, tepe negatife kayıyor. Bir sonraki adım sıvı (Tip B) olabilir.' }
+    ],
+    bNedenler: [
+      { id: 'sivi', ad: 'Sıvı (efüzyon)', kisa: 'DKK normal', hacim: '1.2', not: 'DKK hacmi 1,0–1,5 ml: orta kulak efüzyonu.' },
+      { id: 'perf', ad: 'Perforasyon', kisa: 'DKK büyük', hacim: '3.0', not: 'DKK hacmi 2,5 ml\'nin üstünde: perforasyon ya da açık ventilasyon tüpü. Cihaz kanal ile orta kulağı tek boşluk olarak ölçer.' },
+      { id: 'buson', ad: 'Buşon / prob dayalı', kisa: 'DKK küçük', hacim: '0.3', not: 'DKK hacmi 1 ml\'nin altında: serumen ya da yabancı cisim, prob ucu tıkalı ya da kanal duvarına dayalı.' }
+    ],
+    oGiris: 'Östaki tüpü normalde kapalıdır; yutkunma, çiğneme ve esneme sırasında açılır. Testler, manevradan sonra timpanogramın tepesinin kayıp kaymadığına bakar.',
+    testSec: 'Test', durumSec: 'Östaki tüpü', durNormal: 'Normal', durBozuk: 'Disfonksiyon', durPatulos: 'Patulöz (sürekli açık)', durNormalAlt: 'Yutkununca açılır', durBozukAlt: 'Açılmıyor', durPatulosAlt: 'Hep açık',
+    testler: [
+      { id: 'uclu', ad: '3 timpanogram', kisa: 'Başlangıç, Valsalva, Toynbee',
+        metin: 'Önce başlangıç timpanogramı çizilir. Valsalva ile 2., Toynbee ile 3. timpanogram çizilir.',
+        normal: 'Östaki normalse: Valsalva\'dan sonra tepe ilk ölçüme göre pozitife kayar, Toynbee\'den sonra 2. ölçüme göre negatife kayar.',
+        bozuk: 'Östaki disfonksiyonunda: ilk timpanogram genelde negatif alanda çıkar ve diğer ikisiyle çakışır.',
+        ipucu: 'Valsalva = Vermek (havayı orta kulağa it, tepe +). Toynbee = Toplamak (yutkunarak havayı çek, tepe −). Kaymıyorsa tüp açılmıyor.' },
+      { id: 'valsalva', ad: 'Valsalva', kisa: 'Yanakları şişirme',
+        metin: 'Timpanogram ölçülür. Hastadan ağız ve burnunu kapatarak yanaklarını kuvvetli şekilde şişirmesi istenir. Nefesini bıraktıktan sonra timpanogram tekrarlanır.',
+        normal: 'Östaki normalse timpanogram tepesi ilk değere göre pozitife kayar (en az 15–20 daPa).',
+        bozuk: 'Tüp açılmazsa hava orta kulağa geçemez; tepe kaymaz.',
+        ipucu: 'Valsalva = Vermek: burnu kapalı üfle, hava tüpten yukarı orta kulağa gider, tepe pozitife kayar.' },
+      { id: 'toynbee', ad: 'Toynbee', kisa: 'Burun kapalı yutkunma',
+        metin: 'Başlangıç timpanogramı çizilir. Hastadan +200 daPa\'da burnunu kapatarak birkaç kez yutkunması istenir; koopere olmazsa birkaç yudum su içirilir.',
+        normal: 'Östaki normalse timpanogram tepesi ilk değere göre negatife kayar.',
+        bozuk: 'Tüp açılmazsa orta kulaktaki basınç değişmez; tepe kaymaz.',
+        ipucu: 'Toynbee = Toplamak: burnu kapalı yutkun, hava orta kulaktan çekilir, tepe negatife kayar.' },
+      { id: 'patulos', ad: 'Patulöz östaki', kisa: 'Nefesle dalgalanma',
+        metin: 'İstirahatte kapalı olan östaki tüpünün sürekli açık kalıp kalmadığını araştırır. İmmitans, hasta nefes alıp verirken izlenir.',
+        normal: 'Normal östaki tüpünde nefes alma sırasında dalgalanma olmaz.',
+        bozuk: 'Patulöz östaki tüpünde nefesle eş zamanlı dalgalanmalar görülür; zar inspirasyonda içe, ekspirasyonda dışa hareket eder.',
+        ipucu: 'Tüp hep açık = burun ile kulak arasında açık kapı: her nefes zarı oynatır. Hasta kendi sesini ve nefesini duyar (otofoni); yatınca ya da başını diz seviyesine indirince azalır.' }
+    ],
+    eGrafik1: '1. Başlangıç', eGrafik2: '2. Valsalva sonrası', eGrafik3: '3. Toynbee sonrası', eOnce: 'Önce', eSonra: 'Sonra',
+    eNefes: 'Nefes', eZaman: 'Zaman', eVer: 'Ver', eAl: 'Al',
+    eValsalvaYap: 'Ağız ve burun kapalı, yanaklar şişirilir', eToynbeeYap: 'Burun kapalı, yutkunulur', eNefesYap: 'Hasta nefes alıp verir',
+    canvasOstaki: 'Östaki testi canlandırması',
+    eAdim: 'Adım', eTarama: 'Timpanogram çiziliyor', eSonuc: 'Sonuç', eSonucAlt: 'Tepeleri karşılaştır: kaydı mı?',
+    uyari: 'Örnek eğriler ve sayılar şematiktir; tek başına timpanometrinin tanısal değeri yoktur, diğer testlerle birlikte yorumlanır.',
+    kaynakNot: 'Kaynaklar: Elektrofizyolojik Testler 2. ders (Timpanometri), Odyolojide Enstrümantasyon (Akustik İmmitansmetre), Odyolojiye Giriş (İmmitansmetri; Jerger 1970, Paradise 1976, Margolis ve Heller 1987).'
   },
   abr: {
     frekansBasligi: 'Tone burst frekansı',
