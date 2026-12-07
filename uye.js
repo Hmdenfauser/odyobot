@@ -22,6 +22,24 @@
   var ALAN = ['', 'klinik', 'pediatrik', 'cihaz', 'implant', 'rehab', 'vestibuler', 'tinnitus', 'elektro', 'tarama', 'arastirma'];
   function meslekRozet(id) { return id && id !== 'diger' && MESLEK.some(function (m) { return m[0] === id; }) ? M('rozet_' + id) : ''; }
   function alanAd(id) { return id && ALAN.indexOf(id) > 0 ? M('alan_' + id) : ''; }
+  /* Rozetler (2026-12-07, proje sahibi: "meslekler moderatör rozeti gibi görünsün"): forum ve Yönetim paneli aynı çiziciyi kullanır.
+     o = { rol: 'yonetici'|'mod'|'', meslek, alan, alanYok }. Rol rozetinde kalkan simgesi; her mesleğin rengi styles.css --rz-<meslek>. */
+  function rozetler(o) {
+    o = o || {};
+    var l = [];
+    function FM(ad, yedek) { var el = document.querySelector('#forum-metinler [data-m="' + ad + '"]'); return el ? el.textContent.trim() : yedek; }
+    function ek(sinif, yazi, kalkan) {
+      if (!yazi) return;
+      var s = document.createElement('span'); s.className = 'fr-rozet ' + sinif;
+      if (kalkan) s.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/></svg>');
+      s.appendChild(document.createTextNode(yazi)); l.push(s);
+    }
+    if (o.rol === 'yonetici') ek('fr-rol fr-rol-yonetici', FM('rozetYonetici', 'Yönetici'), true);
+    else if (o.rol === 'mod') ek('fr-rol', FM('rozetMod', 'Moderatör'), true);
+    var mr = meslekRozet(o.meslek); if (mr) ek('fr-meslek fr-m-' + o.meslek, mr);
+    if (!o.alanYok) ek('fr-alan', alanAd(o.alan));
+    return l;
+  }
   function meslekAd(id) { var m = MESLEK.filter(function (x) { return x[0] === id; })[0]; return m && id ? M(m[1]) : ''; }
   var FAV = 'odybot:favoriNotlar';
 
@@ -180,7 +198,7 @@
   window.OdyoUye = {
     kim: function () { return uye; }, hazir: function () { return profilHazir; }, dogrulandi: dogrulandi, kayitAcik: function () { return kayitAcik; },
     profil: function () { return profil ? { ad: profil.ad, meslek: profil.meslek, alan: profil.alan, engelli: Object.assign({}, profil.engelli) } : null; },
-    meslekRozet: meslekRozet, meslekAd: meslekAd, alanAd: alanAd,
+    meslekRozet: meslekRozet, meslekAd: meslekAd, alanAd: alanAd, rozetler: rozetler,
     engelle: engelle, engelKaldir: engelKaldir, kimlikTazele: kimlikTazele, askida: function () { return askida; }, askiBitis: function () { return askida ? askiBitis : 0; },
     moderator: function () { return moderator; }
   };

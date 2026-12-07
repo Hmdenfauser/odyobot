@@ -83,6 +83,12 @@
   function esik() { var e = +ayarMod.esik; return e >= 2 && e <= 20 ? Math.round(e) : MOD.ESIK_VARSAYILAN; }
   function kufurListe() { return ayarMod.kufurler || MOD.VARSAYILAN_KUFUR; }
   function adminUid() { return window.ODYOBOT_ADMIN_UID; }
+  // Forumdaki rozetlerin aynısı (uye.js → rozetler): rol (kalkanlı), meslek, çalışma alanı
+  function uyeRozetleri(uid, kayit, alanYok) {
+    var U = window.OdyoUye; if (!U || !U.rozetler || !uid) return [];
+    var k = kayit || uyeler[uid] || profiller[uid] || {};
+    return U.rozetler({ rol: uid === adminUid() ? 'yonetici' : modlar[uid] ? 'mod' : '', meslek: k.meslek, alan: k.alan, alanYok: alanYok });
+  }
   function uyeAdi(uid) {
     var u = uyeler[uid], p = profiller[uid], m = modlar[uid], y = yasaklar[uid];
     return (u && u.ad) || (p && p.ad) || (m && m.ad) || (y && y.ad) || (uid === adminUid() ? 'Yönetici' : 'Adsız üye');
@@ -260,7 +266,7 @@
       .sort(function (x, y) { return (y.a.olusturma || 0) - (x.a.olusturma || 0); });
     var ic = l.length ? l.slice(0, 50).map(function (x) {
       return h('div', { 'class': 'yp-askili stack' }, [
-        h('strong', { text: uyeAdi(x.uid) }),
+        h('div', { 'class': 'yp-yazar-rz' }, [h('strong', { text: uyeAdi(x.uid) })].concat(uyeRozetleri(x.uid, null, true))),
         h('small', { text: askiYazi(x.a) + (x.a.rol === 'mod' ? ' · Moderatör verdi' : ' · Yönetici verdi') + (x.a.neden ? ' · ' + x.a.neden : '') }),
         h('div', { 'class': 'admin-bar' }, [
           askiKaldirilabilir(x.uid) ? btn('btn', x.a.surekli ? 'Uzaklaştırmayı kaldır' : 'Askıyı kaldır', function () { askiKaldir(x.uid); }) : null,
@@ -432,15 +438,11 @@
   function uyeSatir(u, gonderi) {
     var ask = aski(u.uid), admin = u.uid === adminUid(), mod = !!modlar[u.uid], ac = !!ui.acik[u.uid];
     var harf = (u.ad || '?').trim().charAt(0); try { harf = harf.toLocaleUpperCase('tr-TR'); } catch (e) {}
-    var etiketler = h('div', { 'class': 'yp-etler' }, [
-      admin ? rozet('Yönetici', 'bilgi') : null,
-      mod ? rozet('Moderatör', 'iyi') : null,
-      meslekAd(u.meslek) ? rozet(meslekAd(u.meslek)) : null,
-      alanAd(u.alan) ? rozet(alanAd(u.alan), 'bilgi') : null,
+    var etiketler = h('div', { 'class': 'yp-etler' }, uyeRozetleri(u.uid, u).concat([
       ask ? rozet(ask.surekli ? 'Uzaklaştırıldı' : 'Askıda', 'kotu') : null,
       !u.eksik && !u.dogrulandi ? rozet('Doğrulanmamış', 'uyari') : null,
       u.saglayici ? rozet(SAG[u.saglayici] || u.saglayici, 'notr') : null
-    ]);
+    ]));
     var bas = h('button', { 'class': 'yp-uye-bas', type: 'button', 'aria-expanded': ac ? 'true' : 'false' }, [
       h('span', { 'class': 'yp-avatar' + (ask ? ' kotu' : ''), 'aria-hidden': 'true', text: harf }),
       h('span', { 'class': 'yp-uye-ad' }, [h('b', { text: u.ad || 'Adsız üye' }), h('span', { 'class': 'yp-eposta', text: u.eposta || (u.eksik ? 'Özet yok (eski hesap)' : '') })]),
@@ -525,7 +527,7 @@
     return h('div', { 'class': 'yp-sikayet' }, [
       h('div', { 'class': 'yp-etler' }, [rozet(b.cevap ? 'Cevap' : 'Gönderi', 'bilgi'), rozet(g.liste.length + ' şikâyet', 'kotu'), durum]),
       h('p', { 'class': 'yp-ozet', text: g.ozet || d.baslik || d.metin || '—' }),
-      h('small', { text: 'Yazar: ' + (yazar ? uyeAdi(yazar) : '—') + (yazar && aski(yazar) ? ' (' + (aski(yazar).surekli ? 'uzaklaştırıldı' : 'askıda') + ')' : '') }),
+      h('small', { 'class': 'yp-yazar-rz' }, [document.createTextNode('Yazar: ' + (yazar ? uyeAdi(yazar) : '—') + (yazar && aski(yazar) ? ' (' + (aski(yazar).surekli ? 'uzaklaştırıldı' : 'askıda') + ')' : ''))].concat(yazar ? uyeRozetleri(yazar, null, true) : [])),
       nedenler,
       h('div', { 'class': 'admin-bar' }, [
         h('a', { 'class': 'btn', href: git, text: 'Aç' }),

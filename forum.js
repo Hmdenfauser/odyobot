@@ -110,10 +110,13 @@
     if (!db || modlarDin) return;
     modlarDin = db.collection('moderatorler').limit(200).onSnapshot(function (s) { MODLAR = {}; s.docs.forEach(function (d) { MODLAR[d.id] = true; }); ciz(); }, function () {});
   }
-  function rolRozet(uid) {
-    if (uid && uid === window.ODYOBOT_ADMIN_UID) return h('span', 'fr-rozet fr-rol', M('rozetYonetici'));
-    if (uid && MODLAR[uid]) return h('span', 'fr-rozet fr-rol', M('rozetMod'));
-    return null;
+  function rolAd(uid) { return uid && uid === window.ODYOBOT_ADMIN_UID ? 'yonetici' : uid && MODLAR[uid] ? 'mod' : ''; }
+  // Yazarın rozetleri: rol (kalkanlı), meslek (her meslek kendi renginde), çalışma alanı (alanYok: listede yer dar)
+  function rozetEkle(kap, x, alanYok) {
+    var pr = PROFIL[x.yazarId]; if (pr && pr.silinmis) return;
+    var u = window.OdyoUye, o = { rol: rolAd(x.yazarId), meslek: pr ? pr.meslek : x.yazarMeslek, alan: pr && pr.alan, alanYok: alanYok };
+    if (u && u.rozetler) { u.rozetler(o).forEach(function (s) { kap.appendChild(s); }); return; }
+    var r = rozet(o.meslek); if (r) kap.appendChild(h('span', 'fr-rozet', r));
   }
   function engelli() { var u = U(), p = u && u.profil(); return (p && p.engelli) || {}; }
   // Görünür mü: gizlenmemiş (yönetici hepsini görür), engellenmemiş, şikâyet eşiğini aşmamış (yazarı ve yönetici yine görür)
@@ -187,9 +190,7 @@
   function yazarSatir(x) {
     var s = h('div', 'fr-yazar');
     s.appendChild(h('span', 'fr-ad', yazarAdi(x)));
-    var rr = rolRozet(x.yazarId); if (rr) s.appendChild(rr);
-    var pr = PROFIL[x.yazarId], r = pr && pr.silinmis ? '' : rozet(pr ? pr.meslek : x.yazarMeslek); if (r) s.appendChild(h('span', 'fr-rozet', r));
-    var ar = pr && !pr.silinmis ? alanRozet(pr.alan) : ''; if (ar) s.appendChild(h('span', 'fr-rozet fr-alan', ar));
+    rozetEkle(s, x, false);
     var tz = h('span', 'fr-tarih', zamanOnce(x.olusturma) + (x.guncelleme && x.guncelleme > x.olusturma + 60000 ? ' · ' + M('duzenlendi') : '')); tz.title = tarih(x.olusturma);
     s.appendChild(tz);
     if (x.gizli) s.appendChild(h('span', 'fr-gizli-et', M('gizliEtiket')));
@@ -261,8 +262,7 @@
       var on = (x.metin || '').replace(/\s+/g, ' ').slice(0, 160); orta.appendChild(h('span', 'fr-ozet', on + ((x.metin || '').length > 160 ? '…' : '')));
       var alt = h('span', 'fr-konu-alt');
       alt.appendChild(h('span', 'fr-ad', yazarAdi(x)));
-      var rr2 = rolRozet(x.yazarId); if (rr2) alt.appendChild(rr2);
-      var pr = PROFIL[x.yazarId], r = pr && pr.silinmis ? '' : rozet(pr ? pr.meslek : x.yazarMeslek); if (r) alt.appendChild(h('span', 'fr-rozet', r));
+      rozetEkle(alt, x, true);
       var son = sirala === 'aktif' && x.sonCevap > (x.olusturma || 0);
       var z = h('span', 'fr-tarih', (son ? M('sonCevap') + ' ' : '') + zamanOnce(son ? x.sonCevap : x.olusturma)); z.title = tarih(son ? x.sonCevap : x.olusturma); alt.appendChild(z);
       orta.appendChild(alt);

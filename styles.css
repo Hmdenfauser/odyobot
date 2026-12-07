@@ -1188,7 +1188,6 @@ button.btn.yp-tehlike { color: var(--danger); border-color: color-mix(in srgb, v
 .yp-metin-alt small, .yp-metin-grup { color: var(--muted); font-size: 12px; }
 .fr-panel-bag { text-decoration: none; color: var(--yp-kotu); font-weight: 600; }
 .fr-rozet.fr-alan { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }   /* çalışma alanı rozeti (2026-12-01) */
-.fr-rozet.fr-rol { background: color-mix(in srgb, var(--akis-gecti) 16%, var(--surface)); color: var(--akis-gecti); }   /* Yönetici / Moderatör rozeti (2026-12-07) */
 .yp-meslek-sec { max-width: none; width: 100%; }
 
 /* Yönetim paneli → Mesajlar (tanıtım sayfasının geri bildirim formu, 2026-12-03) */
@@ -1893,3 +1892,21 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .yp-sira-tus:disabled { opacity: .35; cursor: default; }
 .yp-askili { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); gap: 4px; }
 .yp-askili small { color: var(--muted); }
+
+/* ---- Rozetler (2026-12-07): rol (kalkanlı), meslek (her biri kendi renginde), çalışma alanı; forum + Yönetim paneli ---- */
+:root { --rz-yonetici: #B4500E; --rz-mod: #2E7D4F; --rz-ogrenci: #0B7480; --rz-tipogrenci: #23708F; --rz-odyolog: #4447B8; --rz-akademisyen: #7A3FB0;
+  --rz-kbb: #A1356A; --rz-hekim: #855510; --rz-dkt: #2C7A49; --rz-saglik: #5A6624; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rz-yonetici: #F2A15A; --rz-mod: #6FCF97; --rz-ogrenci: #5FD3DC; --rz-tipogrenci: #7CC4E6;
+  --rz-odyolog: #A3A6F5; --rz-akademisyen: #C59AF0; --rz-kbb: #F09AC4; --rz-hekim: #E8B86A; --rz-dkt: #7FD3A0; --rz-saglik: #C5D27A; } }
+:root[data-theme="dark"] { --rz-yonetici: #F2A15A; --rz-mod: #6FCF97; --rz-ogrenci: #5FD3DC; --rz-tipogrenci: #7CC4E6;
+  --rz-odyolog: #A3A6F5; --rz-akademisyen: #C59AF0; --rz-kbb: #F09AC4; --rz-hekim: #E8B86A; --rz-dkt: #7FD3A0; --rz-saglik: #C5D27A; }
+.fr-rozet.fr-rol, .fr-rozet.fr-meslek, .fr-rozet.fr-alan { --rz: var(--accent); display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  background: color-mix(in srgb, var(--rz) 14%, var(--surface)); color: var(--rz); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rz) 30%, transparent); }
+.fr-rozet.fr-rol { --rz: var(--rz-mod); }
+.fr-rozet.fr-rol-yonetici { --rz: var(--rz-yonetici); }
+.fr-rozet.fr-rol svg { width: 11px; height: 11px; fill: currentColor; flex: none; }
+.fr-m-ogrenci { --rz: var(--rz-ogrenci) !important; } .fr-m-tipogrenci { --rz: var(--rz-tipogrenci) !important; } .fr-m-odyolog { --rz: var(--rz-odyolog) !important; }
+.fr-m-akademisyen { --rz: var(--rz-akademisyen) !important; } .fr-m-kbb { --rz: var(--rz-kbb) !important; } .fr-m-hekim { --rz: var(--rz-hekim) !important; }
+.fr-m-dkt { --rz: var(--rz-dkt) !important; } .fr-m-saglik { --rz: var(--rz-saglik) !important; }
+.yp-etler .fr-rozet { font-size: 12px; padding: 2px 8px; }
+.yp-yazar-rz { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
