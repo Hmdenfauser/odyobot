@@ -1713,6 +1713,8 @@ a.btn.od-arsivim-bag { align-self: stretch; }
 .vk-islem-yazi { display: flex; flex-direction: column; min-width: 0; }
 .vk-islem-yazi b { font-size: 15px; font-weight: 600; line-height: 1.25; }
 .vk-islem-yazi small { font-size: 12.5px; color: var(--muted); }
+.vk-islem-yazi b, .vk-islem-yazi small { overflow-wrap: anywhere; }   /* dar telefonda yazı kartın dışına taşmasın (2026-12-07) */
+@media (max-width: 400px) { .vk-islem-k { gap: 8px; padding: 10px; } .vk-islem-simge { width: 34px; height: 34px; } .vk-islem-yazi b { font-size: 14.5px; } .od-giris .vk-islem-yazi b { white-space: nowrap; overflow-wrap: normal; } }
 
 .vk-liste-ekran { gap: 22px; }
 .vk-bolum { display: flex; flex-direction: column; gap: 10px; }
