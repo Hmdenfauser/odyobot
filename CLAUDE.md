@@ -51,6 +51,14 @@ Uygulama **https://odyobot.com** adresinde yayında (2026-12-03'ten beri; önce 
 - Alt çubuk sırası: Ana sayfa, Görsel depo, OdyoBOT, Vakalarım, Notlar.
 - Odyogram çıktısı (`cikti.js`), Vakalarım → OdyoBOT gönderme, düğmeli sohbet (`odybot.js`). sw v12. Ayrıntı: `PROGRESS.md`.
 
+### Moderatör, askı süresi, Kütüphane sırası (2026-12-07, dal `yonetim-moderator`, YAYINDA DEĞİL)
+Proje sahibinin isteği: üyeyi banlama, moderatör yetkisi (yetkileri Claude belirledi), Kütüphane sırasını panelden değiştirme. (İçerik işleri — ses ölçer, işitsel gelişim, timpanometri — kendi dallarında; notları `timpanometri` dalındaki CLAUDE.md'de.)
+- **Askı penceresi** (yonetim.js `askiyaAl`): yönetici 1/7/30 gün ya da Süresiz (uzaklaştırma), moderatör 1/3/7 gün; neden; "Gönderilerini de gizle" (üst gönderiler). `yasaklar/{uid}` artık { neden, ad, olusturma, bitis (ms, 0 = süresiz), veren (= yazanın uid'si), rol 'yonetici'|'mod' }; süre dolunca kural ve uygulama askıyı yok sayar (uye.js zamanlayıcı). Eski kayıtlar (bitis yok) süresiz sayılır.
+- **Moderatör** (`moderatorler/{uid}` { ad, olusturma }, herkes okur, yalnızca yönetici yazar): Üyeler → "Moderatör yap / çıkar", süzgeç "Moderatör". Yetkiler: şikâyetleri okur/kapatır, gönderi/cevap gizler/gösterir/siler, en çok 7 gün askı (yönetici, diğer moderatörler ve kendisi hariç), yalnızca moderatörlerin verdiği askıyı kaldırır/değiştirir; forumda "Moderatör" rozeti (`forum.m.rozetMod`, yönetici `forum.m.rozetYonetici`). Göremez: üye listesi/e-postalar, mesajlar, içerik, ayarlar, küfür listesi, eşik. Panel moderatöre "Moderasyon paneli" olarak yalnızca Topluluk sekmesiyle açılır (Ayarlar → `#ayar-mod`); Topluluk'ta "Askıdaki üyeler" kartı. Kurallarda `isMod()`, `yetkili()`. Hız/bağlantı muafiyeti yalnızca yöneticide.
+- **Kütüphane sırası:** Yönetim paneli → Ayarlar → "Kütüphane sırası" (↑↓, Kaydet / Vazgeç / Varsayılan sıraya dön) → `ayar/kutuphane` { sira: [kartın href'i], guncelleme }; app.js `kpUygula` (bilinmeyen/yeni kart sona), cihaz önbelleği `odybot:kutuphaneSira`.
+- Testler: kurallar emülatörde `testler/kural-test.js` **100/100**; tarayıcıda sahte veritabanıyla (400 px, açık/koyu) yönetici ve moderatör akışları.
+- **Yayından sonra proje sahibi `firestore.rules`'u Firebase konsoluna yapıştırmalı.** Moderatör adı ve askıyı verenin kimliği yeni kişisel veri sayılabilir → gizlilik/KVKK metnine moderatör rolü eklenmeli (hukukçu).
+
 ### KALDIĞIMIZ YER (2026-12-05 gece) — oturum başında bunu özetle
 **SON DURUM: yayında v66, bekleyen kod değişikliği yok; Supabase'de bekleyen yapıştırma yok (SQL + odyo-oku fonksiyonu 2026-12-05 akşam güncellendi).** Ayrıntılar aşağıdaki v66/v65 maddelerinde. Arşivdeki görselsiz deneme kaydını (`7948d6de…`) proje sahibi silecekti.
 **Oturum başında hatırlat (sırayla):**
