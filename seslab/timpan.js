@@ -157,7 +157,8 @@
       var l = plan(), z = 0;
       for (var i = 0; i < l.length; i++) { if (t < z + l[i].s || i === l.length - 1) return { l: l, i: i, a: l[i], u: Math.min(1, Math.max(0, (t - z) / l[i].s)) }; z += l[i].s; }
     }
-    function bastan() { saat = reduce ? sure() - 0.01 : 0; if (reduce) oynuyor = false; yaz(); basla(); }
+    // Hareket azaltma açıksa kendiliğinden oynamaz. Tiplerde bitmiş eğri gösterilir; östakide 1. sahnede bekler (Oynat ile sahne sahne izlenir).
+    function bastan() { saat = reduce && sekme === 'tip' ? sure() - 0.01 : 0; if (reduce) oynuyor = false; yaz(); basla(); }
 
     /* ---------- yazılar ---------- */
     function dt(et, metin) { return [el('dt', { text: et }), el('dd', { text: metin })]; }
