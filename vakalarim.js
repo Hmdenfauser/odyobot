@@ -139,6 +139,7 @@
     if (v.ekler == null && v.abr && typeof v.abr === 'object' && Array.isArray(v.abr.fotolar)) v = Object.assign({}, v, { ekler: v.abr.fotolar });
     // ek testler (her biri kendi alanını doğrular; yoksa kayda yazılmaz)
     TESTLER.forEach(function (m) { var x = m.temizle(v[m.alan], sorun); if (x !== undefined) out[m.alan] = x; });
+    if (v.sanal === true) out.sanal = true;   // Sanal kabinden kaydedilen kurgusal vaka (2026-12-07; kişisel veri değil)
     return out;
   }
 
@@ -565,6 +566,7 @@
       notlar: $('v-notlar').value.trim().slice(0, 2000),
       esik: { sag: { hava: {}, kemik: {} }, sol: { hava: {}, kemik: {} } }
     };
+    if (duzenlenen && duzenlenen.sanal) v.sanal = true;   // düzenlemede sanal hasta işareti korunur
     var hatalar = [];
     herAlan(function (a) {
       var r = alanDogrula(a);
@@ -861,6 +863,14 @@
       return KULAK_AD[k] + ': ' + (kulakBos(v, k) ? 'eşik yok' : Hesap.kisaOzet(Hesap.degerlendir(v.esik[k], ptaTur)));
     }).join(' · ');
   }
+  // Sanal hasta işareti (Sanal kabinden kaydedilen kurgusal vakalar): Ses laboratuvarındaki Sanal hasta kartının simgesi
+  function sanalRozet(v) {
+    if (!v || !v.sanal) return null;
+    var r = h('span', { 'class': 'v-sanal-rozet', title: BM('sanalRozet') });
+    r.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M2.5 20v-2a5 5 0 0 1 5-5h1a5 5 0 0 1 5 5v2"/><rect x="15" y="4" width="7" height="9" rx="1.5"/><path d="M17 7h3M17 10h1.5"/><path d="M18.5 13v3l-3 2"/></svg>';
+    r.appendChild(h('span', { text: BM('sanalRozet') }));
+    return r;
+  }
   // Liste kartındaki küçük odyogram (iki kulak bir arada, yazısız).
   function kucukGrafik(v) {
     var svg = cizOdyogram(v, { kucuk: true });
@@ -1034,6 +1044,7 @@
       var secili = secimModu && secilen.indexOf(v.id) !== -1;
       var cipler = testCipleri(v);
       var bilgi = h('div', { 'class': 'vkart-bilgi' }, [
+        sanalRozet(v),
         h('div', { 'class': 'vkart-ust' }, [h('span', { 'class': 'vkart-ad', text: v.kimlik }), h('span', { 'class': 'vkart-tarih', text: U.fmtDate(v.tarih) || 'tarihsiz' })]),
         kulakSatiri(v, 'sag'), kulakSatiri(v, 'sol'),
         cipler.length ? h('div', { 'class': 'vkart-cipler' }, cipler.map(function (t) { return h('span', { 'class': 'vkart-cip', text: t }); })) : null,
@@ -1162,6 +1173,7 @@
       return h('section', { 'class': 'vd-kart' }, baslik ? [h('h4', { text: baslik }), icerik] : [icerik]);
     }
     var ust = h('div', { 'class': 'vd-ust' }, [
+      sanalRozet(v),
       h('div', { 'class': 'vd-tarih', text: U.fmtDate(v.tarih) || 'Tarih yok' }),
       h('div', { 'class': 'vd-kulaklar' }, [kulakSatiri(v, 'sag'), kulakSatiri(v, 'sol')]),
       h('div', { 'class': 'vd-islem' }, [bota, duzenle])

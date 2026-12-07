@@ -332,7 +332,7 @@
         if (!window.VakaDeposu) return;
         var n = vakaNesnesi(), bugun = new Date(), iso = bugun.getFullYear() + '-' + String(bugun.getMonth() + 1).padStart(2, '0') + '-' + String(bugun.getDate()).padStart(2, '0');
         var kayit = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), kimlik: yer(T.kayitKimlik, { ad: vo.ad }).slice(0, 40), tarih: iso, notlar: (tani ? T.taniBaslik + ': ' + tani + '\n' : '') + T.kayitNot,
-          esik: n.esik, konusma: n.konusma, mcl: n.mcl, ucl: n.ucl, olusturma: Date.now(), guncelleme: Date.now() };
+          esik: n.esik, konusma: n.konusma, mcl: n.mcl, ucl: n.ucl, sanal: true, olusturma: Date.now(), guncelleme: Date.now() };
         window.VakaDeposu.kaydet(kayit).then(function () { if (window.OdyoUI && window.OdyoUI.bildirim) window.OdyoUI.bildirim(T.kaydedildiVaka); kayT.disabled = true; kayT.textContent = T.kaydedildiVaka; })
           .catch(function () { if (window.OdyoUI && window.OdyoUI.bildirim) window.OdyoUI.bildirim(T.kayitHata, 'hata'); });
       });
