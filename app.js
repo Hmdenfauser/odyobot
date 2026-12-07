@@ -2044,10 +2044,10 @@
     { f: 'eValsalvaYap', ad: 'Valsalva sırasında yazı' }, { f: 'eToynbeeYap', ad: 'Toynbee sırasında yazı' }, { f: 'eNefesYap', ad: 'Patulöz testinde yazı' },
     { f: 'canvasKesit', ad: 'Ekran okuyucu: kesit', cok: true }, { f: 'canvasGrafik', ad: 'Ekran okuyucu: grafik', cok: true }, { f: 'canvasOstaki', ad: 'Ekran okuyucu: östaki', cok: true },
     { f: 'uyari', ad: 'Uyarı', cok: true }, { f: 'kaynakNot', ad: 'Kaynak', cok: true }];
-  var SL_TP_TIP = [{ f: 'ad', ad: 'Ad' }, { f: 'ozet', ad: 'Özet', cok: true }, { f: 'dis', ad: 'Dış kulak', cok: true }, { f: 'orta', ad: 'Orta kulak', cok: true },
+  var SL_TP_TIP = [{ f: 'ad', ad: 'Ad' }, { f: 'kisa', ad: 'Kısa açıklama (seçim kartında)' }, { f: 'ozet', ad: 'Özet', cok: true }, { f: 'dis', ad: 'Dış kulak', cok: true }, { f: 'orta', ad: 'Orta kulak', cok: true },
     { f: 'neden', ad: 'Görüldüğü durumlar', cok: true }, { f: 'ipucu', ad: 'Akılda tut', cok: true },
     { f: 'tepe', ad: 'Örnek tepe basıncı (daPa; Tip B için boş)' }, { f: 'sk', ad: 'Örnek statik kompliyans (ml)' }, { f: 'genis', ad: 'Örnek genişlik (daPa)' }, { f: 'hacim', ad: 'Örnek DKK hacmi (ml)' }];
-  var SL_TP_B = [{ f: 'ad', ad: 'Ad' }, { f: 'not', ad: 'Açıklama', cok: true }, { f: 'hacim', ad: 'Örnek DKK hacmi (ml)' }];
+  var SL_TP_B = [{ f: 'ad', ad: 'Ad' }, { f: 'kisa', ad: 'Kısa açıklama (seçim kartında)' }, { f: 'not', ad: 'Açıklama', cok: true }, { f: 'hacim', ad: 'Örnek DKK hacmi (ml)' }];
   var SL_TP_TEST = [{ f: 'ad', ad: 'Ad' }, { f: 'kisa', ad: 'Kısa açıklama (seçim kartında)' }, { f: 'metin', ad: 'Nasıl yapılır', cok: true }, { f: 'normal', ad: 'Normalde', cok: true }, { f: 'bozuk', ad: 'Bozuklukta', cok: true }, { f: 'ipucu', ad: 'Akılda tut', cok: true }];
   function slTpBul(l, id) { for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function slDagAlan(o) { return SL_DAG_SAHNE.filter(function (a) { return a.f in o; }); }

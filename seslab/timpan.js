@@ -78,22 +78,7 @@
     var giris = el('p', { 'class': 'sl-tp-giris' });
 
     /* seçimler */
-    var tipEt = el('p', { 'class': 'sl-tp-et' }), tipSira = el('div', { 'class': 'sl-tp-tipler', role: 'group' });
-    var tTus = T.tipler.map(function (o) {
-      var b = el('button', { type: 'button', 'class': 'sl-d-tus sl-tp-tip', 'aria-pressed': 'false' });
-      b.addEventListener('click', function () { if (tipId !== o.id) { tipId = o.id; bastan(); } });
-      tipSira.appendChild(b); return { o: o, b: b };
-    });
-    var bEt = el('p', { 'class': 'sl-tp-et' }), bSira = el('div', { 'class': 'sl-tp-bler', role: 'group' });
-    var bTus = T.bNedenler.map(function (o) {
-      var b = el('button', { type: 'button', 'class': 'sl-d-tus', 'aria-pressed': 'false' });
-      b.addEventListener('click', function () { if (bId !== o.id) { bId = o.id; bastan(); } });
-      bSira.appendChild(b); return { o: o, b: b };
-    });
-    var bKutu = el('div', { 'class': 'sl-tp-bkutu' }, [bEt, bSira]);
-    var pTip = el('div', { 'class': 'sl-tp-panel' }, [tipEt, tipSira, bKutu]);
-
-    // Östaki seçimleri: testler simgeli kartlar (renk = o testin eğri rengi), tüpün durumu iki parçalı anahtar
+    // Seçim kartları: simge + ad + kısa açıklama. Tipler ve B nedenleri dikey kart, östaki testleri yatay kart (renk = eğri rengi), tüp durumu iki parçalı anahtar
     var SVG = 'http://www.w3.org/2000/svg';
     var SIMGE = {
       uclu: 'M2 19c2.5 0 3-8 4.5-8S8.5 19 11 19M7 19c2.5 0 3-11 4.5-11S13.5 19 16 19M13 19c2.5 0 3-8 4.5-8S19.5 19 22 19',
@@ -102,9 +87,17 @@
       patulos: 'M2 12c1.7-4 3.3-4 5 0s3.3 4 5 0 3.3-4 5 0 2.5 3 5 1',
       normal: 'M3 8h18M3 16h18M8.5 12l2.5 2.5 4.5-5',
       bozuk: 'M3 7c6 0 6.5 4.2 9 4.2S15 7 21 7M3 17c6 0 6.5-4.2 9-4.2s3 4.2 9 4.2',
-      acik: 'M3 5h18M3 19h18M6.5 12h11M14 9l3.5 3-3.5 3M10 9l-3.5 3 3.5 3'
+      acik: 'M3 5h18M3 19h18M6.5 12h11M14 9l3.5 3-3.5 3M10 9l-3.5 3 3.5 3',
+      // küçük timpanogramlar (grafikteki gibi: negatif basınç solda, 0 daPa sağa yakın)
+      A: 'M2 20C9 20 11 8 14 8S18 20 22 20', As: 'M2 20C9 20 11 15 14 15S18 20 22 20', Ad: 'M2 20C10 20 12 3 14 3S17 20 22 20',
+      B: 'M2 18h20', C: 'M2 20C4 20 5.5 8 8 8S12 20 22 20',
+      sivi: 'M12 3c3 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-6.5 6-11z',
+      perf: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
+      buson: 'M3.5 12c0-3.6 2.8-6 6.5-6h4c3.6 0 6.5 2.4 6.5 6s-2.9 6-6.5 6h-4c-3.7 0-6.5-2.4-6.5-6zM8 10.5h3M10 14h4'
     };
     var TEST_RENK = { uclu: '--sl-tp-e1', valsalva: '--sl-tp-e2', toynbee: '--sl-tp-e3', patulos: '--sl-tp-hava' };
+    var TIP_RENK = { A: '--akis-gecti', As: '--sl-tp-e1', Ad: '--sl-tp-e2', B: '--akis-sevk', C: '--sl-tp-hava' };   // kart ve grafikteki eğri aynı renk
+    var B_RENK = { sivi: '--sl-tp-sivi', perf: '--sl-tp-eksi', buson: '--sl-tp-buson' };
     function simge(ad) {
       var v = document.createElementNS(SVG, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('aria-hidden', 'true');
       var y = document.createElementNS(SVG, 'path'); y.setAttribute('d', SIMGE[ad]); v.appendChild(y); return v;
@@ -114,6 +107,21 @@
       var b = el('button', { type: 'button', 'class': sinif, 'aria-pressed': 'false' }, [ik, el('span', { 'class': 'sl-tp-tyazi' }, [el('strong'), el('small')])]);
       b.ik = ik; b.ad = b.querySelector('strong'); b.alt = b.querySelector('small'); return b;
     }
+    var tipEt = el('p', { 'class': 'sl-tp-et' }), tipSira = el('div', { 'class': 'sl-tp-tipler', role: 'group' });
+    var tTus = T.tipler.map(function (o) {
+      var b = ikonluTus('sl-tp-ttus sl-tp-dik', o.id); b.style.setProperty('--t-renk', 'var(' + (TIP_RENK[o.id] || '--sl-tp-e1') + ')');
+      b.addEventListener('click', function () { if (tipId !== o.id) { tipId = o.id; bastan(); } });
+      tipSira.appendChild(b); return { o: o, b: b };
+    });
+    var bEt = el('p', { 'class': 'sl-tp-et' }), bSira = el('div', { 'class': 'sl-tp-bler', role: 'group' });
+    var bTus = T.bNedenler.map(function (o) {
+      var b = ikonluTus('sl-tp-ttus sl-tp-dik', o.id); b.style.setProperty('--t-renk', 'var(' + (B_RENK[o.id] || '--sl-tp-hacim') + ')');
+      b.addEventListener('click', function () { if (bId !== o.id) { bId = o.id; bastan(); } });
+      bSira.appendChild(b); return { o: o, b: b };
+    });
+    var bKutu = el('div', { 'class': 'sl-tp-bkutu' }, [bEt, bSira]);
+    var pTip = el('div', { 'class': 'sl-tp-panel' }, [tipEt, tipSira, bKutu]);
+
     var testEt = el('p', { 'class': 'sl-tp-et' }), testSira = el('div', { 'class': 'sl-tp-testler', role: 'group' });
     var oTus = T.testler.map(function (o) {
       var b = ikonluTus('sl-tp-ttus', o.id); b.style.setProperty('--t-renk', 'var(' + (TEST_RENK[o.id] || '--sl-tp-e1') + ')');
@@ -188,9 +196,9 @@
       pTip.hidden = sekme !== 'tip'; pOst.hidden = sekme !== 'ostaki'; giris.hidden = sekme !== 'tip';
       giris.textContent = T.giris; oGiris.textContent = T.oGiris;
       tipEt.textContent = T.tipSec; tipSira.setAttribute('aria-label', T.tipSec); bEt.textContent = T.bSec; bSira.setAttribute('aria-label', T.bSec);
-      tTus.forEach(function (x) { x.b.textContent = x.o.ad; x.b.setAttribute('aria-pressed', x.o.id === tipId ? 'true' : 'false'); });
+      tTus.forEach(function (x) { x.b.ad.textContent = x.o.ad; x.b.alt.textContent = x.o.kisa || ''; x.b.setAttribute('aria-pressed', x.o.id === tipId ? 'true' : 'false'); });
       bKutu.hidden = tipId !== 'B';
-      bTus.forEach(function (x) { x.b.textContent = x.o.ad; x.b.setAttribute('aria-pressed', x.o.id === bId ? 'true' : 'false'); });
+      bTus.forEach(function (x) { x.b.ad.textContent = x.o.ad; x.b.alt.textContent = x.o.kisa || ''; x.b.setAttribute('aria-pressed', x.o.id === bId ? 'true' : 'false'); });
       testEt.textContent = T.testSec; testSira.setAttribute('aria-label', T.testSec); durEt.textContent = T.durumSec; durSira.setAttribute('aria-label', T.durumSec);
       oTus.forEach(function (x) { x.b.ad.textContent = x.o.ad; x.b.alt.textContent = x.o.kisa || ''; x.b.setAttribute('aria-pressed', x.o.id === testId ? 'true' : 'false'); });
       durSira.classList.toggle('sag', durum !== 'normal');
@@ -232,8 +240,12 @@
       var cs = getComputedStyle(kap), g = function (n) { return cs.getPropertyValue(n).trim(); };
       R = { doku: g('--sl-tp-doku'), dokuK: g('--sl-tp-doku-k'), kanal: g('--sl-tp-kanal'), orta: g('--sl-tp-orta'), zar: g('--sl-tp-zar'), kemik: g('--sl-tp-kemikcik'),
         sivi: g('--sl-tp-sivi'), buson: g('--sl-tp-buson'), prob: g('--sl-tp-prob'), ses: g('--sl-tp-ses'), hava: g('--sl-tp-hava'), arti: g('--sl-tp-arti'), eksi: g('--sl-tp-eksi'),
-        hacim: g('--sl-tp-hacim'), alan: g('--sl-tp-alan'), e1: g('--sl-tp-e1'), e2: g('--sl-tp-e2'), e3: g('--sl-tp-e3'), kilit: g('--sl-tp-kilit'),
+        hacim: g('--sl-tp-hacim'), alan: g('--sl-tp-alan'), e1: g('--sl-tp-e1'), e2: g('--sl-tp-e2'), e3: g('--sl-tp-e3'), kilit: g('--sl-tp-kilit'), tip: {},
         ink: g('--ink'), muted: g('--muted'), line: g('--line'), yuzey: g('--surface') };
+    }
+    function tipRenk(id) {
+      if (!R.tip[id]) R.tip[id] = getComputedStyle(kap).getPropertyValue(TIP_RENK[id] || '--sl-tp-e1').trim() || R.e1;
+      return R.tip[id];
     }
     function hazir(cv, oran) {
       var w = cv.clientWidth || 320, h = Math.round(w * oran), dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -268,7 +280,7 @@
         r.orta = sh === 'negatif' ? par.tepe : 0;
         var u = a.tur === 'tarama' ? n.u : 1;
         r.kanal = a.tur === 'tarama' ? basinc(u) : 0;
-        r.egriler.push({ par: par, u: u, renk: R.e1 });
+        r.egriler.push({ par: par, u: u, renk: tipRenk(tip().id) });
         r.suan = { p: basinc(u), y: egri(par, basinc(u)), u: u };
         return r;
       }

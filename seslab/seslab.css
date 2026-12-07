@@ -246,10 +246,8 @@
 .sl-tp-giris, .sl-tp-ogiris { color: var(--muted); font-size: 14px; }
 .sl-tp-et { font: 500 13px/1.3 var(--font-body); color: var(--muted); }
 .sl-tp-tipler { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.sl-tp-tipler .sl-d-tus { padding: 6px 2px; font-weight: 600; }
 .sl-tp-bkutu { display: flex; flex-direction: column; gap: 8px; }
-.sl-tp-bler { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
-.sl-tp-bler .sl-d-tus { padding: 6px 4px; font-size: 14px; }
+.sl-tp-bler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .sl-tp-testler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 /* östaki test kartları */
 .sl-tp-ttus { --t-renk: var(--sl-tp-e1); position: relative; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px; text-align: left;
@@ -266,6 +264,14 @@
 .sl-tp-ttus[aria-pressed="true"] .sl-tp-ik { color: var(--surface); background: var(--t-renk); }
 .sl-tp-ttus[aria-pressed="true"]::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--t-renk); }
 .sl-tp-ttus:focus-visible, .sl-tp-dtus:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* dikey kart (tipler, B nedenleri): simge üstte, ad ve kısa açıklama altta */
+.sl-tp-dik { flex-direction: column; justify-content: flex-start; gap: 6px; padding: 10px 4px 8px; text-align: center; min-height: 0; }
+.sl-tp-dik .sl-tp-tyazi { align-items: center; }
+.sl-tp-dik .sl-tp-tyazi strong { font-size: 14px; }
+.sl-tp-dik .sl-tp-tyazi small { font-size: 11.5px; }
+.sl-tp-tipler .sl-tp-dik { padding-left: 2px; padding-right: 2px; }
+.sl-tp-tipler .sl-tp-ik { width: 40px; height: 34px; }
+.sl-tp-tipler .sl-tp-ik svg { width: 30px; height: 26px; stroke-width: 2.2; }
 /* östaki tüpünün durumu: iki parçalı anahtar, seçili yarının arkasında kayan renkli zemin */
 .sl-tp-durumlar { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 16px; background: var(--bg); border: 1.5px solid var(--line); }
 .sl-tp-durumlar::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 12px;
