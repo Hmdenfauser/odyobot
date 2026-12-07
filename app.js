@@ -2057,6 +2057,7 @@
       SL.sanal.key = 'sl.sanal'; SL.sanal.alan = slSanalAlan(SL.sanal); editable(SL.sanal, SL.sanal.alan.map(function (a) { return a.f; }));
       SL.sanal.vakalar.forEach(function (o) { o.key = 'sl.sanal.vaka.' + o.id; o.alan = slSanalAlan(o); editable(o, o.alan.map(function (a) { return a.f; })); });
     }
+    if (SL.kabin) { SL.kabin.key = 'sl.kabin'; SL.kabin.alan = slSanalAlan(SL.kabin); editable(SL.kabin, SL.kabin.alan.map(function (a) { return a.f; })); }
     if (SL.duyum) {
       SL.duyum.key = 'sl.duyum'; editable(SL.duyum, SL_DUY_ORTAK.map(function (a) { return a.f; }));
       ['om', 'ic', 'ki', 'an'].forEach(function (id) { var o = SL.duyum[id]; o.key = 'sl.duyum.' + id; editable(o, SL_DUY_DURUM.map(function (a) { return a.f; })); });
@@ -2086,6 +2087,8 @@
       var sv = SL.sanal.vakalar.filter(function (b) { return b.id === kimlik; })[0], a5 = sv && adminPart(sv.key, sv, sv.alan, 'Bu vakanın yazılarını düzenle (' + sv.ad + ')');
       if (a5) yuva.appendChild(a5);
       a = adminPart(SL.sanal.key, SL.sanal, SL.sanal.alan, 'Ortak yazıları düzenle (sanal hasta)');
+      var a6 = SL.kabin && adminPart(SL.kabin.key, SL.kabin, SL.kabin.alan, 'Kabin modu yazılarını düzenle');
+      if (a6) yuva.appendChild(a6);
     }
     else if (tur === 'abr' && SL.abr && SL.abr[kimlik]) {
       var ab = SL.abr[kimlik], a4 = adminPart(ab.key, ab, SL_ABR_UYARAN, 'Bu sekmenin yazılarını düzenle');
@@ -2155,6 +2158,7 @@
     if (SL.dagilma) { applyOv(SL.dagilma.key, SL.dagilma); applyOv(SL.dagilma.duvar.key, SL.dagilma.duvar); applyOv(SL.dagilma.bas.key, SL.dagilma.bas); }
     if (SL.abr) { applyOv(SL.abr.key, SL.abr); SL_ABR_ID.forEach(function (id) { applyOv(SL.abr[id].key, SL.abr[id]); }); }
     if (SL.sanal) { applyOv(SL.sanal.key, SL.sanal); SL.sanal.vakalar.forEach(function (o) { applyOv(o.key, o); }); }
+    if (SL.kabin) applyOv(SL.kabin.key, SL.kabin);
     if (SL.duyum) { applyOv(SL.duyum.key, SL.duyum); ['om', 'ic', 'ki', 'an'].forEach(function (id) { applyOv(SL.duyum[id].key, SL.duyum[id]); }); }
     if (sl) sl.yenile();
     if (slG) slG.yenile();

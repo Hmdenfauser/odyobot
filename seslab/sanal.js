@@ -206,7 +206,11 @@
     var yontem = el('article', { 'class': 'card sl-sh-yontem' }), yB = el('h3', { 'class': 'g3d-baslik' }), yL = el('dl', { 'class': 'sl-vs-alanlar sl-sh-alanlar' });
     yontem.appendChild(yB); yontem.appendChild(yL);
     var uyari = el('p', { 'class': 'sl-g-uyari' }), kaynak = el('p', { 'class': 'sl-g-kaynak' }), duzen = el('div', { 'class': 'sl-sh-duzen' });
-    [giris, gVaka, vakaKisa, gKul, cihaz, rehber, og, yontem, uyari, kaynak, duzen].forEach(function (x) { kap.appendChild(x); });
+    // Kabin modu (seslab/kabin.js): seçili vaka ve kulaklıkla tam ekran açılır
+    var TK = ayar.veri.kabin, kbT = el('button', { type: 'button', 'class': 'sl-sh-kabin' }, [el('span', { 'class': 'sl-sh-kabin-ik', 'aria-hidden': 'true' }), el('span', { 'class': 'sl-sh-kabin-yazi' }, [el('strong'), el('span')])]);
+    kbT.querySelector('.sl-sh-kabin-ik').innerHTML = '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M5 11h4M5 15h2M13 11v5M17 11v5"/><circle cx="12" cy="4" r="2"/></svg>';
+    kbT.addEventListener('click', function () { if (window.SesLabKabin && TK) window.SesLabKabin.ac({ veri: ayar.veri, vakaId: vakaId, kulaklik: kulaklik }); });
+    [giris, gVaka, vakaKisa, gKul, kbT, cihaz, rehber, og, yontem, uyari, kaynak, duzen].forEach(function (x) { kap.appendChild(x); });
     kokEl.replaceChildren(kap);
 
     function noktaDegisti() { db = sinirla(db, SINIR.enAz, sinir(yol)); yanit = null; ipucuAcik = false; yaz(); }
@@ -218,6 +222,7 @@
     function yaz() {
       var vo = bul(T.vakalar, vakaId);
       giris.textContent = T.giris;
+      kbT.hidden = !TK || !window.SesLabKabin; if (TK) { kbT.querySelector('strong').textContent = TK.ac; kbT.querySelector('.sl-sh-kabin-yazi span').textContent = TK.acAlt; }
       gVaka.querySelector('.sl-sh-et').textContent = T.vakaSec; gKul.querySelector('.sl-sh-et').textContent = T.kulaklikSec;
       vTus.forEach(function (x) { basili(x.b, x.o.id === vakaId); x.b.setAttribute('aria-label', x.o.ad + ': ' + x.o.kisa); });
       vakaKisa.replaceChildren(el('strong', { text: vo.ad + ': ' }), document.createTextNode(vo.kisa));
