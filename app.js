@@ -1261,12 +1261,12 @@
     // 2026-11-20: #seslab = İşitme/Denge seçim ekranı; #seslab/isitme ve #seslab/denge = laboratuvar (seçim ekranı gizli).
     if (t.split('/')[0] === 'seslab') {
       if (oncekiHash.split('/')[0] !== 'seslab') slGeldigi = ilkRota ? null : oncekiHash;
-      var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'duyum' || slK === 'abr' || slK === 'corti' || slK === 'ampulla' ? slK : null;
+      var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'duyum' || slK === 'olcer' || slK === 'abr' || slK === 'corti' || slK === 'ampulla' ? slK : null;
       if (slK && oncekiHash.split('/')[0] !== 'seslab') slSecimdenGeldi = false; else if (slK && oncekiHash === 'seslab') slSecimdenGeldi = true;
       if (!slK && t !== 'seslab') { ham = 'seslab'; adresDegistir('#seslab'); }
       t = 'seslab'; setTimeout(function () { slKipGoster(slK); }, 0);
     }
-    else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slB) slB.durdur(); if (slD) slD.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
+    else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slB) slB.durdur(); if (slO) slO.durdur(); if (slD) slD.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
     // Derin bağlantılar: işini yapıp adresi sade hâline çevirir (geri tuşu bir önceki sayfaya döner).
     var p = t.split('/');
     if (p[0] === 'depo' && p.length > 1) { t = 'depo'; ham = 'depo'; adresDegistir('#depo'); sonra = function () { depoGit(p.slice(1)); }; }
@@ -1500,6 +1500,7 @@
     l.push({ tur: AM('araTurBolum'), ad: $('seslab').querySelector('h2').textContent, metin: 'animasyon kulak zarı kemikçik koklea yürüyen dalga frekans', git: '#seslab' });
     if (SL && SL.dagilma) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-dagilma-ad').textContent, metin: SL.dagilma.duvar.baslik + ' ' + SL.dagilma.bas.baslik + ' dalga boyu kırınım saçılma gölge duvar engel shadow ' + SL.dagilma.duvar.aciklama, git: '#seslab/dagilma' });
     if (SL && SL.abr) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-abr-ad').textContent, metin: 'ABR uyaran klik click tone burst tone pip chirp CE-Chirp yürüyen dalga gecikme senkron ' + SL.abr.klik.aciklama + ' ' + SL.abr.chirp.aciklama, git: '#seslab/abr' });
+    if (SL && SL.olcer) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-olcer-ad').textContent, metin: 'ses düzeyi ölçer sound level meter slm desibel dba dbc mikrofon gürültü doz leq oktav bant ağırlıklama', git: '#seslab/olcer' });
     if (SL && SL.duyum) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-duyum-ad').textContent, metin: 'hasta nasıl duyar benzetim simülasyon ' + ['om', 'ic', 'ki', 'an'].map(function (k) { return SL.duyum[k].baslik; }).join(' ') + ' vokoder kanal ses', git: '#seslab/duyum' });
     l.push({ tur: AM('araTurBolum'), ad: $('xox').querySelector('h2').textContent, metin: 'oyun mola tic tac toe xox', git: '#xox' });
     l.push({ tur: AM('araTurBolum'), ad: $('sozluk').querySelector('h2').textContent, metin: 'terim sözlük anlam türkçe kart', git: '#sozluk' });
@@ -1985,7 +1986,7 @@
      seslab/seslab.js, gorsel3d.js'in kopyasından türetildi; 3D modelini (gorsel3d/periferik.*) yalnızca okur.
      Yönetici düzenlemesi: icerik/sl.sahne.<id> (ad, aciklama), sl.metin (uyari, frekansNot, sesNot, not).
      Yapıya dokununca çıkan ad/açıklama 3D sayfasıyla ortak (g3d.yapi.<id>). */
-  var SL = window.SESLAB_VERI, sl = null, slG = null, slD = null, slC = null, slA = null, slB = null;   // slB: ABR uyaranları (seslab/abr.js)
+  var SL = window.SESLAB_VERI, sl = null, slG = null, slD = null, slC = null, slA = null, slB = null, slO = null;   // slO: ses düzeyi ölçer (seslab/olcer.js)   // slB: ABR uyaranları (seslab/abr.js)
    // slD: hasta nasıl duyar (seslab/duyum.js)   // slA: ampulla animasyonu (korti/ampulla3d.js)
     // slC: Corti organı animasyonu (korti/korti.js)   // slG: dağılma (seslab/dagilma.js)
   var SL_METIN_ALAN = [{ f: 'uyari', ad: 'Uyarı (modelin altında)', cok: true }, { f: 'frekansNot', ad: 'Frekans notu ({f} frekans, {y} yüzde, {bolge} bölge)', cok: true },
@@ -2026,6 +2027,32 @@
   var SL_ABR_UYARAN = [{ f: 'sekme', ad: 'Sekme düğmesi' }, { f: 'baslik', ad: 'Başlık' }, { f: 'ozet', ad: 'Çizimin altındaki özet', cok: true },
     { f: 'aciklama', ad: 'Açıklama', cok: true }, { f: 'kokleada', ad: 'Kokleada ne olur?', cok: true }, { f: 'klinik', ad: 'Klinikte', cok: true }];
   var SL_ABR_ID = ['klik', 'tb', 'chirp', 'karsilastir'];
+  // Ses düzeyi ölçer (#seslab/olcer, seslab/olcer.js): bütün yazılar icerik/sl.olcer
+  var SL_OLC_ALAN = [
+    { f: 'sekmeOlc', ad: 'Sekme: Ölç' }, { f: 'sekmeDoz', ad: 'Sekme: Doz hesabı' }, { f: 'sekmeDb', ad: 'Sekme: dB hesabı' },
+    { f: 'baslat', ad: 'Başlat düğmesi' }, { f: 'durdur', ad: 'Durdur düğmesi' }, { f: 'sifirla', ad: 'Sıfırla düğmesi' },
+    { f: 'hazir', ad: 'Durum: başlamadan önce', cok: true }, { f: 'izinBekle', ad: 'Durum: izin bekleniyor' }, { f: 'olcuyor', ad: 'Durum: ölçülüyor', cok: true },
+    { f: 'izinYok', ad: 'Durum: izin verilmedi', cok: true }, { f: 'desteklenmiyor', ad: 'Durum: desteklenmiyor', cok: true },
+    { f: 'anlik', ad: 'Göstergenin başlığı' }, { f: 'hizli', ad: 'Hızlı düğmesi' }, { f: 'yavas', ad: 'Yavaş düğmesi' }, { f: 'agirlikBaslik', ad: 'Ağırlıklama düğmelerinin adı (ekran okuyucu)' }, { f: 'zamanBaslik', ad: 'Zaman düğmelerinin adı (ekran okuyucu)' },
+    { f: 'benzer', ad: 'Benzer ses ({ses})' }, { f: 'altinda', ad: 'En sessiz örnekten düşük' },
+    { f: 'grafikBaslik', ad: 'Grafik başlığı' }, { f: 'bolgeAlt', ad: 'Bölge: 80 altı' }, { f: 'bolge80', ad: 'Bölge: 80–85' }, { f: 'bolge85', ad: 'Bölge: 85–87' }, { f: 'bolge87', ad: 'Bölge: 87 ve üstü' }, { f: 'bolgeNot', ad: 'Bölgelerin notu', cok: true },
+    { f: 'bantBaslik', ad: 'Oktav bantları başlığı' }, { f: 'bantNot', ad: 'Oktav bantları notu', cok: true },
+    { f: 'istatistikBaslik', ad: 'Özet başlığı' }, { f: 'sure', ad: 'Süre' }, { f: 'leq', ad: 'Leq' }, { f: 'lmax', ad: 'Lmax' }, { f: 'lmin', ad: 'Lmin' }, { f: 'l10', ad: 'L10' }, { f: 'l50', ad: 'L50' }, { f: 'l90', ad: 'L90' }, { f: 'istatistikNot', ad: 'Özet notu', cok: true },
+    { f: 'orneklerBaslik', ad: 'Örnek sesler başlığı' }, { f: 'ornekler', ad: 'Örnek sesler (her satır: dB|ad)', cok: true },
+    { f: 'agirlikKartBaslik', ad: 'Ağırlıklama kartı başlığı' }, { f: 'agirlikGiris', ad: 'Ağırlıklama girişi', cok: true }, { f: 'agirlikA', ad: 'dB(A)', cok: true }, { f: 'agirlikB', ad: 'dB(B)', cok: true },
+    { f: 'agirlikC', ad: 'dB(C)', cok: true }, { f: 'agirlikZ', ad: 'dB(Z)', cok: true }, { f: 'agirlikD', ad: 'dB(D)', cok: true }, { f: 'agirlikIpucu', ad: 'Akılda tut', cok: true },
+    { f: 'zamanKartBaslik', ad: 'Zaman ağırlığı başlığı' }, { f: 'zamanMetin', ad: 'Zaman ağırlığı metni', cok: true },
+    { f: 'dogrulukBaslik', ad: 'Doğruluk başlığı' }, { f: 'dogrulukMetin', ad: 'Doğruluk metni', cok: true }, { f: 'ayarBaslik', ad: 'Ayar başlığı' }, { f: 'ayarMetin', ad: 'Ayar metni', cok: true },
+    { f: 'ayarDuzeltme', ad: 'Düzeltme' }, { f: 'ayarYok', ad: 'Ayarlanmadı' }, { f: 'ayarVar', ad: 'Ayarlandı' }, { f: 'ayarSifirla', ad: 'Ayarı sıfırla' },
+    { f: 'dozGiris', ad: 'Doz: giriş', cok: true }, { f: 'dozDuzey', ad: 'Doz: düzey sütunu' }, { f: 'dozSaat', ad: 'Doz: saat sütunu' }, { f: 'dozDakika', ad: 'Doz: dakika sütunu' },
+    { f: 'dozEkle', ad: 'Doz: satır ekle' }, { f: 'dozSil', ad: 'Doz: satırı sil' }, { f: 'dozOlcumEkle', ad: 'Doz: son ölçümü ekle ({leq}, {sure})' },
+    { f: 'dozSonuc', ad: 'Doz: sonuç' }, { f: 'dozToplamSure', ad: 'Doz: toplam süre' }, { f: 'dozAlt', ad: 'Doz: 80 altı', cok: true }, { f: 'doz80', ad: 'Doz: 80 aşıldı', cok: true }, { f: 'doz85', ad: 'Doz: 85 aşıldı', cok: true }, { f: 'doz87', ad: 'Doz: 87 aşıldı', cok: true },
+    { f: 'izinBaslik', ad: 'İzin verilen süre başlığı' }, { f: 'izinMetin', ad: 'İzin verilen süre metni', cok: true }, { f: 'izinDuzey', ad: 'Tablo: düzey' }, { f: 'izinSure', ad: 'Tablo: en çok' },
+    { f: 'dbGiris', ad: 'dB hesabı girişi', cok: true }, { f: 'topBaslik', ad: 'Toplama başlığı' }, { f: 'topMetin', ad: 'Toplama metni', cok: true }, { f: 'kaynak1', ad: '1. kaynak' }, { f: 'kaynak2', ad: '2. kaynak' }, { f: 'toplam', ad: 'Toplam' },
+    { f: 'mesafeBaslik', ad: 'Mesafe başlığı' }, { f: 'mesafeMetin', ad: 'Mesafe metni', cok: true }, { f: 'mesafeDuzey', ad: 'Mesafe: düzey' }, { f: 'mesafe1', ad: 'Mesafe: ölçüm' }, { f: 'mesafe2', ad: 'Mesafe: yeni' }, { f: 'mesafeSonuc', ad: 'Mesafe: sonuç' },
+    { f: 'arkaBaslik', ad: 'Arka plan başlığı' }, { f: 'arkaMetin', ad: 'Arka plan metni', cok: true }, { f: 'arkaToplam', ad: 'Arka plan: kaynak çalışırken' }, { f: 'arkaPlan', ad: 'Arka plan: kaynak kapalıyken' }, { f: 'arkaSonuc', ad: 'Arka plan: sonuç' },
+    { f: 'arkaGerekYok', ad: 'Arka plan: düzeltme gerekmez' }, { f: 'arkaBelirsiz', ad: 'Arka plan: belirsiz' }, { f: 'arkaGecersiz', ad: 'Arka plan: geçersiz' },
+    { f: 'uyari', ad: 'Uyarı', cok: true }, { f: 'kaynakNot', ad: 'Kaynak', cok: true }, { f: 'canvasGrafik', ad: 'Ekran okuyucu: grafik', cok: true }, { f: 'canvasEgri', ad: 'Ekran okuyucu: eğriler', cok: true }];
   function slDagAlan(o) { return SL_DAG_SAHNE.filter(function (a) { return a.f in o; }); }
   if (SL) {
     SL.sahneler.forEach(function (b) { b.key = 'sl.sahne.' + b.id; editable(b, ['ad', 'aciklama']); });
@@ -2044,6 +2071,7 @@
       SL.abr.key = 'sl.abr'; editable(SL.abr, SL_ABR_ORTAK.map(function (a) { return a.f; }));
       SL_ABR_ID.forEach(function (id) { var o = SL.abr[id]; o.key = 'sl.abr.' + id; editable(o, SL_ABR_UYARAN.map(function (a) { return a.f; })); });
     }
+    if (SL.olcer) { SL.olcer.key = 'sl.olcer'; editable(SL.olcer, SL_OLC_ALAN.map(function (a) { return a.f; })); }
     if (SL.duyum) {
       SL.duyum.key = 'sl.duyum'; editable(SL.duyum, SL_DUY_ORTAK.map(function (a) { return a.f; }));
       ['om', 'ic', 'ki', 'an'].forEach(function (id) { var o = SL.duyum[id]; o.key = 'sl.duyum.' + id; editable(o, SL_DUY_DURUM.map(function (a) { return a.f; })); });
@@ -2069,6 +2097,7 @@
       if (a3) yuva.appendChild(a3);
       a = adminPart(SL.duyum.key, SL.duyum, SL_DUY_ORTAK, 'Ortak yazıları düzenle (dört benzetim)');
     }
+    else if (tur === 'olcer' && SL.olcer) a = adminPart(SL.olcer.key, SL.olcer, SL_OLC_ALAN, 'Ses düzeyi ölçerin yazılarını düzenle');
     else if (tur === 'abr' && SL.abr && SL.abr[kimlik]) {
       var ab = SL.abr[kimlik], a4 = adminPart(ab.key, ab, SL_ABR_UYARAN, 'Bu sekmenin yazılarını düzenle');
       if (a4) yuva.appendChild(a4);
@@ -2086,16 +2115,17 @@
   // Seçim ekranı (kip yok) ya da laboratuvar (isitme/denge). Laboratuvar ilk seçimde kurulur; model o zaman iner.
   // Dağılma (dagilma) 3D modeli kullanmaz: ayrı kapta (#sl-dagilma) 2D animasyon; model indirilmez.
   function slKipGoster(kip) {
-    var dag = kip === 'dagilma', duy = kip === 'duyum', cor = kip === 'corti', amp = kip === 'ampulla', abr = kip === 'abr';
-    $('sl-secim').hidden = !!kip; $('sl-kok').hidden = !kip || dag || duy || cor || amp || abr; $('sl-dagilma').hidden = !dag; $('sl-abr').hidden = !abr; $('sl-duyum').hidden = !duy; $('sl-corti').hidden = !cor; $('sl-ampulla').hidden = !amp;
+    var dag = kip === 'dagilma', duy = kip === 'duyum', cor = kip === 'corti', amp = kip === 'ampulla', abr = kip === 'abr', olc = kip === 'olcer';
+    $('sl-secim').hidden = !!kip; $('sl-kok').hidden = !kip || dag || duy || cor || amp || abr || olc; $('sl-olcer').hidden = !olc; $('sl-dagilma').hidden = !dag; $('sl-abr').hidden = !abr; $('sl-duyum').hidden = !duy; $('sl-corti').hidden = !cor; $('sl-ampulla').hidden = !amp;
     var ad = $('sl-kip-ad'), M = SL ? SL.metinler : {};
-    ad.hidden = !kip; ad.textContent = abr ? $('sl-abr-ad').textContent : dag ? $('sl-dagilma-ad').textContent : duy ? $('sl-duyum-ad').textContent : cor ? $('sl-corti-ad').textContent : amp ? $('sl-ampulla-ad').textContent : kip === 'denge' ? (M.modDenge || 'Denge') : kip ? (M.modIsitme || 'İşitme') : '';
+    ad.hidden = !kip; ad.textContent = olc ? $('sl-olcer-ad').textContent : abr ? $('sl-abr-ad').textContent : dag ? $('sl-dagilma-ad').textContent : duy ? $('sl-duyum-ad').textContent : cor ? $('sl-corti-ad').textContent : amp ? $('sl-ampulla-ad').textContent : kip === 'denge' ? (M.modDenge || 'Denge') : kip ? (M.modIsitme || 'İşitme') : '';
     if (!dag && slG) slG.durdur();
     if (!abr && slB) slB.durdur();
+    if (!olc && slO) slO.durdur();
     if (!duy && slD) slD.durdur();
     if (!cor && slC) slC.durdur();
     if (!amp && slA) slA.durdur();
-    if (!kip || dag || duy || cor || amp || abr) { if (sl) sl.durdur(); }
+    if (!kip || dag || duy || cor || amp || abr || olc) { if (sl) sl.durdur(); }
     if (!kip) return;
     if (amp) {   // Ampulla (korti/ampulla3d.js -> Ampulla3D.kurAnim); yapılar 3D modelle ortak (icerik/ampulla3d.yapi.<id>)
       if (!slA && AMV && AMV.anim && window.Ampulla3D) slA = window.Ampulla3D.kurAnim($('sl-ampulla'), { veri: { genel: AMV.anim.genel, gruplar: AMV.gruplar, yapilar: AMV.yapilar, metinler: AMV.anim.metinler }, kartEki: amAnimKartEki });
@@ -2108,6 +2138,11 @@
     if (duy) {   // Hasta nasıl duyar? (seslab/duyum.js): 3D modeli kullanmaz; ses ilk çalışta hazırlanır
       if (!slD && SL && SL.duyum && window.SesLabDuyum) slD = window.SesLabDuyum.kur($('sl-duyum'), { veri: SL, kartEki: slKartEki });
       if (slD) slD.goster();
+      return;
+    }
+    if (olc) {   // Ses düzeyi ölçer (seslab/olcer.js): mikrofon yalnızca "Ölçmeye başla" ile açılır
+      if (!slO && SL && SL.olcer && window.SesLabOlcer) slO = window.SesLabOlcer.kur($('sl-olcer'), { veri: SL, kartEki: slKartEki });
+      if (slO) slO.goster();
       return;
     }
     if (abr) {   // ABR uyaranları (seslab/abr.js): 2D, 3D modeli kullanmaz
@@ -2130,10 +2165,12 @@
     applyOv(SL.metinler.key, SL.metinler);
     if (SL.dagilma) { applyOv(SL.dagilma.key, SL.dagilma); applyOv(SL.dagilma.duvar.key, SL.dagilma.duvar); applyOv(SL.dagilma.bas.key, SL.dagilma.bas); }
     if (SL.abr) { applyOv(SL.abr.key, SL.abr); SL_ABR_ID.forEach(function (id) { applyOv(SL.abr[id].key, SL.abr[id]); }); }
+    if (SL.olcer) applyOv(SL.olcer.key, SL.olcer);
     if (SL.duyum) { applyOv(SL.duyum.key, SL.duyum); ['om', 'ic', 'ki', 'an'].forEach(function (id) { applyOv(SL.duyum[id].key, SL.duyum[id]); }); }
     if (sl) sl.yenile();
     if (slG) slG.yenile();
     if (slB) slB.yenile();
+    if (slO) slO.yenile();
     if (slD) slD.yenile();
     if (slC) slC.yenile();
     if (slA) slA.yenile();

@@ -211,6 +211,96 @@ window.SESLAB_VERI = {
       not: 'Zeng ve ark. (1999) nöropatili hastaların ölçülen zamansal işlemleme verilerine göre benzetim yaptı. Pichora-Fuller ve ark. (2007) 1,2 kHz altındaki zamansal titreşimin, sesin uzun süreli spektrumunu ve zarfını neredeyse değiştirmeden gürültüde sözcük tanımayı belirgin biçimde bozduğunu gösterdi. Bu, dört benzetim içinde en kaba benzetimdir: derecelerin sayısal değerleri şematiktir, ölçülmüş hasta verisi değildir.'
     }
   },
+  /* Ses düzeyi ölçer (#seslab/olcer, 2026-12-07; seslab/olcer.js). Cümle–kaynak listesi:
+     [DN1] Endüstriyel Odyoloji, "Ses Yalıtımı, SLM ve Gürültü Ölçümü" (Öğr. Gör. V. Tutar): SLM tanımı ve parçaları (sl. 11–12),
+           Slow zaman sabiti 1 sn, Impulse 35 ms, Peak/Hold (sl. 17–18), A/B/C/D filtreleri ve lineer (sl. 20), SLM türleri (sl. 22–24),
+           kalibratör 1000 Hz 94 dB (sl. 29), Leq (sl. 52), L10/L50/L90 (sl. 54–55), Lmax/Lmin (sl. 56), arka plan düzeltmesi (sl. 73, 86).
+     [DN2] Endüstriyel Odyoloji, "Ses ve Gürültü Kaynakları": örnek seslerin dB karşılıkları (sl. 7–9), WHO önerileri (sl. 23, 25),
+           her 3 dB gücü iki katına çıkarır, 10 dB on kat, mesafe iki katına çıkınca 6 dB azalır, 100 dB + 100 dB = 103 dB (sl. 26–27).
+     [DN3] Endüstriyel Odyoloji, "İşitmenin Korunması ve Koruyucu Ekipmanlar": 80 dB(A) en düşük, 85 dB(A) en yüksek eylem değeri,
+           85 dB(A) ve üstünde işitme koruma programı ve periyodik ölçüm zorunlu (sl. 18, 61, 94).
+     [Y1]  Çalışanların Gürültü ile İlgili Risklerden Korunmalarına Dair Yönetmelik (RG 28721, 28.07.2013) md. 5: LEX,8saat 80 / 85 / 87 dB(A);
+           tepe 135 / 137 / 140 dB(C). LEX,8saat TS 2607 ISO 1999'a göre (eşit enerji).
+     [DN1'] Aynı ders notu sl. 51, 59, 83: 1/1 oktav bantları (63–8000 Hz) ve frekans analizörü.
+     [S1]  IEC 61672-1:2013: A, C ve Z frekans ağırlıklamaları ile F (125 ms) ve S (1 s) zaman ağırlıkları; B ve D bu standartta yok.
+           Ağırlıklama eğrilerinin formülleri bu standarttan (B eğrisi eski IEC 651'den).
+     [S2]  Kardous CA, Shaw PB (2014, 2016) NIOSH; JASA 135:EL186 ve J Acoust Soc Am 140:EL327: akıllı telefon ses ölçerleri IEC 61672
+           toleranslarını karşılamak üzere yapılmamıştır; kalibrasyon ve harici mikrofon doğruluğu artırır.
+     Yönetici düzenler: icerik/sl.olcer. */
+  olcer: {
+    sekmeOlc: 'Ölç', sekmeDoz: 'Doz hesabı', sekmeDb: 'dB hesabı',
+    baslat: 'Ölçmeye başla', durdur: 'Durdur', sifirla: 'Sıfırla',
+    izinBekle: 'Mikrofon izni bekleniyor…',
+    izinYok: 'Mikrofona erişilemedi. Tarayıcı ayarlarından bu site için mikrofon iznini açıp yeniden dene.',
+    desteklenmiyor: 'Bu tarayıcı mikrofonla ölçümü desteklemiyor.',
+    olcuyor: 'Ölçülüyor. Ses kaydedilmez ve hiçbir yere gönderilmez; yalnızca telefonda hesaplanır.',
+    hazir: 'Ölçmeye başlayınca telefon mikrofon izni ister.',
+    anlik: 'Anlık düzey',
+    hizli: 'Hızlı (F)', yavas: 'Yavaş (S)',
+    agirlikBaslik: 'Frekans ağırlıklaması',
+    zamanBaslik: 'Zaman ağırlığı',
+    benzer: 'Benzer ses: {ses}',
+    altinda: 'En sessiz örnekten de düşük',
+    grafikBaslik: 'Son 60 saniye',
+    istatistikBaslik: 'Bu ölçümün özeti',
+    sure: 'Süre', leq: 'Leq (eş değer sürekli düzey)', lmax: 'Lmax', lmin: 'Lmin', l10: 'L10', l50: 'L50', l90: 'L90',
+    istatistikNot: 'Leq, ölçüm süresi boyunca enerjinin ortalamasıdır. L10 zamanın %10’unda aşılan düzeydir (en yüksek düzeyler hakkında bilgi verir), L50 ortalama düzey, L90 arka plan gürültüsü hakkında bilgi verir. Lmax ve Lmin ölçüm boyunca görülen en yüksek ve en düşük düzeylerdir (hızlı zaman ağırlığıyla).',
+    bolgeAlt: '80 dB(A) altı',
+    bolge80: '80–85: en düşük eylem değeri aşıldı',
+    bolge85: '85–87: en yüksek eylem değeri aşıldı',
+    bolge87: '87 ve üstü: maruziyet sınır değeri',
+    bolgeNot: 'Bu değerler 8 saatlik iş günü boyunca ortalama maruziyet (LEX,8saat) içindir; anlık bir düzey bu sınırı tek başına aşmış sayılmaz. Ne kadar süre kalınabileceğini “Doz hesabı” sekmesinde görebilirsin.',
+    ornekler: '30|Fısıltı, sessiz konuşma\n50|Yağmur düşüşü, sessiz ofis, buzdolabı\n60|Bulaşık makinesi, normal bir konuşma\n70|Yoğun trafik, elektrikli süpürge, saç kurutma makinesi\n80|Çalar saat, metro, fabrika gürültüsü\n90|Tıraş makinesi, kamyon trafiği, çim biçme makinesi\n100|Kar aracı, çöp kamyonu, müzik seti\n110|Rock konseri, elektrikli testere\n120|Uçağın havalanışı, gece kulübü\n130|Delici çekiç\n140|Av tüfeği, hava hücum uyarı sistemi',
+    orneklerBaslik: 'Bazı seslerin desibel karşılıkları',
+    bantBaslik: 'Frekans analizi (oktav bantları, dB)',
+    bantNot: 'Frekans analizörü, ortamdaki gürültünün şiddetinin yanında frekans dağılımını da gösterir. Gürültü ölçümlerinde sesler oktav bantlarına (63–8000 Hz merkez frekansları) ayrılarak incelenir. Burada her bant ağırlıksız (Z) gösterilir; telefon mikrofonu pes ve çok tiz bantlarda daha az güvenilirdir.',
+    agirlikKartBaslik: 'dB(A), dB(B), dB(C) ne demek?',
+    agirlikGiris: 'Ses düzeyi ölçerdeki filtreler, insan kulağının farklı frekanslara olan hassasiyetini eş değer gürlük eğrilerine göre taklit eder. Kulağımız pes ve çok tiz seslere daha az duyarlıdır; filtre bu frekansları ölçümde kısar. Grafikte her filtrenin hangi frekansı kaç dB kıstığı görülüyor (1000 Hz’de hepsi 0 dB).',
+    agirlikA: 'En yaygın kullanılan filtredir. Odyometre ve serbest alan kalibrasyonunda kullanılır. Pes sesleri en çok kısan filtredir; iş yerindeki gürültü sınırları dB(A) ile verilir.',
+    agirlikB: 'Otoyol ve trafik gürültüsü ölçümlerinde kullanılmıştır. Güncel standartta (IEC 61672-1) artık yer almaz; burada karşılaştırma için gösteriliyor.',
+    agirlikC: 'Genellikle gürültü ölçümlerinde kullanılır. Neredeyse düzdür; pes sesleri çok az kısar. Darbeli seslerin tepe değeri (Ptepe) dB(C) ile verilir.',
+    agirlikZ: 'Hiç ağırlıklama yapılmaz (bazı cihazlarda “lineer”). Bu uygulamada telefon mikrofonunun algıladığı aralıkla sınırlıdır.',
+    agirlikD: 'D filtresi uçakların çıkardığı gürültünün ölçümünde kullanılır; burada gösterilmiyor.',
+    agirlikIpucu: 'Akılda tut: A kulak gibi “pesi az duyar”, C “neredeyse her şeyi duyar”. Aynı ortamda dB(C) dB(A)’dan çok yüksekse ortamda pes (alçak frekanslı) ses çoktur: ör. motor, klima, bas müzik.',
+    zamanKartBaslik: 'Hızlı mı, yavaş mı?',
+    zamanMetin: 'Ses düzeyi ölçer sesin enerjisini kısa bir süre boyunca ortalar. Düzey çok hızlı değişiyorsa (kararsız gürültü) Hızlı (F, 125 ms), yavaş değişiyorsa (kararlı gürültü) Yavaş (S, 1 sn) seçilir. Darbeli sesler için gerçek cihazlarda Impulse (35 ms) ve Peak/Hold konumları vardır; telefon mikrofonu bunları güvenilir ölçemediği için burada yok.',
+    dogrulukBaslik: 'Bu ölçüm ne kadar doğru?',
+    dogrulukMetin: 'Telefon bir ses düzeyi ölçer (SLM) değildir. Telefon mikrofonları IEC 61672 toleranslarını karşılamak için yapılmamıştır; NIOSH araştırmalarına göre kalibrasyon ve harici mikrofon doğruluğu belirgin artırır. Tarayıcı, sesi ölçüme uygun biçimde (yankı giderme, gürültü bastırma ve otomatik kazanç kapalı) almayı ister, ama bazı telefonlar bunu uygulamayabilir. Değerleri yaklaşık kabul et: iş yeri ölçümü, rapor ya da yasal değerlendirme için kullanılamaz.',
+    ayarBaslik: 'Telefonunu ayarla (kalibrasyon)',
+    ayarMetin: 'Ayarlanmamış telefonda değerler 10 dB’den fazla sapabilir. Okuldaki ya da klinikteki bir ses düzeyi ölçerle aynı yerde, sabit bir sesi aynı anda ölç; bu ekrandaki dB(A) değeri ölçerinkine eşit olana kadar düzeltmeyi değiştir. Ayar yalnızca bu cihazda saklanır.',
+    ayarDuzeltme: 'Düzeltme',
+    ayarYok: 'Henüz ayarlanmadı: değerler kaba tahmindir.',
+    ayarVar: 'Bu cihaz için ayarlandı.',
+    ayarSifirla: 'Ayarı sıfırla',
+    dozGiris: 'Gün içinde hangi gürültüde ne kadar kaldığını yaz; uygulama günlük maruziyet düzeyini (LEX,8saat) hesaplar ve yönetmelikteki değerlerle karşılaştırır. Hesap eşit enerji ilkesine dayanır: düzey 3 dB artınca ses gücü iki katına çıkar, aynı dozu almak için süre yarıya iner.',
+    dozDuzey: 'Düzey, dB(A)', dozSaat: 'Saat', dozDakika: 'Dakika',
+    dozEkle: 'Satır ekle', dozSil: 'Satırı sil', dozOlcumEkle: 'Son ölçümü ekle ({leq} dB(A), {sure})',
+    dozSonuc: 'Günlük maruziyet (LEX,8saat)',
+    dozToplamSure: 'Toplam süre',
+    dozAlt: '80 dB(A) altında: yönetmelikteki eylem değerlerinin altında.',
+    doz80: 'En düşük eylem değeri (80 dB(A)) aşıldı: işveren kulak koruyucu kullandırmakla yükümlüdür.',
+    doz85: 'En yüksek eylem değeri (85 dB(A)) aşıldı: kulak koruyucu kullanılmalı; işitme koruma programı ve periyodik işitme ölçümü zorunludur.',
+    doz87: 'Maruziyet sınır değeri (87 dB(A)) aşıldı. (Yönetmelikte bu değer kulak koruyucunun etkisi de hesaba katılarak değerlendirilir.)',
+    izinBaslik: 'Bu düzeyde günde en çok ne kadar?',
+    izinMetin: 'LEX,8saat 85 dB(A)’yı aşmasın diye bir günde bu düzeyde geçirilebilecek en uzun süre (eşit enerji ilkesi). Her 3 dB’de süre yarıya iner.',
+    izinDuzey: 'Düzey', izinSure: 'En çok',
+    dbGiris: 'Desibel logaritmik bir ölçektir: düzeyler sayı gibi toplanmaz.',
+    topBaslik: 'İki ses kaynağını topla',
+    topMetin: 'Aynı düzeyde iki kaynak birlikte çalışınca düzey 2 katına değil, yalnızca 3 dB artar (100 dB + 100 dB = 103 dB). Kaynaklardan biri öbüründen 10 dB’den fazla düşükse toplama neredeyse hiç katkı yapmaz.',
+    kaynak1: '1. kaynak, dB', kaynak2: '2. kaynak, dB', toplam: 'Toplam',
+    mesafeBaslik: 'Uzaklaşınca ne olur?',
+    mesafeMetin: 'Ses şiddeti mesafenin karesiyle azalır: mesafe iki katına çıkınca düzey 6 dB düşer (açık alanda, yansıma yokken).',
+    mesafeDuzey: 'Düzey, dB', mesafe1: 'Ölçüm mesafesi, m', mesafe2: 'Yeni mesafe, m', mesafeSonuc: 'Yeni mesafede',
+    arkaBaslik: 'Arka plan gürültüsünü çıkar',
+    arkaMetin: 'Kaynak çalışırken ve çalışmazken ölçülen iki değerden kaynağın kendi gürültüsü hesaplanır. Fark 10 dB’den büyükse düzeltme gerekmez; 3–10 dB arasındaysa arka plan logaritmik olarak çıkarılır; 3 dB’den küçükse belirsizlik çok yüksektir, ölçüm noktası değiştirilmelidir.',
+    arkaToplam: 'Kaynak çalışırken, dB', arkaPlan: 'Kaynak kapalıyken, dB', arkaSonuc: 'Kaynağın kendi gürültüsü',
+    arkaGerekYok: 'Fark 10 dB’den büyük: düzeltme gerekmez.', arkaBelirsiz: 'Fark 3 dB’den küçük: düzeltme önerilmez, ölçümü başka noktada yinele.',
+    arkaGecersiz: 'Kaynak kapalıyken ölçülen düzey, çalışırken ölçülenden küçük olmalı.',
+    uyari: 'Bu ölçer öğretim içindir. Telefon mikrofonu kalibre bir ses düzeyi ölçer değildir; değerler yaklaşıktır ve iş sağlığı, rapor ya da yasal değerlendirme için kullanılamaz. Yüksek sesli ortamlarda kulağını koru.',
+    kaynakNot: 'Kaynaklar: Endüstriyel Odyoloji ders notları (Ses Yalıtımı, SLM ve Gürültü Ölçümü; Ses ve Gürültü Kaynakları; İşitmenin Korunması ve Koruyucu Ekipmanlar). Çalışanların Gürültü ile İlgili Risklerden Korunmalarına Dair Yönetmelik (Resmî Gazete 28721, 2013) md. 5. IEC 61672-1:2013 (A, C, Z ağırlıklamaları; F ve S zaman ağırlıkları). Kardous ve Shaw, NIOSH (2014, 2016): akıllı telefonla ses ölçümünün doğruluğu.',
+    canvasGrafik: 'Son 60 saniyedeki ses düzeyi grafiği.',
+    canvasEgri: 'A, B ve C ağırlıklama eğrileri: frekansa göre kaç dB kısıldığı.'
+  },
   frekanslar: [125, 250, 500, 1000, 2000, 4000, 8000],
   sesDuzeyi: 0.06,   // Web Audio kazancı (0–1); bilerek düşük
   metinler: {
