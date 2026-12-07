@@ -218,6 +218,7 @@ window.SESLAB_VERI = {
     olgIpucu: 'Akılda tut: olgunlaşma aşağıdan yukarıya ilerler: sinir (1 ay) → beyin sapı (1 yaş) → korteks yolları (5 yaş) → korteks (10–14 yaş) → P300 (15–20 yaş).',
     uyari: 'Yaş sınırları ortalamadır; çocuktan çocuğa ve kaynaktan kaynağa değişir. Bu sayfa öğretim içindir, tanı koymaz.',
     kaynakNot: 'Kaynaklar: Davranışsal Testler ders notları (Yaşamın ilk yıllarında işitsel refleksler ve cevaplar; Davranışsal gözlem ve görsel pekiştireçli odyometri; Northern ve Downs 1991), Pediatrik Odyoloji (Embriyoloji ve işitsel refleksler), Dil Gelişimi (aşamalar; Benedict 1979), İşitsel Algı Gelişimi I–II (Erber ve Alencewicz 1976), İşitme Taramaları.'
+  },
   /* ---------- Timpanometri ve östaki testleri (#seslab/timpan, 2026-12-07, seslab/timpan.js) ----------
      Cümle–kaynak listesi (proje sahibinin Drive'daki ders notları; "Akılda tut" satırları bu bilgilerin özetidir):
      [T2]  Elektrofizyolojik Testler 2. ders "Timpanometri": statik kompliyans 0,39–1,30, Tip A/Ad/As/B/C tanımları ve görüldüğü durumlar,
@@ -547,6 +548,129 @@ window.SESLAB_VERI = {
   },
   frekanslar: [125, 250, 500, 1000, 2000, 4000, 8000],
   sesDuzeyi: 0.06,   // Web Audio kazancı (0–1); bilerek düşük
+  /* Vestibüler testler (#seslab/vestibuler, seslab/vestib.js; 2026-12-07). Cümle–kaynak listesi:
+     [VNG] Vestibüler Sistemin Değerlendirilmesi ders notu "4. VideoNistagmografi" (Gazi ODY3 Güz): kalorik hazırlık (sırtüstü, baş 30° fleksiyon,
+           gözler kapalı / fiksasyon kaldırılır, aritmetik soru), su 44/30 °C 250 ml 40 sn, hava 50/24 °C 8 l/dk 60 sn, 200 sn kayıt, BSA sırası
+           (sağ sıcak, sol sıcak, sağ soğuk, sol soğuk), uyaranlar arası ≥5 dk, sıcakta yoğunluk azalır / soğukta artar, YFH en güvenilir parametre,
+           en şiddetli 10 sn içinde 4 nistagmusun YFH ortalaması, Jongkees formülleri, TTZ > %20–25, YÜ > %25–30, iki taraflı zayıflık (BSA: her cevap 8°/sn),
+           hiperaktif (sıcak > 80°/sn, soğuk > 50°/sn), fiksasyonla > %50 azalma, YÜ akut lezyonda sağlam tarafa, kompansasyonla YÜ kalkar TTZ sürer,
+           TTZ nedenleri, epilepside önerilmez, otoskopi, nistagmus hızlı faz yönüne göre adlandırılır.
+     [VHIT] aynı dersin "6-vHIT, DVA" notu: VOR yolu, açık (overt) ve gizli (covert) sakkadlar, Halmagyi ve Curthoys 1988, 150 cm hedef, kalibrasyon,
+           lateral ~15° itme ve 10'ar itme, RALP/LARP, baş hızı > 70°/sn, ivme > 1000°/sn², normal kazanç > 0,76–0,80 (cihaza göre), asimetri %0–8,
+           kalorik ile karşılaştırma (kalorik yalnızca lateral kanal, yavaş uyarım; vHIT altı kanal).
+     [VEMP] aynı dersin "5. C-VEMP oVEMP" notu: tanımlar, nöroanatomi (sakkül–inferior vestibüler sinir–vestibüler çekirdek–vestibülospinal yol–SCM;
+           utrikül–süperior vestibüler sinir–vestibüler çekirdek–MLF–okülomotor çekirdek–inferior oblik), elektrot yerleri, 105 dB nHL ile başlama,
+           yanıt yoksa +5, varsa 10'ar dB azaltma, cVEMP P13–N23 (P 14,73 ± 1,28; N 22,46 ± 1,81 ms), genlik ≥ 40 µV, asimetri normal %7–23,
+           > %50 patolojik, oVEMP N1 9,62 ± 2,02, P1 14,90 ± 2,33 ms, genlik 3,36 ± 1,36 µV, 30° yukarı bakış, iletim tipi kayıpta (ABG > 10 dB) dalga yok
+           ya da bozuk, SSCD'de 70–75 dB nHL'de dalga (normalde 90–95), ileri SN kayıpta bile VEMP alınabilir, vHIT ile birlikte bütün uç organlar.
+     [W1] StatPearls, Caloric Testing (NBK448103) ve Caloric Reflex Test (NBK557481): COWS; sıcakta ampullopetal, soğukta ampullofugal akım.
+     [W2] Bárány Derneği nistagmus sınıflaması (Eggers ve ark. 2019, PMC9249296): sırtüstü soğukta hızlı faz uyarılan tarafın tersine, sıcakta aynı tarafa.
+     [W3] Gizli sakkad baş hareketi bitmeden, açık sakkad baş durduktan sonra başlar; kazanç = göz hızı / baş hızı (PMC10133549).
+     Örnek sayılar (YFH, kazanç, genlik) şematiktir; ders notundaki ortalamalara yakın seçildi. */
+  vestib: {
+    sekmeKal: 'Kalorik', sekmeVhit: 'vHIT', sekmeVemp: 'VEMP',
+    oynat: 'Oynat', duraklat: 'Duraklat',
+    etIpucu: 'Akılda tut', etNasil: 'Nasıl yapılır', etNe: 'Neyi gösterir', etKlinik: 'Klinikte',
+    kalGiris: 'Dış kulak yoluna sıcak ya da soğuk su (veya hava) verilir. Sıcaklık lateral semisirküler kanaldaki endolenfin yoğunluğunu değiştirir; endolenf akar, kupula bükülür ve gözde nistagmus oluşur. Her kulak ayrı ayrı değerlendirilir.',
+    kalUyaranSec: 'Uyaran (British Society of Audiology sırası)',
+    kalDurumSec: 'Hastanın durumu',
+    kalNasil: 'Hasta sırtüstü yatar, başı 30° fleksiyondadır; böylece lateral kanal dikey düzleme gelir. Optik fiksasyonu kaldırmak için gözler kapalı tutulur (ya da VNG gözlüğü karanlıktır); yanıt baskılanmasın diye hastaya aritmetik sorular sorulur. Su: 250 ml, 40 sn (sıcak 44 °C, soğuk 30 °C). Hava: 8 l/dk, 60 sn (sıcak 50 °C, soğuk 24 °C). Her uyarandan sonra 200 sn kayıt alınır, uyaranlar arasında en az 5 dk beklenir.',
+    kalOnce: 'Önce otoskopi yapılır (buşon, dış kulak yolu iltihabı, zar perforasyonu). Epilepsi hastalarında önerilmez.',
+    kalSicak: 'Sıcak uyaranda endolenfin yoğunluğu azalır; endolenf ampullaya doğru akar (ampullopetal) ve lateral kanal uyarılır. Nistagmusun hızlı fazı uyarılan kulağa doğrudur.',
+    kalSoguk: 'Soğuk uyaranda endolenfin yoğunluğu artar; endolenf ampulladan uzaklaşır (ampullofugal) ve lateral kanal baskılanır. Nistagmusun hızlı fazı karşı kulağa doğrudur.',
+    kalCows: 'COWS: Cold Opposite, Warm Same. Soğukta hızlı faz karşı tarafa, sıcakta aynı tarafa. Nistagmus hızlı fazının yönüyle adlandırılır.',
+    kalYfh: 'Ölçülen değer nistagmusun yavaş faz hızıdır (YFH, °/sn): her uyaranda yanıtın en şiddetli olduğu 10 sn içindeki 4 nistagmusun YFH ortalaması alınır.',
+    kalSahneUyarim: 'Uyarım', kalSahneUyarimAlt: 'Dış kulak yoluna su veriliyor',
+    kalSahneArtis: 'Nistagmus başlıyor', kalSahneArtisAlt: 'Endolenf akıyor, yanıt güçleniyor',
+    kalSahneTepe: 'En şiddetli 10 sn', kalSahneTepeAlt: 'YFH burada ölçülür',
+    kalSahneSonme: 'Yanıt sönüyor', kalSahneSonmeAlt: 'Kayıt 200. saniyeye kadar sürer',
+    kalSaniye: 'Kayıt', kalHizli: 'Hızlı faz', kalYavas: 'Yavaş faz',
+    etSag: 'Sağ', etSol: 'Sol', etSicak: 'Sıcak', etSoguk: 'Soğuk', etUstten: 'Yukarıdan bakış', etBurun: 'Burun',
+    etKanal: 'Lateral kanal', etAmpulla: 'Ampulla', etGozIzi: 'Göz izi (son 2 sn)', etYfh: 'YFH (°/sn)', etSure: 'Kayıt süresi (sn)', etTepe: 'Tepe YFH',
+    etYok: 'Nistagmus yok', etSaga: 'sağa', etSola: 'sola',
+    etAkim: 'Endolenf akımı', etPetal: 'Ampullopetal (uyarılma)', etFugal: 'Ampullofugal (baskılanma)', etDurumda: 'Bu durumda', etOlcum: 'Ölçüm',
+    etYol: 'Refleks yolu', etNormalD: 'Normal değerler', etSiddet: 'Şiddet', etKulaklik: 'Kulaklık', etYokS: 'yok', etSakkadYok: 'Sakkad yok', etGizli: 'Gizli sakkad', etAcik: 'Açık sakkad',
+    vhitSolSaglam: 'Sol taraf sağlam: sola itmede göz hedefte kalır, kazanç normaldir. Zayıf tarafı görmek için "Sağa itme"yi seç.',
+    vhitIpucu: 'Gizli (covert) sakkad baş hareketi bitmeden, açık (overt) sakkad baş durduktan sonra başlar. Zayıf taraf, başın itildiği taraftır.',
+    vempIpucu: 'cVEMP: sakkül, inferior sinir, aynı taraf boyun kası (SCM). oVEMP: utrikül, süperior sinir, karşı taraf göz kası (inferior oblik).',
+    hesapBaslik: 'Jongkees hesaplayıcısı',
+    hesapAciklama: 'Dört kalorik yanıtın en yüksek YFH değerlerini (°/sn) gir. Durum seçince örnek değerler gelir; kendi hastanın değerlerini de yazabilirsin.',
+    hesapR44: 'Sağ sıcak (R44)', hesapL44: 'Sol sıcak (L44)', hesapR30: 'Sağ soğuk (R30)', hesapL30: 'Sol soğuk (L30)',
+    hesapSifirla: 'Örnek değerlere dön',
+    hesapTtz: 'Tek taraflı zayıflık (TTZ)', hesapYu: 'Yön üstünlüğü (YÜ)',
+    hesapTtzF: 'TTZ = [(R30 + R44) − (L30 + L44)] / (R30 + R44 + L30 + L44) × 100',
+    hesapYuF: 'YÜ = [(R30 + L44) − (R44 + L30)] / (R30 + R44 + L30 + L44) × 100',
+    hesapSinir: 'Ders notundaki sınırlar: TTZ %20–25, YÜ %25–30 üstü patolojik. Sınır kliniğe ve cihaza göre değişir.',
+    yNormal: 'Sınırların içinde', ySinirda: 'Sınırda', ySagZayif: 'Sağda zayıflık', ySolZayif: 'Solda zayıflık', ySagaYu: 'Sağa yön üstünlüğü', ySolaYu: 'Sola yön üstünlüğü',
+    yIki: 'Dört yanıtın hepsi 8°/sn ve altında: iki taraflı zayıflık düşünülür (British Society of Audiology ölçütü). Yetersiz sıcaklık da bu sonucu verebilir; buzlu su testi yapılabilir.',
+    yHiper: 'Sıcakta 80°/sn, soğukta 50°/sn üstü yanıt hiperaktif sayılır (serebellar lezyon, artmış uyanıklık, anksiyete).',
+    yEksik: 'Hesap için dört değerin hepsini gir.',
+    kalUyaranlar: [
+      { id: 'r44', ad: 'Sağ · sıcak', kisa: '44 °C su' },
+      { id: 'l44', ad: 'Sol · sıcak', kisa: '44 °C su' },
+      { id: 'r30', ad: 'Sağ · soğuk', kisa: '30 °C su' },
+      { id: 'l30', ad: 'Sol · soğuk', kisa: '30 °C su' }
+    ],
+    kalDurumlar: [
+      { id: 'normal', ad: 'Normal', kisa: 'İki kulak benzer yanıt verir', r44: '24', l44: '22', r30: '20', l30: '21',
+        ozet: 'İki kulağın yanıtları birbirine yakındır; TTZ ve YÜ sınırların içindedir.', klinik: 'Kalorik test her kulağı ayrı değerlendirir ama yalnızca lateral kanalı ve düşük frekanslı (yavaş) uyarımı ölçer; tek başına yeterli değildir.' },
+      { id: 'ttz', ad: 'Sağda zayıflık', kisa: 'Tek taraflı zayıflık (kanal parezisi)', r44: '6', l44: '24', r30: '5', l30: '22',
+        ozet: 'Sağ kulağa verilen sıcak ve soğuk uyaranlar zayıf yanıt verir; TTZ sağ tarafı gösterir.', klinik: 'Periferik vestibüler lezyon, vestibüler sinir ya da VIII. sinirin beyin sapına giriş bölgesi: vestibüler nörit, Meniere, labirentit, vestibüler migren, akustik nörinom, MS. Akut dönemde yön üstünlüğü sağlam tarafa doğrudur; kompansasyon geliştikçe yön üstünlüğü kalkar, tek taraflı zayıflık sürer.' },
+      { id: 'iki', ad: 'İki taraflı zayıflık', kisa: 'Bütün yanıtlar zayıf ya da yok', r44: '5', l44: '4', r30: '3', l30: '4',
+        ozet: 'Dört yanıtın hepsi çok düşüktür.', klinik: 'İki taraflı periferik vestibüler patoloji, vestibülotoksik ilaç, santral vestibüler patoloji, yaşlılarda serebral atrofi, beyin sapı ve serebellumu tutan nörodejeneratif hastalıklar; yetersiz sıcaklık verilmesi de unutulmamalı. Santral patoloji düşünülürse başka bulgularla desteklenmelidir.' }
+    ],
+    vhitGiris: 'Hasta 150 cm uzaktaki bir noktaya bakarken klinisyen başı küçük açıyla (lateral kanal için yaklaşık 15°) çok hızlı ve beklenmedik biçimde döndürür. Vestibülo-oküler refleks (VOR) sağlamsa göz, başla eşit hızda ters yöne döner ve bakış hedefte kalır.',
+    vhitYonSec: 'Baş hangi yöne itiliyor?', vhitDurumSec: 'Hastanın durumu',
+    vhitNasil: 'Gözlükte kamera, lazer ve baş hızını ölçen ivmeölçer vardır; önce göz ve baş kalibrasyonu yapılır. Lateral kanallar için her yöne 10\'ar itme yapılır; dikey kanallar RALP (sağ anterior–sol posterior) ve LARP (sol anterior–sağ posterior) düzlemlerinde test edilir. Geçerli itmede baş hızı 70°/sn\'nin, ivmesi 1000°/sn²\'nin üstündedir.',
+    vhitKazanc: 'Kazanç = göz hızı ÷ baş hızı. Normal kazanç 0,76–0,80\'in üstüdür (cihaza göre değişir); iki taraf arasındaki asimetri normalde %0–8\'dir.',
+    vhitYonler: [
+      { id: 'sag', ad: 'Sağa itme', kisa: 'Sağ lateral kanal test edilir' },
+      { id: 'sol', ad: 'Sola itme', kisa: 'Sol lateral kanal test edilir' }
+    ],
+    vhitDurumlar: [
+      { id: 'normal', ad: 'Normal', kisa: 'Göz hedefte kalır', ozet: 'Göz başla aynı hızda ters yöne döner; bakış hedeften ayrılmaz, düzeltici sakkad yoktur.', klinik: 'Kazanç normal, sakkad yok.' },
+      { id: 'gizli', ad: 'Sağda zayıflık · gizli sakkad', kisa: 'Covert: baş hareketi bitmeden', ozet: 'Sağa itmede göz yeterince dönmez; bakış hedeften kayar ve beyin, baş hareketi henüz bitmeden düzeltici bir sakkad yapar. Gözle fark edilmez; ancak video kaydı yakalar.', klinik: 'Yatak başı baş itme testinin (HIT) hata payının yüksek olması gizli sakkadların gözle görülememesine bağlanmıştır (Weber ve ark. 2008). Gizli sakkadın kendisi ayrı bir tanı değildir; kazanç ve öbür bulgularla birlikte yorumlanır.' },
+      { id: 'acik', ad: 'Sağda zayıflık · açık sakkad', kisa: 'Overt: baş durduktan sonra', ozet: 'Sağa itmede göz başla birlikte kayar; baş durduktan sonra hedefe geri dönen büyük bir sakkad görülür. Yatak başında da gözle fark edilebilir.', klinik: 'Tek taraflı periferik vestibüler bozuklukta itme zayıf tarafa doğru yapıldığında görülür. Sola itme (sağlam taraf) normaldir.' }
+    ],
+    vhitSahneHazir: 'Hedefe bak', vhitSahneHazirAlt: 'Göz 150 cm uzaktaki noktada',
+    vhitSahneItme: 'Hızlı baş itmesi', vhitSahneItmeAlt: 'Yaklaşık 15°, 150 ms içinde',
+    vhitSahneGizli: 'Gizli sakkad', vhitSahneGizliAlt: 'Baş hâlâ dönerken göz hedefe sıçrar',
+    vhitSahneAcik: 'Açık sakkad', vhitSahneAcikAlt: 'Baş durdu, göz hedefe geri sıçrıyor',
+    vhitSahneSon: 'Bakış hedefte', vhitSahneSonAlt: 'Baş yavaşça ortaya getirilir',
+    etHedef: 'Hedef (150 cm)', etBakis: 'Bakış', etBasHizi: 'Baş hızı', etGozHizi: 'Göz hızı (ters çevrilmiş)', etZaman: 'Zaman (ms)', etHiz: 'Hız (°/sn)',
+    etKazanc: 'Kazanç', etAsimetri: 'Asimetri', etAgir: 'Ağır çekim', etSakkad: 'Sakkad',
+    vempGiris: 'Yüksek şiddetli sese vestibüler sistemin verdiği kısa latanslı kas yanıtlarıdır. Kas yüzeyine konan elektrotlarla kaydedilir: cVEMP boyundaki sternokleidomastoid kasından, oVEMP göz altındaki inferior oblik kastan.',
+    vempTipSec: 'Test', vempDurumSec: 'Hastanın durumu', vempSiddetSec: 'Uyaran şiddeti (dB nHL)',
+    vempTipler: [
+      { id: 'c', ad: 'cVEMP', kisa: 'Sakkül · inferior vestibüler sinir',
+        ne: 'Sakkül, inferior vestibüler sinir ve nöral bağlantılarının sağlam olup olmadığını gösterir.',
+        nasil: 'Hasta sırtüstü yatar ve başının altına yastık konarak 30° açı verilir; oturarak yapılırsa başını uyaranın verildiği kulağın karşısına çevirir ve kayıt boyunca bu pozisyonu desteksiz tutar (SCM kasılı kalmalı). Aktif elektrot SCM\'nin üst 1/3\'üne, referans klavikulaya, toprak alına konur. Uyaran tone burst ya da klik (200–400 tekrar), insert kulaklık tercih edilir.',
+        yol: 'Sakkül → inferior vestibüler sinir → vestibüler çekirdek → lateral ve medial vestibülospinal yol → aynı taraftaki SCM kası',
+        dalga: 'P13–N23', normal: 'P13 ≈ 14,7 ms, N23 ≈ 22,5 ms; genlik en az 40 µV.' },
+      { id: 'o', ad: 'oVEMP', kisa: 'Utrikül · süperior vestibüler sinir',
+        ne: 'Uyaran verilen taraftaki utrikülü ve süperior vestibüler siniri değerlendirir.',
+        nasil: 'Hasta oturur ya da uzanır, yüz kaslarını gevşek bırakır ve 30–40° yukarı bakar (inferior oblik kas en çok bu bakışta etkinleşir). Aktif elektrot karşı gözün alt orbita kenarının 15–30 mm altına, referans çeneye ya da onun altına, toprak alına konur; empedans 5 kΩ\'un altında. En sık 500 Hz tone burst kullanılır.',
+        yol: 'Utrikül → süperior vestibüler sinir → vestibüler çekirdek → MLF → okülomotor çekirdekler → karşı taraftaki inferior oblik kas',
+        dalga: 'N1–P1', normal: 'N1 ≈ 9,6 ms, P1 ≈ 14,9 ms; genlik ortalama 3,4 µV.' }
+    ],
+    vempDurumlar: [
+      { id: 'normal', ad: 'Normal', kisa: 'İki tarafta benzer dalga', ozet: 'İki kulakta da dalga 90–95 dB nHL\'ye kadar alınır, genlikler birbirine yakındır.', klinik: 'cVEMP ve oVEMP, vHIT ile birlikte kullanılınca bütün vestibüler uç organlar değerlendirilmiş olur.' },
+      { id: 'yok', ad: 'Sağda yanıt yok', kisa: 'Ör. iletim tipi kayıp, nörinom', ozet: 'Sağ kulak uyarılınca dalga alınmaz; asimetri %100 olur.', klinik: 'Dalganın alınamadığı durumlar: iletim tipi işitme kaybı (hava-kemik farkı 10 dB\'den fazlaysa dalga yok ya da bozuk; timpanogram ve akustik refleks kontrol edilmeli), Meniere hastalığı (genlik erken dönemde azalır, geç dönemde kaybolur), vestibüler schwannoma (akustik nörinom), vestibüler nörit, iki taraflı vestibüler kayıp. Yanıt sakküler kökenli olduğu için ileri sensörinöral kayıpta bile VEMP alınabilir.' },
+      { id: 'sscd', ad: 'Sağda SSCD', kisa: 'Düşük eşik (üçüncü pencere)', ozet: 'Sağ kulakta dalga çok düşük şiddette bile alınır: eşik 70–75 dB nHL\'ye iner.', klinik: 'Süperior semisirküler kanal dehisansında (SSCD) üçüncü pencere etkisiyle eşik düşer; iletim tipi kayıp olsa bile dalga alınabilir. Dehisans tarafında hiperakuzi ve otofoni gelişebilir.' }
+    ],
+    vempSiddetNot: 'Teste 105 dB nHL ile başlanır. Yanıt yoksa şiddet 5 dB artırılır; yanıt varsa 10\'ar dB azaltılarak eşik aranır.',
+    vempAsimetriF: 'Asimetri = (büyük genlik − küçük genlik) ÷ (büyük + küçük) × 100. Ders notunda normal %7–23, %50 üstü patolojik.',
+    vempSahneSes: 'Ses veriliyor', vempSahneSesAlt: 'Kulaklıktan kısa tone burst',
+    vempSahneYol: 'Refleks yolu', vempSahneYolAlt: 'Uç organdan kasa',
+    vempSahneDalga: 'Kas yanıtı kaydedildi', vempSahneDalgaAlt: 'Dalga ortalanarak çiziliyor',
+    vempSahneYok: 'Yanıt yok', vempSahneYokAlt: 'Bu şiddette dalga alınmadı',
+    etUyarilan: 'Uyarılan kulak', etGenlik: 'Genlik', etLatans: 'Latans', etEsik: 'Eşik', etDalgaYok: 'Dalga yok', etKayit: 'Kayıt',
+    canvasKal: 'Yukarıdan bakılan baş: uyarılan kulaktaki lateral kanalda endolenf akışı ve gözlerde nistagmus', canvasKalG: 'Yavaş faz hızının kayıt süresi boyunca değişimi',
+    canvasVhit: 'Yukarıdan bakılan baş, gözler ve hedef: baş itilirken bakışın hedefte kalıp kalmadığı', canvasVhitG: 'Baş hızı ve ters çevrilmiş göz hızı, düzeltici sakkadlar',
+    canvasVemp: 'Refleks yolu: uç organdan kasa giden sinyal', canvasVempG: 'Sağ ve sol kulak uyarılınca kaydedilen VEMP dalgaları',
+    uyari: 'Şematik animasyon: süreler, hızlar ve genlikler örnektir. Sınır değerler cihaza ve kliniğe göre değişir; sonuç tek başına tanı koymaz, öbür testlerle birlikte yorumlanır.',
+    kaynakNot: 'Kaynak: Vestibüler Sistemin Değerlendirilmesi ders notları (VideoNistagmografi; C-VEMP ve oVEMP; vHIT ve DVA). Kalorik nistagmusun yönü: StatPearls "Caloric Testing" ve "Caloric Reflex Test", Bárány Derneği nistagmus sınıflaması (2019). Gizli/açık sakkad tanımı: hakemli vHIT yayınları (PMC10133549). Çizimler özgündür.'
+  },
   metinler: {
     canvasEtiketi: 'Ses laboratuvarı: hareketli orta ve iç kulak modeli',
     taraf: 'Sağ kulak',
