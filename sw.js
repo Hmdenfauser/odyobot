@@ -47,6 +47,7 @@ var ASSETS = [
   './seslab/dagilma.js',
   './seslab/duyum.js',
   './seslab/abr.js',
+  './seslab/timpan.js',
   './seslab/seslab.js',
   './seslab/seslab.css',
   './manevra/manevra-veri.js', './manevra/manevra-hesap.js', './manevra/manevra.js', './manevra/manevra.css',
