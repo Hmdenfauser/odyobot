@@ -127,6 +127,21 @@
         ekYaz(out, a.ad, k, x);
       });
       if (ekDeger(v, 'maskeli', k) === true) ekYaz(out, 'maskeli', k, true);
+      // SD / SRT hesaplayıcıdan aktarılan ayrıntılar (2026-12-08): sdSay {d, t} (doğru / verilen kelime), srtDuzey [[dB, doğru, verilen], ...] (sunuş sırasıyla)
+      var kn = v.konusma && v.konusma[k];
+      if (kn && kn.sdSay != null && out.konusma && out.konusma[k] && out.konusma[k].sds != null) {
+        var sy = kn.sdSay;
+        if (sy && tamSayiMi(sy.t, 1, 200) && tamSayiMi(sy.d, 0, sy.t)) out.konusma[k].sdSay = { d: sy.d, t: sy.t };
+        else sorun(KULAK_AD[k] + ' SD kelime sayıları geçersiz');
+      }
+      if (kn && kn.srtDuzey != null && out.konusma && out.konusma[k] && out.konusma[k].srt != null) {
+        if (!Array.isArray(kn.srtDuzey)) sorun(KULAK_AD[k] + ' SRT düzeyleri geçersiz');
+        else {
+          var dl = kn.srtDuzey.filter(function (x) { return Array.isArray(x) && tamSayiMi(x[0], DB_EN_AZ, DB_EN_COK) && tamSayiMi(x[2], 1, 200) && tamSayiMi(x[1], 0, x[2]); })
+            .slice(0, 30).map(function (x) { return [x[0], x[1], x[2]]; });
+          if (dl.length) out.konusma[k].srtDuzey = dl;
+        }
+      }
       var r = v.rinne && v.rinne[k];
       if (r != null && r !== '') {
         if (RINNE_AD[r]) { out.rinne = out.rinne || {}; out.rinne[k] = r; } else sorun(KULAK_AD[k] + ' Rinne değeri geçersiz');
@@ -538,13 +553,22 @@
         else if (r.deger != null) ekYaz(v, a.ad, k, r.deger);
       });
       if ($('v-ek-km-' + k).checked) ekYaz(v, 'maskeli', k, true);
+      var ay = formKonusmaEk && formKonusmaEk[k];   // hesaplayıcı ayrıntısı: SDS / SRT değeri formda değişmediyse kalır
+      if (ay && ay.sdSay && ay.sds != null && ekDeger(v, 'sds', k) === ay.sds) v.konusma[k].sdSay = ay.sdSay;
+      if (ay && ay.srtDuzey && ay.srt != null && ekDeger(v, 'srt', k) === ay.srt) v.konusma[k].srtDuzey = ay.srtDuzey;
       var rn = secimOku('v-ek-rinne-' + k);
       if (rn) { v.rinne = v.rinne || {}; v.rinne[k] = rn; }
     });
     var w = secimOku('v-ek-weber');
     if (w) v.weber = w;
   }
+  var formKonusmaEk = null;
   function ekleriDoldur(v) {
+    formKonusmaEk = {};
+    KULAKLAR.forEach(function (k) {
+      var kn = v && v.konusma && v.konusma[k];
+      if (kn && (kn.sdSay || kn.srtDuzey)) formKonusmaEk[k] = { sds: kn.sds, sdSay: kn.sdSay, srt: kn.srt, srtDuzey: kn.srtDuzey };
+    });
     KULAKLAR.forEach(function (k) {
       EK_ALANLAR.forEach(function (a) {
         var el = ekGiris(a, k), x = v ? ekDeger(v, a.ad, k) : null;
@@ -1123,7 +1147,15 @@
       var d = KULAKLAR.map(fn);
       if (d.some(Boolean)) satirlar.push([baslik, d[0] || '–', d[1] || '–']);
     }
-    EK_ALANLAR.forEach(function (a) { satir(a.baslik, function (k) { return ekMetni(a, ekDeger(v, a.ad, k)); }); });
+    EK_ALANLAR.forEach(function (a) { satir(a.baslik, function (k) {
+      var m = ekMetni(a, ekDeger(v, a.ad, k)), kn = v.konusma && v.konusma[k];
+      if (m && a.ad === 'sds' && kn && kn.sdSay) m += ' (' + kn.sdSay.d + '/' + kn.sdSay.t + ')';
+      return m;
+    }); });
+    satir('SRT düzeyleri', function (k) {
+      var kn = v.konusma && v.konusma[k];
+      return kn && kn.srtDuzey ? kn.srtDuzey.map(function (x) { return x[0] + ' dB: ' + x[1] + '/' + x[2]; }).join(', ') : '';
+    });
     satir('Konuşmada maskeli', function (k) { return ekDeger(v, 'maskeli', k) ? 'Evet' : ''; });
     satir('Rinne', function (k) { return v.rinne && v.rinne[k] ? RINNE_AD[v.rinne[k]] : ''; });
     return satirlar;
@@ -1204,7 +1236,7 @@
     // düzeltir, kimliği yazar ve kaydeder. Kayıt biçimi değişmez; kaynağı notlar satırında yazar.
     taslakAc: function (taslak) {
       if (!ayrilabilir()) return false;
-      var v = temizle({ kimlik: '-', tarih: U.todayISO(), notlar: taslak.notlar || '', esik: taslak.esik || {} }, null, false);
+      var v = temizle({ kimlik: '-', tarih: U.todayISO(), notlar: taslak.notlar || '', esik: taslak.esik || {}, konusma: taslak.konusma }, null, false);
       if (!v) return false;
       v.kimlik = '';
       formuDoldur(v);
@@ -1215,6 +1247,23 @@
       taslakGeri = typeof taslak.kaydedilince === 'function' ? taslak.kaydedilince : null;
       $('v-kimlik').focus();
       return true;
+    },
+    // SD / SRT hesaplayıcı (2026-12-08): var olan vakanın bir kulağına konuşma sonucunu yazar.
+    // alanlar: { srt, sds, sunum, sdSay, srtDuzey } (verilmeyenler değişmez). Promise → kaydedilen vaka.
+    konusmaEkle: function (id, kulak, alanlar) {
+      if (KULAKLAR.indexOf(kulak) === -1) return Promise.reject(new Error('kulak'));
+      return VakaDeposu.hepsi().then(function (l) {
+        var v = l.filter(function (x) { return x.id === id; })[0];
+        if (!v) throw new Error('vaka yok');
+        v = JSON.parse(JSON.stringify(v));
+        v.konusma = v.konusma || {}; v.konusma[kulak] = v.konusma[kulak] || {};
+        var kn = v.konusma[kulak];
+        if (alanlar.sds != null) { kn.sds = alanlar.sds; delete kn.sdSay; }
+        if (alanlar.srt != null) { kn.srt = alanlar.srt; delete kn.srtDuzey; }
+        ['sunum', 'sdSay', 'srtDuzey'].forEach(function (a) { if (alanlar[a] != null) kn[a] = alanlar[a]; });
+        v.guncelleme = Date.now();
+        return VakaDeposu.kaydet(v);
+      });
     }
   };
   window.addEventListener('odyo:vaka-ac', function (e) {

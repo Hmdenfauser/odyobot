@@ -122,7 +122,14 @@
       ssoGir: 'Saf ses ortalaması (500-1000-2000 Hz, isteğe bağlı)',
       uyumVar: 'SSO {sso}, SRT {srt} dB: uyumlu (beklenen +5 / −10 dB).', uyumYok: 'SSO {sso}, SRT {srt} dB: uyumsuz; eşikleri ya da maskelemeyi gözden geçir.',
       gecmis: 'Bu oturumdaki ölçümler', gecmisSd: '{k} · SD · {db} · %{y} ({d}/{t})', gecmisSrt: '{k} · SRT {db} dB HL',
-      gecmisNot: 'Ölçümler kaydedilmez; sayfa yenilenince silinir. Vakaya Vakalarım\'dan elle girersin.',
+      aktar: 'Vakalarım\'a aktar', aktarBaslik: 'Vakalarım\'a aktar',
+      aktarOzetSd: '{k} kulak · SD %{y} ({d}/{t}){db}', aktarOzetSrt: '{k} kulak · SRT {db} dB HL',
+      aktarYeni: 'Yeni vaka oluştur', aktarVar: 'Var olan vakaya ekle', aktarAra: 'Vaka ara (kimlik)', aktarBos: 'Kayıtlı vaka yok.',
+      aktarUzerine: 'Bu kulakta kayıtlı değer var ({x}). Üzerine yazmak için yeniden dokun.',
+      aktarTamam: '"{v}" vakasına eklendi.', aktarAc: 'Vakayı aç', aktarHata: 'Kaydedilemedi. Depolama alanı dolu ya da kapalı olabilir.', aktarKapat: 'Vazgeç',
+      aktarNot: 'Sonuç vakanın Konuşma odyometrisi bölümüne yazılır; vakayı sonra düzenleyebilirsin.',
+      aktarTaslakBaslik: 'Yeni vaka (SD / SRT)', aktarTaslakNot: 'Konuşma sonucu SD / SRT hesaplayıcıdan aktarıldı.',
+      gecmisNot: 'Ölçümler kendiliğinden kaydedilmez; "Vakalarım\'a aktar" ile bir vakaya yazabilirsin.',
       not: 'Hesaplayıcı yalnızca sayar ve kuralı hatırlatır; tanı koymaz. Kelime listesi ve sunum düzeni kliniğine göre değişir.',
       kaynak: 'Kaynak: Odyolojide Laboratuvar Uygulamaları ders notu, Konuşma Odyometrisi (ODY 104).'
     }
