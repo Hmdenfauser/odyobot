@@ -68,7 +68,7 @@
   function ayaraGit(e) {
     if (e) e.preventDefault();
     location.hash = '#ayarlar';
-    setTimeout(function () { var k = $('ayar-raf'); if (k) { k.scrollIntoView({ block: 'start' }); } }, 60);
+    setTimeout(function () { var k = $('ayar-raf'); if (k) { k.open = true; k.scrollIntoView({ block: 'start' }); } }, 60);
   }
   function aracKarti(x) {
     return h('a', { 'class': 'raf-oge raf-arac ' + x.sinif, href: x.git }, [
