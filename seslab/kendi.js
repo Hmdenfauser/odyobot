@@ -220,7 +220,7 @@
       govde.appendChild(p(yer(T.kulakSoru, { n: kontrol.i + 1 })));
       govde.appendChild(btn(T.sesiCal, 'ghost sl-kt-cal', function () { tonCal(1000, SINIR.ornek, kontrol.sira[kontrol.i], 3); }));
       var c = [['sol', T.solda, 'sl-sh-sol'], ['iki', T.ikisinde, ''], ['sag', T.sagda, 'sl-sh-sag']].map(function (x) {
-        var b = tus(x[1], x[2]); b.addEventListener('click', function () { if (x[0] !== kontrol.sira[kontrol.i]) kontrol.hata = true; kontrol.i++; ciz(); }); return b;
+        var b = tus(x[1], x[2]); b.addEventListener('click', function () { if (x[0] !== kontrol.sira[kontrol.i]) kontrol.hata = true; kontrol.i++; ciz(); if (kontrol.i === 1) setTimeout(function () { if (adim === 'kulak' && kontrol.i === 1) tonCal(1000, SINIR.ornek, kontrol.sira[1], 3); }, 600); }); return b;
       });
       govde.appendChild(satir(c, 'sl-kt-uc'));
     }
@@ -283,18 +283,25 @@
     function bas() {
       if (duraklat) return;
       var sim = Date.now();
-      dTus.classList.remove('sl-kt-basti'); void dTus.offsetWidth; dTus.classList.add('sl-kt-basti');
+      geriBildirim();
       if (tonAcik && sim >= tonBas) { yanitlandi = true; return; }
       // ton yokken basış: yanlış pozitif; bir sonraki ton biraz ertelenir
       erken++; if (sonrakiZaman - sim < 1200) planla(1200 + Math.random() * 800);
       cizTestDurum();
+    }
+    var basZaman = null;
+    function geriBildirim() {
+      dTus.classList.remove('sl-kt-basti'); void dTus.offsetWidth; dTus.classList.add('sl-kt-basti');
+      var d = el('span', { 'class': 'sl-kt-dalga', 'aria-hidden': 'true' }); dTus.appendChild(d); setTimeout(function () { d.remove(); }, 700);
+      clearTimeout(basZaman); basZaman = setTimeout(function () { dTus.classList.remove('sl-kt-basti'); }, 380);
+      try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
     }
     function cizTestDurum() {
       if (!dDurum || adim !== 'test') return;
       var o = plan[pi] || plan[plan.length - 1];
       dDurum.textContent = yer(o.tekrar ? T.durumTekrar : T.durum, { kulak: o.kulak === 'sag' ? T.sag : T.sol, f: fAd(o.f) });
       dDurum.className = 'sl-kt-durum sl-kt-' + o.kulak;
-      dTus.className = 'sl-kt-duydum sl-kt-' + o.kulak;
+      dTus.classList.toggle('sl-kt-sag', o.kulak === 'sag'); dTus.classList.toggle('sl-kt-sol', o.kulak === 'sol');
       dIlerleme.firstChild.style.width = Math.round(pi / plan.length * 100) + '%';
       dIlerleme.setAttribute('aria-label', yer(T.ilerleme, { n: pi, t: plan.length }));
       dDur.textContent = duraklat ? T.devamEt : T.duraklat;

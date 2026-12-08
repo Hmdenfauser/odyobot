@@ -831,9 +831,14 @@ circle.kb-m-sag, text.kb-m-sag { fill: var(--right); } circle.kb-m-sol, text.kb-
 .sl-kt-duydum.sl-kt-sag { --kt-r: var(--right); } .sl-kt-duydum.sl-kt-sol { --kt-r: var(--left); }
 .sl-kt-duydum-ik svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sl-kt-duydum:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.sl-kt-duydum.sl-kt-basti { animation: sl-kt-bas .25s ease-out; }
-@keyframes sl-kt-bas { 0% { transform: scale(.96); background: color-mix(in srgb, var(--kt-r) 30%, var(--surface)); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .sl-kt-duydum.sl-kt-basti { animation: none; } .sl-kt-ilerleme span { transition: none; } }
+.sl-kt-duydum { position: relative; overflow: hidden; transition: background .12s, color .12s; }
+.sl-kt-duydum > span:not(.sl-kt-dalga) { position: relative; z-index: 1; }
+.sl-kt-duydum.sl-kt-basti { background: var(--kt-r); color: var(--surface); transform: scale(.97); }
+.sl-kt-dalga { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: var(--surface); opacity: .55; pointer-events: none; z-index: 0; animation: sl-kt-dalga .65s ease-out forwards; }
+@keyframes sl-kt-dalga { to { transform: scale(12); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sl-kt-duydum { transition: none; } .sl-kt-duydum.sl-kt-basti { transform: none; } .sl-kt-dalga { display: none; } .sl-kt-ilerleme span { transition: none; } }
+.sl-kt-uc .sl-sh-sag { color: var(--right); border-color: var(--right); background: color-mix(in srgb, var(--right) 10%, var(--surface)); font-weight: 700; }
+.sl-kt-uc .sl-sh-sol { color: var(--left); border-color: var(--left); background: color-mix(in srgb, var(--left) 10%, var(--surface)); font-weight: 700; }
 .sl-kt-bil { min-height: 1.4em; }
 .sl-kt-grafikkap { width: 100%; max-width: 420px; }
 .sl-kt-grafik, .sl-kt-mgrafik { display: block; width: 100%; height: auto; }
