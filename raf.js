@@ -87,12 +87,12 @@
     l.unshift({ t: t, k: k, z: Date.now() }); yaz(GEZ, l.slice(0, GEZ_EN_COK));
   }
   window.addEventListener('odyo:gezildi', function (e) { var d = e.detail || {}; gez(d.t, d.k); });
-  function vakaKarti(id) {
+  function vakaKarti(id) {   // simge: vakanın kendi küçük odyogramı
     var V = window.OdyoVakalar, o = V && V.ozet ? V.ozet(id) : null; if (!o) return null;
-    var t = o.tarih ? String(o.tarih).split('-').reverse().join('.') : '';
-    return h('a', { 'class': 'raf-oge raf-arac raf-k-vaka', href: '#vakalarim/v/' + encodeURIComponent(id) }, [
-      h('span', { 'class': 'raf-ik', 'aria-hidden': 'true', html: SVG_VAKA_AC }),
-      h('span', { 'class': 'raf-ad', text: o.kimlik || M('kimliksiz') }), t ? h('span', { 'class': 'raf-alt', text: t }) : null]);
+    var g = V.miniGrafik ? V.miniGrafik(id) : null;
+    return h('a', { 'class': 'raf-oge raf-arac raf-vaka', href: '#vakalarim/v/' + encodeURIComponent(id) }, [
+      g ? h('span', { 'class': 'raf-ik raf-ik-odyo', 'aria-hidden': 'true' }, [g]) : h('span', { 'class': 'raf-ik raf-k-vaka', 'aria-hidden': 'true', html: SVG_VAKA_AC }),
+      h('span', { 'class': 'raf-ad', text: o.kimlik || M('kimliksiz') })]);
   }
 
   // ---- ana sayfa

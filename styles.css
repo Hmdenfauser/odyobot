@@ -2086,5 +2086,6 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .ay-profil-ic .fld input { min-height: 44px; padding: 8px 12px; }
 /* Serbest raflar (2026-12-09): 4 tür seçimi 2×2; Kaldığın yerden rafında vaka tarihi */
 .seg.raf-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.raf-alt { font: 500 11px/1.2 var(--font-mono); color: var(--muted); margin-top: -3px; }
 #ayar-raf .ay-deger { max-width: 42%; }
+.raf-ik.raf-ik-odyo { background: var(--surface); border: 1px solid var(--line); padding: 4px; box-shadow: 0 3px 8px var(--kart3d-golge); overflow: hidden; }
+.raf-ik.raf-ik-odyo svg { width: 100%; height: 100%; stroke: none; fill: initial; }

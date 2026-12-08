@@ -1232,6 +1232,8 @@
   // Ana sayfa (app.js) için: son vakanın kısa bilgisi ve adresle açma (#vakalarim/yeni, #vakalarim/v/<kimlik>).
   window.OdyoVakalar = {
     ozet: function (id) { var v = bul(id); return v ? { kimlik: v.kimlik, tarih: v.tarih } : null; },
+    // Ana sayfa rafı (raf.js, 2026-12-09): vakanın küçük odyogramı (yazısız SVG)
+    miniGrafik: function (id) { var v = bul(id); if (!v) return null; var g = cizOdyogram(v, { kucuk: true }); g.setAttribute('aria-hidden', 'true'); return g; },
     // Odyo-DETECT (2026-12-05): okunan eşikler yeni vaka formuna dolu gelir; kullanıcı canlı odyogramla kontrol edip
     // düzeltir, kimliği yazar ve kaydeder. Kayıt biçimi değişmez; kaynağı notlar satırında yazar.
     taslakAc: function (taslak) {
