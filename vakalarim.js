@@ -155,6 +155,7 @@
     // ek testler (her biri kendi alanını doğrular; yoksa kayda yazılmaz)
     TESTLER.forEach(function (m) { var x = m.temizle(v[m.alan], sorun); if (x !== undefined) out[m.alan] = x; });
     if (v.sanal === true) out.sanal = true;   // Sanal kabinden kaydedilen kurgusal vaka (2026-12-07; kişisel veri değil)
+    if (v.favori === true) out.favori = true;   // Favori vaka (2026-12-09; kişisel veri değil): listede yıldız, ana sayfada "Favori vakalarım" rafı
     return out;
   }
 
@@ -591,6 +592,7 @@
       esik: { sag: { hava: {}, kemik: {} }, sol: { hava: {}, kemik: {} } }
     };
     if (duzenlenen && duzenlenen.sanal) v.sanal = true;   // düzenlemede sanal hasta işareti korunur
+    if (duzenlenen && duzenlenen.favori) v.favori = true;   // favori işareti de korunur
     var hatalar = [];
     herAlan(function (a) {
       var r = alanDogrula(a);
@@ -888,6 +890,21 @@
     }).join(' · ');
   }
   // Sanal hasta işareti (Sanal kabinden kaydedilen kurgusal vakalar): Ses laboratuvarındaki Sanal hasta kartının simgesi
+  // Favori vakalar (2026-12-09, proje sahibinin isteği): kayıtta favori: true; değiştirince güncelleme zamanı da yenilenir (eşitleme için)
+  var SVG_YILDIZ = 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z';
+  function yildizSvg() { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', SVG_YILDIZ); s.appendChild(p); return s; }
+  function favRozet(v) {
+    if (!v || !v.favori) return null;
+    var r = h('span', { 'class': 'v-fav-rozet', title: BM('favRozet') }); r.appendChild(yildizSvg());
+    r.appendChild(h('span', { text: BM('favRozet') })); return r;
+  }
+  function favoriDegistir(v) {
+    var y = Object.assign({}, v, { guncelleme: Date.now() });
+    if (v.favori) delete y.favori; else y.favori = true;
+    return VakaDeposu.kaydet(y).then(function () { bildirimGoster(BM(y.favori ? 'favEklendi' : 'favCikarildi')); },
+      function () { bildirimGoster(BM('favHata'), true); });
+  }
+  var favSuzgec = false;
   function sanalRozet(v) {
     if (!v || !v.sanal) return null;
     var r = h('span', { 'class': 'v-sanal-rozet', title: BM('sanalRozet') });
@@ -1046,6 +1063,19 @@
     var t = kulakBos(v, k) ? 'eşik yok' : Hesap.kisaOzet(Hesap.degerlendir(v.esik[k], ptaTur));
     return h('div', { 'class': 'vkart-kulak ' + k }, [h('b', { text: KULAK_AD[k] }), h('span', { text: buyukBas(t) })]);
   }
+  function suzgecCiz(favSay) {   // "Tümü / Favoriler" (en az bir favori varsa)
+    var k = $('v-suzgec'); if (!k) return;
+    k.hidden = !favSay;
+    if (!favSay) return;
+    function tus(fav, yazi) {
+      var b = h('button', { type: 'button', 'class': 'v-suz' + (fav ? ' v-suz-fav' : ''), 'aria-pressed': String(favSuzgec === fav) });
+      if (fav) b.appendChild(yildizSvg());
+      b.appendChild(h('span', { text: yazi }));
+      b.addEventListener('click', function () { if (favSuzgec !== fav) { favSuzgec = fav; listeCiz(); } });
+      return b;
+    }
+    k.replaceChildren(tus(false, BM('suzTumu') + ' (' + vakalar.length + ')'), tus(true, BM('suzFav') + ' (' + favSay + ')'));
+  }
   function listeCiz() {
     var box = $('v-liste');
     $('v-sayi').textContent = vakalar.length ? vakalar.length + ' vaka' : '';
@@ -1062,13 +1092,17 @@
         h('b', { text: BM('bos') }), h('p', { text: BM('bosAlt') })]));
       return;
     }
+    var favSay = vakalar.filter(function (v) { return v.favori; }).length;
+    if (!favSay) favSuzgec = false;
+    suzgecCiz(favSay);
     var gorunen = araMetin ? vakalar.filter(function (v) { return kucuk(v.kimlik).indexOf(araMetin) !== -1; }) : vakalar;
+    if (favSuzgec) gorunen = gorunen.filter(function (v) { return v.favori; });
     if (!gorunen.length) { box.replaceChildren(h('div', { 'class': 'empty', text: BM('araBos') })); return; }
     box.replaceChildren.apply(box, gorunen.map(function (v) {
       var secili = secimModu && secilen.indexOf(v.id) !== -1;
       var cipler = testCipleri(v);
       var bilgi = h('div', { 'class': 'vkart-bilgi' }, [
-        sanalRozet(v),
+        (v.favori || v.sanal) ? h('div', { 'class': 'v-rozetler' }, [favRozet(v), sanalRozet(v)]) : null,
         h('div', { 'class': 'vkart-ust' }, [h('span', { 'class': 'vkart-ad', text: v.kimlik }), h('span', { 'class': 'vkart-tarih', text: U.fmtDate(v.tarih) || 'tarihsiz' })]),
         kulakSatiri(v, 'sag'), kulakSatiri(v, 'sol'),
         cipler.length ? h('div', { 'class': 'vkart-cipler' }, cipler.map(function (t) { return h('span', { 'class': 'vkart-cip', text: t }); })) : null,
@@ -1204,11 +1238,14 @@
       if (!icerik) return null;
       return h('section', { 'class': 'vd-kart' }, baslik ? [h('h4', { text: baslik }), icerik] : [icerik]);
     }
+    var yildiz = h('button', { 'class': 'btn vd-yildiz' + (v.favori ? ' secili' : ''), type: 'button', 'aria-pressed': String(!!v.favori),
+      'aria-label': BM(v.favori ? 'favCikar' : 'favEkle'), title: BM(v.favori ? 'favCikar' : 'favEkle') }, [yildizSvg()]);
+    yildiz.addEventListener('click', function () { yildiz.disabled = true; favoriDegistir(v); });
     var ust = h('div', { 'class': 'vd-ust' }, [
-      sanalRozet(v),
+      (v.favori || v.sanal) ? h('div', { 'class': 'v-rozetler' }, [favRozet(v), sanalRozet(v)]) : null,
       h('div', { 'class': 'vd-tarih', text: U.fmtDate(v.tarih) || 'Tarih yok' }),
       h('div', { 'class': 'vd-kulaklar' }, [kulakSatiri(v, 'sag'), kulakSatiri(v, 'sol')]),
-      h('div', { 'class': 'vd-islem' }, [bota, duzenle])
+      h('div', { 'class': 'vd-islem' }, [bota, duzenle, yildiz])
     ]);
     var parca = [
       ust,
@@ -1233,6 +1270,7 @@
   window.OdyoVakalar = {
     ozet: function (id) { var v = bul(id); return v ? { kimlik: v.kimlik, tarih: v.tarih } : null; },
     // Ana sayfa rafı (raf.js, 2026-12-09): vakanın küçük odyogramı (yazısız SVG)
+    favoriler: function () { return vakalar.filter(function (v) { return v.favori; }).slice().sort(function (a, b) { return (b.guncelleme || 0) - (a.guncelleme || 0); }).map(function (v) { return v.id; }); },
     miniGrafik: function (id) { var v = bul(id); if (!v) return null; var g = cizOdyogram(v, { kucuk: true }); g.setAttribute('aria-hidden', 'true'); return g; },
     // Odyo-DETECT (2026-12-05): okunan eşikler yeni vaka formuna dolu gelir; kullanıcı canlı odyogramla kontrol edip
     // düzeltir, kimliği yazar ve kaydeder. Kayıt biçimi değişmez; kaynağı notlar satırında yazar.

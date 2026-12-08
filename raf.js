@@ -16,7 +16,7 @@
   'use strict';
   var SAKLA = 'odybot:anaRaf', VARS_SAKLA = 'odybot:anaRafVarsayilan';
   var KOD_VARS = { raflar: ['son', 'arac', 'not'], araclar: ['#odyodetect', '#sdsrt'] };
-  var TURLER = ['son', 'arac', 'not', 'yok'], RAF_SAYI = 3, GEZ = 'odybot:sonGezilen', GEZ_EN_COK = 10;
+  var TURLER = ['son', 'arac', 'not', 'fav', 'yok'], RAF_SAYI = 3, GEZ = 'odybot:sonGezilen', GEZ_EN_COK = 10;
   var NS = 'http://www.w3.org/2000/svg';
   var SVG_VAKA = '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 9l4 5 3-3 4 5"/><path d="M17 3v6M14 6h6"/></svg>';
   var SVG_VAKA_AC = '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 9l4 5 3-3 4 5"/></svg>';
@@ -132,6 +132,10 @@
           return m[x.k] ? aracKarti(m[x.k]) : null;
         }).filter(Boolean);
         if (so.length) parca.push(rafKutu('son', M('rafSon'), so));
+      } else if (tur === 'fav') {   // Favori vakalarım (vakada yıldız; 2026-12-09)
+        var V = window.OdyoVakalar, fl = V && V.favoriler ? V.favoriler().map(vakaKarti).filter(Boolean) : [];
+        var fe = h('a', { 'class': 'raf-oge raf-ekle', href: '#vakalarim' }, [h('span', { 'class': 'raf-ik', 'aria-hidden': 'true', text: '★' }), h('span', { 'class': 'raf-ad', text: M('favEkle') })]);
+        parca.push(rafKutu('fav', M('rafFav'), fl.length ? fl : [fe], '#vakalarim', M('tumVakalar')));
       } else if (tur === 'arac') {
         var og = a.araclar.map(function (g) { return m[g]; }).filter(Boolean).map(aracKarti);
         var ekle = h('a', { 'class': 'raf-oge raf-ekle', href: '#ayarlar' }, [h('span', { 'class': 'raf-ik', 'aria-hidden': 'true', text: '+' }), h('span', { 'class': 'raf-ad', text: M('ekle') })]);
