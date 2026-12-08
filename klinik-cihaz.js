@@ -1,5 +1,5 @@
 /* Kütüphane → Klinik cihazlar (#klinikcihaz, 2026-12-07). Ekrana çizim ve veri; düzenleme app.js'te (editable/applyOv/adminPart, anahtarlar kc.tur.<id>, kc.<id>).
-   Kural (proje sahibi): üretici fotoğrafı ve logosu YOK; simgeler özgün çizim. Liste örnektir, eksiksiz değildir, marka önerisi değildir.
+   Kural (proje sahibi): üretici fotoğrafı ve logosu YOK; simgeler ve temsilî çizimler (klinik-cizim.js) özgün. Liste örnektir, eksiksiz değildir, marka önerisi değildir.
    Cümle–kaynak listesi:
    [E1] Odyolojide Enstrümantasyon ders notu "Odyometre" (Gazi ODY2 Güz): temel cihazlar listesi (odyometre, akustik immitansmetre, OAE, ABR, ASSR, EcochG),
         odyometre tanımı (kalibre saf ses, konuşma ve maskeleme sesleri, sağ/sol kulaklık, dar ve geniş bant gürültü), ANSI Tip 1–4 (Tip 1 tam özellikli tanısal,
@@ -17,7 +17,8 @@
     metin: {
       baslik: 'Klinik cihazlar', lead: 'Odyoloji kliniklerinde sık karşılaşılan ölçüm cihazlarından örnekler: ne işe yararlar, hangi testleri yaparlar.',
       tumu: 'Tümü', ozellikler: 'Öne çıkan özellikler', neOlcer: 'Bu cihaz türü ne yapar?', kaynak: 'Kaynak', ac: 'Ayrıntıyı göster', kapat: 'Ayrıntıyı gizle',
-      not: 'Liste örnektir ve eksiksiz değildir; bir markayı önermez. Özellikler üreticinin yayımladığı bilgilere göredir ve modele, sürüme, lisansa göre değişir. Görsel ve logo kullanılmamıştır.',
+      not: 'Liste örnektir ve eksiksiz değildir; bir markayı önermez. Özellikler üreticinin yayımladığı bilgilere göredir ve modele, sürüme, lisansa göre değişir. Üretici fotoğrafı ve logosu kullanılmamıştır; çizimler temsilîdir.',
+      cizimNot: 'Temsilî çizim: cihazın türünü anlatır, gerçek modelin görünümü değildir.',
       kaynakNot: 'Cihaz türleri: Odyolojide Enstrümantasyon ders notları (Odyometre, Akustik İmmitansmetre, OAE, ABR). Model bilgileri: üreticilerin ürün sayfaları, teknik özellik belgeleri ve FDA kayıtları (Aralık 2026).'
     },
     turler: [
@@ -97,6 +98,10 @@
       return el('div', { 'class': 'stack kc-bolum' }, [bas].concat(liste.map(function (c) { return kart(c, t, ayar); })));
     });
     kok.replaceChildren.apply(kok, [cipler].concat(bolumler));
+    // Temsilî çizimi kendi çevresine göre kırp (üstte/altta boşluk kalmasın)
+    kok.querySelectorAll('.kc-cizim-svg').forEach(function (sv) {
+      try { var b = sv.getBBox(), p = 8; if (b.width && b.height) sv.setAttribute('viewBox', (b.x - p) + ' ' + (b.y - p) + ' ' + (b.width + 2 * p) + ' ' + (b.height + 2 * p)); } catch (e) {}
+    });
   }
   function kart(c, t, ayar) {
     var M = V.metin, ac = !!acik[c.id];
@@ -106,7 +111,13 @@
       el('span', { 'class': 'sl-secim-ok kc-ok', 'aria-hidden': 'true' })]);
     dugme.querySelector('.kc-ok').innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
     dugme.addEventListener('click', function () { acik[c.id] = !acik[c.id]; ciz(ayar); var b = document.querySelector('[aria-controls="kc-ay-' + c.id + '"]'); if (b) b.focus(); });
+    var sekil = null;
+    if (ac && window.KC_CIZIM) {   // temsilî çizim (klinik-cizim.js); yalnızca açık kartta çizilir
+      var cz = el('div', { 'class': 'kc-cizim' }); cz.innerHTML = window.KC_CIZIM(c.id);
+      if (cz.firstChild) sekil = el('figure', { 'class': 'kc-sekil' }, [cz, el('figcaption', { text: M.cizimNot })]);
+    }
     var ay = el('div', { 'class': 'kc-ayrinti', id: 'kc-ay-' + c.id }, [
+      sekil,
       el('p', { 'class': 'kc-et', text: M.ozellikler }),
       el('ul', { 'class': 'kc-liste' }, String(c.ozellikler || '').split('\n').filter(Boolean).map(function (s) { return el('li', { text: s }); })),
       el('p', { 'class': 'kc-kaynak' }, [el('strong', { text: M.kaynak + ': ' }), document.createTextNode(c.kaynak || '')]),

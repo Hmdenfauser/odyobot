@@ -61,7 +61,7 @@ var ASSETS = [
   './seslab/timpan.js',
   './seslab/seslab.js',
   './seslab/seslab.css',
-  './klinik-cihaz.js',
+  './klinik-cihaz.js', './klinik-cizim.js',
   './alistirma/alistirma-veri.js',
   './alistirma/alistirma-hesap.js',
   './alistirma/alistirma.js',
