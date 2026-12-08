@@ -218,6 +218,13 @@
     var acik = kayitAcik || yonetici;   // yönetici kapalıyken de deneyebilsin
     // Ana sayfa selamı: giriş yapan üyenin görünen adı (yoksa Google adı), giriş yoksa "odyolog"; kayıt açıkken giriş/kaydol düğmesi
     var selamAd = uye ? ((profil && profil.ad) || uye.displayName || '').trim() : '';
+    // Açılışta giriş bilgisi gelene kadar son bilinen ad gösterilir ("Merhaba, odyolog" anlık görünmesin; 2026-12-09)
+    try {
+      if (selamAd) localStorage.setItem('odybot:selamAd', selamAd);
+      else if (girisBilinen && (!uye || profilHazir)) localStorage.removeItem('odybot:selamAd');
+      else selamAd = localStorage.getItem('odybot:selamAd') || '';
+    } catch (x) {}
+    $('ana-selam').classList.remove('selam-bekle');
     $('ana-selam').textContent = selamAd ? M('selamUye').replace('{ad}', selamAd) : M('selamMisafir');
     $('ana-giris').hidden = !!uye || !kayitAcik; $('ana-giris').textContent = M('anaGiris');
     // Ayarlar
@@ -375,13 +382,15 @@
     askiDinle();
     ciz();
   }
-  window.addEventListener('odyo:uye', function (e) { uyeDegisti(e.detail || null); });
+  var girisBilinen = false;
+  window.addEventListener('odyo:uye', function (e) { girisBilinen = true; uyeDegisti(e.detail || null); });
   window.addEventListener('odyo:yetki', function (e) { yonetici = !!e.detail; ciz(); });
   window.addEventListener('odyo:metinler', ciz);
   // app.js olayları bu dosya yüklenmeden önce gelmiş olabilir (bağlantı hızlıysa): mevcut durumu al
   var U0 = window.OdyoUI || {};
   yonetici = !!U0.yonetici;
   if (U0.db) dbBaglan(U0.db);
+  if ('uye' in U0) girisBilinen = true;
   if (U0.uye) uyeDegisti(U0.uye);
   ciz();
 })();

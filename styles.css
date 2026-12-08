@@ -2015,3 +2015,6 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 @keyframes sr-don { to { transform: rotate(360deg); } }
 @keyframes sr-pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
 @keyframes sr-nabiz { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--akis-gecti) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+
+/* Selam, uye.js doğru adı yazana kadar görünmez (açılışta "Merhaba, odyolog" anlık görünmesin; 2026-12-09) */
+#ana-selam.selam-bekle { visibility: hidden; }
