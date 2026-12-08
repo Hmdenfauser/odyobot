@@ -1694,7 +1694,7 @@ a.btn.od-arsivim-bag { align-self: stretch; }
 .vk-hero { margin-bottom: 44px; padding-bottom: 0; }
 .vk-hero-ust { display: flex; align-items: center; gap: 10px; padding-top: 6px; }
 .vk-hero h2 { flex: 1; min-width: 0; font-size: 30px; line-height: 1.12; letter-spacing: -.015em; color: var(--hero-yazi); }
-.vk-durum { flex: none; min-height: 34px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
+.vk-durum { flex: none; min-height: 44px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
   color: var(--hero-yazi); background: var(--hero-dugme); border: 1px solid var(--hero-cizgi); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .vk-durum::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--hero-soluk); }
 .vk-durum.acik::before { background: var(--akis-gecti); box-shadow: 0 0 0 3px color-mix(in srgb, var(--akis-gecti) 35%, transparent); }

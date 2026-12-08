@@ -1803,6 +1803,7 @@
   });
   function setupAyarlar(db) {
     db.doc(GRUP_BELGESI).onSnapshot(function (s) {
+      if (!s.exists && s.metadata && s.metadata.fromCache) return;   // internetsiz, önbellekte yok: son bilinen değer kalsın
       notDuzen = duzenOku(s.exists ? s.data() : null);
       renderNotes($('n-ara').value);
       if (acikNot) notSayfaCiz();
@@ -1810,10 +1811,12 @@
     }, function () {});
     renderPalettes(); renderNoteAdmin();
     db.doc(DESEN_BELGESI).onSnapshot(function (s) {
+      if (!s.exists && s.metadata && s.metadata.fromCache) return;   // internetsiz, önbellekte yok: son bilinen değer kalsın
       var d = s.exists ? s.data() : null;
       if (window.OdyoDesen) window.OdyoDesen.varsayilanAyarla(d && d.id ? String(d.id) : '');
     }, function () {});
     db.doc(TEMA_BELGESI).onSnapshot(function (s) {
+      if (!s.exists && s.metadata && s.metadata.fromCache) return;   // internetsiz, önbellekte yok: son bilinen değer kalsın
       var d = s.exists ? s.data() : null;
       yoneticiTema = d && PALETTES[d.id] ? d.id : VARSAYILAN_TEMA;
       temaUygula();
@@ -2715,6 +2718,7 @@
   try { var kpS = JSON.parse(localStorage.getItem(KP_SAKLA) || 'null'); if (kpS) kpUygula(kpS); } catch (e) {}
   function kpDinle(db) {
     db.collection('ayar').doc('kutuphane').onSnapshot(function (s) {
+      if (!s.exists && s.metadata && s.metadata.fromCache) return;   // internetsiz, önbellekte yok: son bilinen değer kalsın
       var sira = s.exists && Array.isArray((s.data() || {}).sira) ? s.data().sira.map(String) : null;
       kpUygula(sira || kpVars);
       try { if (sira) localStorage.setItem(KP_SAKLA, JSON.stringify(sira)); else localStorage.removeItem(KP_SAKLA); } catch (e) {}

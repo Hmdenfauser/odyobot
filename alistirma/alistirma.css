@@ -68,7 +68,7 @@
 .btn.al-yok { min-height: 44px; }
 .al-tablo { width: 100%; border-collapse: collapse; font-family: var(--font-mono, monospace); font-size: 13.5px; }
 .al-tablo th, .al-tablo td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
-.al-norm summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.al-norm summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 11px 0; box-sizing: border-box; }
 .al-norm ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 
 /* Soru bankası */
