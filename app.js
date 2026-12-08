@@ -1163,7 +1163,7 @@
 
   /* Kütüphane → Klinik cihazlar (#klinikcihaz, klinik-cihaz.js): yazılar kc.metin, türler kc.tur.<id>, cihazlar kc.<id> */
   var KC = window.KLINIK_CIHAZ_VERI;
-  var KC_METIN = [{ f: 'baslik', ad: 'Sayfa başlığı' }, { f: 'lead', ad: 'Giriş yazısı', cok: true }, { f: 'tumu', ad: 'Süzgeç: tümü' }, { f: 'ozellikler', ad: '"Öne çıkan özellikler"' },
+  var KC_METIN = [{ f: 'baslik', ad: 'Sayfa başlığı' }, { f: 'lead', ad: 'Giriş yazısı', cok: true }, { f: 'tumu', ad: 'Süzgeç: tümü' }, { f: 'ozellikler', ad: '"Öne çıkan özellikler"' }, { f: 'cizimNot', ad: 'Çizim altı notu' },
     { f: 'neOlcer', ad: '"Bu cihaz türü ne yapar?"' }, { f: 'kaynak', ad: '"Kaynak"' }, { f: 'not', ad: 'Alttaki not', cok: true }, { f: 'kaynakNot', ad: 'Kaynak satırı', cok: true }];
   var KC_TUR = [{ f: 'ad', ad: 'Tür adı' }, { f: 'aciklama', ad: 'Açıklama', cok: true }];
   var KC_CIHAZ = [{ f: 'ad', ad: 'Model adı' }, { f: 'uretici', ad: 'Üretici' }, { f: 'ozet', ad: 'Kısa tanım' }, { f: 'ozellikler', ad: 'Özellikler (her satır bir madde)', cok: true }, { f: 'kaynak', ad: 'Kaynak' }];

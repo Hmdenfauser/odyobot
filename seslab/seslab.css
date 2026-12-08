@@ -898,3 +898,24 @@ circle.kb-m-sag, text.kb-m-sag { fill: var(--right); } circle.kb-m-sol, text.kb-
   .sl-kp-adim.yeni { animation: sl-kp-vurgu .6s ease-out; }
   @keyframes sl-kp-vurgu { from { transform: scale(.98); box-shadow: 0 0 0 6px color-mix(in srgb, var(--sl-kp-kanal) 30%, transparent); } to { transform: none; box-shadow: 0 0 0 0 transparent; } }
 }
+
+/* Klinik cihazlar → temsilî çizimler (klinik-cizim.js, 2026-12-09) */
+:root { --kc-g: #EEF3F8; --kc-s: #5B6B7D; --kc-e: #12324F; --kc-ec: #7FE3D2; --kc-z: rgba(20, 40, 70, .10); }
+:root[data-theme="dark"] { --kc-g: #2A3647; --kc-s: #9FB0C4; --kc-e: #0B1726; --kc-ec: #7FE3D2; --kc-z: rgba(0, 0, 0, .35); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --kc-g: #2A3647; --kc-s: #9FB0C4; --kc-e: #0B1726; --kc-ec: #7FE3D2; --kc-z: rgba(0, 0, 0, .35); } }
+.kc-sekil { margin: 0 0 12px; }
+.kc-cizim { border-radius: 14px; padding: 8px; background: linear-gradient(160deg, color-mix(in srgb, var(--k2) 16%, var(--surface)), color-mix(in srgb, var(--k1) 8%, var(--surface))); }
+.kc-cizim-svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+.kc-sekil figcaption { margin-top: 4px; font: 400 12px/1.4 var(--font-body); color: var(--muted); text-align: center; }
+.kc-cizim-svg * { stroke-linecap: round; stroke-linejoin: round; }
+.kc-cizim-svg .kz-g { fill: var(--kc-g); stroke: var(--kc-s); stroke-width: 1.6; }
+.kc-cizim-svg .kz-e { fill: var(--kc-e); stroke: var(--kc-s); stroke-width: 1.2; }
+.kc-cizim-svg .kz-ec { fill: none; stroke: var(--kc-ec); stroke-width: 1.8; }
+.kc-cizim-svg .kz-s { fill: none; stroke: var(--kc-s); stroke-width: 1; opacity: .7; }
+.kc-cizim-svg .kz-kesik { stroke-dasharray: 3 3; }
+.kc-cizim-svg .kz-v { fill: var(--k1); }
+.kc-cizim-svg .kz-v2 { fill: var(--k2); }
+.kc-cizim-svg .kz-d { fill: var(--kc-s); }
+.kc-cizim-svg .kz-k { fill: none; stroke: var(--kc-s); stroke-width: 2; }
+.kc-cizim-svg .kz-kalin { stroke-width: 6; }
+.kc-cizim-svg .kz-z { fill: var(--kc-z); }
