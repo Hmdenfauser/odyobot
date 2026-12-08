@@ -46,6 +46,9 @@
   function UI() { return window.OdyoUI || {}; }
   function yonetici() { return !!UI().yonetici; }
   function gizli(git) { return !yonetici() && UI().ozellikGizli && UI().ozellikGizli(git); }
+  // Özellikleri gizle (2026-12-09): gizlenen raf türü ne ana sayfada ne Ayarlar'da çıkar (yönetici görür)
+  var TUR_OZ = { son: '#oz/sonraf', fav: '#oz/favori', not: '#notlar' };
+  function turAcik(t) { return !TUR_OZ[t] || !gizli(TUR_OZ[t]); }
   function bildirim(m) { if (UI().bildirim) UI().bildirim(m); }
 
   // ---- araç listesi (sayfadaki kartlardan)
@@ -124,6 +127,7 @@
     var a = ayar(), m = haritala(katalog()), parca = [];
     a.raflar.forEach(function (tur, i) {
       if (a.raflar.indexOf(tur) < i) return;   // aynı türden iki raf varsa bir kez göster
+      if (!turAcik(tur)) return;
       if (tur === 'son') {
         var NB0 = UI().notBilgi ? UI().notBilgi() : { notlar: [] }, nm0 = {}; NB0.notlar.forEach(function (n) { nm0[n.key] = n; });
         var sira = 0, so = gezilen().map(function (x) {
@@ -175,7 +179,7 @@
   // ---- Ayarlar
   function segment(secili, fn) {
     var k = h('div', { 'class': 'seg raf-seg', role: 'group' });
-    TURLER.forEach(function (t) {
+    TURLER.filter(function (t) { return t === secili || turAcik(t); }).forEach(function (t) {
       var b = h('button', { type: 'button', 'aria-pressed': String(secili === t), text: M('tur_' + t) });
       b.addEventListener('click', function () { fn(t); });
       k.appendChild(b);

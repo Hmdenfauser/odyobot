@@ -1283,7 +1283,11 @@
     '#notlar': ['#not'], '#manevralar': ['#manevra'],
     '#depo/sema': ['#depo/yolak', '#depo/refleks', '#depo/tarama', '#depo/hafiza', '#depo/vor']
   };
-  var OZ_OGE = { '#sozluk': ['#ana-gt'], '#notlar': ['.raf-tur-not'] };   // adres dışında gizlenecek sayfa parçaları
+  var OZ_OGE = { '#sozluk': ['#ana-gt'], '#notlar': ['.raf-tur-not'],   // adres dışında gizlenecek sayfa parçaları
+    // 2026-12-09: sayfası olmayan özellikler (sanal adres #oz/...; yalnızca bu listede anahtar olarak kullanılır)
+    '#oz/sonraf': ['.raf-tur-son'],
+    '#oz/favori': ['.kart-yildiz', '.vd-yildiz', '.v-fav-rozet', '#v-suzgec', '.raf-tur-fav'],
+    '#oz/surum': ['#ayar-surum', '.ay-son[data-k="ayar.surum.not"]'] };
   var ozGizliL = [];
   try { var ozS = JSON.parse(localStorage.getItem(OZ_SAKLA) || 'null'); if (Array.isArray(ozS)) ozGizliL = ozS.map(String); } catch (e) {}
   function ozYonetici() { return !!(window.OdyoUI && window.OdyoUI.yonetici); }
@@ -1340,6 +1344,11 @@
     ekle('Ses laboratuvarı', '#sl-secim > a.sl-secim-kart');
     ekle('3D modeller', '#uc-liste-kutu .uc-liste > a.sl-secim-kart');
     ekle('Ana sayfa', '#anasayfa a.mola');
+    // Sayfası olmayan özellikler (2026-12-09): yazılar #oz-metinler (yönetici düzenler)
+    [['#oz/sonraf', 'sonraf'], ['#oz/favori', 'favori'], ['#oz/surum', 'surum']].forEach(function (x) {
+      var e = document.querySelector('#oz-metinler [data-m="' + x[1] + '"]'), g = document.querySelector('#oz-metinler [data-m="grup"]');
+      l.push({ grup: g ? g.textContent.trim() : 'Ana sayfa, Vakalarım ve Ayarlar', git: x[0], ad: e ? e.textContent.trim() : x[1] });
+    });
     return l;
   };
   ozStil();
@@ -2720,6 +2729,7 @@
     setupAyarlar(db);
     kpDinle(db);
     db.collection('ayar').doc('gizli').onSnapshot(function (s) {
+      if (!s.exists && s.metadata && s.metadata.fromCache) return;   // önbellekte yok ≠ sunucuda yok: cihazdaki son listeyi koru
       var l = s.exists && Array.isArray((s.data() || {}).adresler) ? s.data().adresler.map(String) : [];
       try { if (l.length) localStorage.setItem(OZ_SAKLA, JSON.stringify(l)); else localStorage.removeItem(OZ_SAKLA); } catch (e) {}
       ozUygula(l);
