@@ -59,7 +59,7 @@
   var OD = { mod: 'tip', o: null, cev: { sag: {}, sol: {} }, mask: {}, kontrol: false, skor: { d: 0, t: 0 } };
   function odYeni() {
     OD.o = window.OdyoHesap && window.MaskelemeKural ? A.odyogramUret(window.OdyoHesap, window.MaskelemeKural, OD.mod, tohum()) : null;
-    OD.cev = { sag: {}, sol: {} }; OD.mask = {}; OD.kontrol = false;
+    OD.cev = { sag: {}, sol: {} }; OD.mask = {}; OD.kontrol = false; OD.giris = true;
   }
   function odyoCiz() {
     var M = V.odyo, kok = $('al-od-kok');
@@ -83,23 +83,62 @@
     kok.replaceChildren.apply(kok, parca);
   }
   var TIPLER = [['normal', 'tipNormal'], ['iletim', 'tipIletim'], ['sensorinoral', 'tipSn'], ['mikst', 'tipMikst']];
+  // Tip kartlarındaki küçük odyogram simgesi: düz çizgi hava, kesik çizgi kemik yolu (şematik)
+  var TIP_SIMGE = {
+    normal: [[[4, 9], [44, 9]], [[4, 6], [44, 6]]],
+    iletim: [[[4, 25], [44, 25]], [[4, 7], [44, 7]]],
+    sensorinoral: [[[4, 14], [24, 19], [44, 30]], [[4, 11], [24, 16], [44, 27]]],
+    mikst: [[[4, 22], [24, 26], [44, 33]], [[4, 9], [24, 13], [44, 20]]]
+  };
+  function tipSimge(id) {
+    var s = sv('svg', { viewBox: '0 0 48 38', 'class': 'al-tsimge', 'aria-hidden': 'true' });
+    s.appendChild(sv('rect', { x: 1, y: 1, width: 46, height: 36, rx: 6, 'class': 'al-tsimge-z' }));
+    TIP_SIMGE[id].forEach(function (c, j) {
+      s.appendChild(sv('polyline', { points: c.map(function (p) { return p.join(','); }).join(' '), 'class': j ? 'kemik' : 'hava' }));
+    });
+    return s;
+  }
+  function dereceAraliklari() {
+    var t = window.OdyoHesap.ESIK_TABLOSU, alt = -10;
+    return t.map(function (x, i) { var a = { ad: x.ad, sira: i, metin: x.ust === Infinity ? (alt + '+') : (alt + '–' + x.ust) }; alt = x.ust + 1; return a; });
+  }
   function odTip(M) {
-    var dereceler = window.OdyoHesap.ESIK_TABLOSU.map(function (x) { return x.ad; });
-    var kartlar = ['sag', 'sol'].map(function (k) {
+    var dereceler = dereceAraliklari(), son = OD.sonTik; OD.sonTik = null;
+    var gir = OD.giris; OD.giris = false;
+    var kartlar = ['sag', 'sol'].map(function (k, ki) {
       var c = OD.o.cevap[k], s = OD.cev[k];
-      function durum(alan, id) { if (!OD.kontrol) return ''; if (c[alan] === id) return 'al-dogru'; return s[alan] === id ? 'al-yanlis' : ''; }
-      var kids = [el('h3', { 'class': 'al-kulak-bas ' + k, text: M[k] }),
+      function durum(alan, id) {
+        if (!OD.kontrol) return son === k + '|' + alan + '|' + id ? ' al-pop' : '';
+        if (c[alan] === id) return ' al-dogru al-parla';
+        return s[alan] === id ? ' al-yanlis al-titre' : ' al-soluk';
+      }
+      function sec(alan, id) { if (OD.kontrol) return; s[alan] = s[alan] === id ? undefined : id; OD.sonTik = k + '|' + alan + '|' + id; odyoCiz(); }
+      var tAd = s.tip ? M[TIPLER.filter(function (t) { return t[0] === s.tip; })[0][1]] : null;
+      var ozet = tAd || s.derece ? [tAd || '…', s.derece || '…'].join(' · ') : M.secYok;
+      var kids = [
+        el('div', { 'class': 'al-kb' }, [
+          el('span', { 'class': 'al-ksembol ' + k, 'aria-hidden': 'true', text: k === 'sag' ? 'O' : 'X' }),
+          el('h3', { 'class': 'al-kulak-bas ' + k, text: M[k] }),
+          el('span', { 'class': 'al-kozet' + (s.tip && s.derece ? ' tam' : ''), text: ozet })
+        ]),
         el('p', { 'class': 'al-etiket', text: M.tipSoru }),
-        secim(TIPLER.map(function (t) { return { id: t[0], ad: M[t[1]], sinif: durum('tip', t[0]) }; }), s.tip, function (id) { if (OD.kontrol) return; s.tip = id; odyoCiz(); }),
+        el('div', { 'class': 'al-tipler', role: 'group', 'aria-label': M[k] + ' ' + M.tipSoru }, TIPLER.map(function (t) {
+          return el('button', { type: 'button', 'class': 'al-tip t-' + t[0] + durum('tip', t[0]), 'aria-pressed': String(s.tip === t[0]), on: { click: function () { sec('tip', t[0]); } } },
+            [tipSimge(t[0]), el('span', { 'class': 'al-tip-ad', text: M[t[1]] }), el('small', { text: M[t[1] + 'Alt'] })]);
+        })),
         el('p', { 'class': 'al-etiket', text: M.dereceSoru }),
-        secim(dereceler.map(function (d) { return { id: d, ad: d, sinif: durum('derece', d) }; }), s.derece, function (id) { if (OD.kontrol) return; s.derece = id; odyoCiz(); })];
+        el('div', { 'class': 'al-dereceler', role: 'group', 'aria-label': M[k] + ' ' + M.dereceSoru }, dereceler.map(function (d) {
+          return el('button', { type: 'button', 'class': 'al-der d' + d.sira + durum('derece', d.ad), 'aria-pressed': String(s.derece === d.ad), style: '--i:' + d.sira, on: { click: function () { sec('derece', d.ad); } } },
+            [el('i', { 'aria-hidden': 'true' }), el('span', { text: d.ad }), el('small', { text: d.metin + ' dB' })]);
+        }))
+      ];
       if (OD.kontrol) {
         var dt = s.tip === c.tip && s.derece === c.derece;
-        var tAd = M[TIPLER.filter(function (t) { return t[0] === c.tip; })[0][1]];
-        kids.push(el('p', { 'class': 'al-geri ' + (dt ? 'iyi' : 'kotu'), text: (dt ? M.dogru : M.yanlis) + '. ' + yaz(M.dogruCevap, { c: tAd + ', ' + c.derece }) }),
+        var gAd = M[TIPLER.filter(function (t) { return t[0] === c.tip; })[0][1]];
+        kids.push(el('p', { 'class': 'al-geri ' + (dt ? 'iyi' : 'kotu') + ' al-sonuc-gir', text: (dt ? '✓ ' + M.dogru : '✕ ' + M.yanlis) + '. ' + yaz(M.dogruCevap, { c: gAd + ', ' + c.derece }) }),
           el('p', { 'class': 'note', text: 'SSO ' + sayi(c.sso, 1) + ' dB HL' + (c.abg != null ? ' · ABG ' + sayi(c.abg, 1) + ' dB' : '') }));
       }
-      return el('div', { 'class': 'card al-kulak' }, kids);
+      return el('div', { 'class': 'card al-kulak al-kulak-' + k + (gir ? ' al-gir' : '') + (OD.kontrol ? (s.tip === c.tip && s.derece === c.derece ? ' al-k-iyi' : ' al-k-kotu') : ''), style: '--g:' + ki }, kids);
     });
     return [el('div', { 'class': 'al-kulaklar' }, kartlar), el('p', { 'class': 'note', text: M.ssoNot })];
   }
@@ -179,6 +218,9 @@
       parca.push(el('p', { 'class': 'al-etiket', text: M.secDalga }),
         el('div', { 'class': 'al-dugmeler' }, [secim(['I', 'III', 'V'].map(function (d) { return { id: d, ad: M['dalga' + d] + (AB.isaret[d] != null ? ' ✓' : '') }; }), AB.aktif, function (d) { AB.aktif = d; abrCiz(); }, 'al-dalga'),
           tus(M.yok, 'al-yok', function () { AB.isaret[AB.aktif] = 'yok'; var s = ['I', 'III', 'V'].filter(function (d) { return AB.isaret[d] == null; })[0]; if (s) AB.aktif = s; abrCiz(); })]),
+        el('div', { 'class': 'al-dugmeler' }, [
+          tus(yaz(M.sil, { d: AB.aktif }), 'al-sil', function () { delete AB.isaret[AB.aktif]; abrCiz(); }, { disabled: AB.isaret[AB.aktif] == null }),
+          tus(M.tumunuSil, 'al-sil', function () { AB.isaret = {}; AB.aktif = 'I'; abrCiz(); }, { disabled: !Object.keys(AB.isaret).length })]),
         el('p', { 'class': 'note', text: M.dokun }));
     }
     parca.push(el('div', { 'class': 'al-abr-kap' }, [abrSvg()]));
