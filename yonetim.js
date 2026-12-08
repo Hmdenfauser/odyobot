@@ -721,6 +721,38 @@
     ]);
   }
 
+  /* ---------- AYARLAR: Özellikleri gizle (ayar/gizli { adresler: [kartın adresi], guncelleme }; app.js uygular) ---------- */
+  function gizleKart() {
+    var O = window.OdyoUI || {};
+    var oz = O.ozellikler ? O.ozellikler() : [];
+    if (!oz.length || !O.ozellikGizli) return null;
+    var gizli = O.ozellikGizli();
+    function kaydet(git, goster, kutu) {
+      var l = gizli.filter(function (g) { return g !== git; });
+      if (!goster) l.push(git);
+      kutu.disabled = true;
+      var ref = db.collection('ayar').doc('gizli');
+      (l.length ? ref.set({ adresler: l, guncelleme: Date.now() }) : ref.delete()).then(function () {
+        bildirim(goster ? 'Özellik yeniden herkese açık.' : 'Özellik herkesten gizlendi.');
+      }, function (e) { kutu.disabled = false; kutu.checked = !goster; bildirim(hataYaz(e), true); });
+    }
+    var liste = h('div', { 'class': 'yp-oz-liste' }), grup = '';
+    oz.forEach(function (o, i) {
+      if (o.grup !== grup) { grup = o.grup; liste.appendChild(h('p', { 'class': 'yp-oz-grup', text: grup })); }
+      var kendi = gizli.indexOf(o.git) >= 0, ustten = !kendi && O.ozellikGizli(o.git);   // üst bölüm (ör. Ses laboratuvarı) gizliyse
+      var kutu = h('input', { type: 'checkbox', role: 'switch', id: 'yp-oz-' + i });
+      kutu.checked = !kendi;
+      kutu.addEventListener('change', function () { kaydet(o.git, kutu.checked, kutu); });
+      var yazi = h('span', {}, [document.createTextNode(o.ad)].concat(ustten ? [h('small', { text: 'Bağlı olduğu bölüm gizli' })] : kendi ? [h('small', { text: 'Gizli: yalnızca sen görüyorsun' })] : []));
+      liste.appendChild(h('label', { 'class': 'yp-anahtar' }, [kutu, yazi]));
+    });
+    return kart('', [
+      h('h3', { text: 'Özellikleri gizle' }),
+      h('p', { 'class': 'note', text: 'Kapattığın özellik herkesten gizlenir: kartı, bağlantıları ve arama sonuçları kaybolur, adresi yazılsa da açılmaz. Sen yönetici olarak görmeye devam edersin (soluk ve "Gizli" etiketli). Değişiklik hemen herkese yansır.' }),
+      liste
+    ]);
+  }
+
   /* ---------- çizim ---------- */
   function sekmeAl() {
     var p = (location.hash || '').replace('#', '').split('/');
@@ -752,6 +784,8 @@
     if (sekme === 'ayarlar') {   // Ayarlar sabit HTML; yalnızca Kütüphane sırası kartı burada çizilir
       var ek = $('yp-ayar-kutuphane'), od = document.activeElement, odId = od && ek && ek.contains(od) ? od.id : '';
       if (ek) { var kk = kutuphaneKart(); ek.replaceChildren.apply(ek, kk ? [kk] : []); }
+      var eg = $('yp-ayar-gizle');
+      if (eg) { if (!odId && od && eg.contains(od)) odId = od.id; var gk = gizleKart(); eg.replaceChildren.apply(eg, gk ? [gk] : []); }
       if (ui.kpOdak) {   // taşınan kartın okunda odak kalsın (klavyeyle art arda taşıma)
         var pk = ui.kpOdak.split('|'), yeni = (ui.kpTaslak || []).indexOf(pk[0]), yon = pk[1] === '-1' ? 'y' : 'a', ters = yon === 'y' ? 'a' : 'y'; ui.kpOdak = null;
         var t = $('yp-kp-' + yeni + '-' + yon); if (!t || t.disabled) t = $('yp-kp-' + yeni + '-' + ters); if (t) t.focus();
@@ -779,6 +813,7 @@
   window.addEventListener('odyo:yetki', function (e) { yonetici = !!e.detail; modBaglanti(); if (!girebilir()) durdur(); ciz(); });
   window.addEventListener('odyo:moderator', function () { modBaglanti(); if (!girebilir()) durdur(); ciz(); });
   window.addEventListener('odyo:kutuphane-sira', function () { if (sekme === 'ayarlar') ciz(); });
+  window.addEventListener('odyo:ozellik-gizli', function () { if (sekme === 'ayarlar') ciz(); });
   window.addEventListener('odyo:metinler', function () { if (sekme === 'icerik' || sekme === 'ozet') ciz(); });
   window.addEventListener('odyo:duzen-modu', ciz);
   window.addEventListener('odyo:uyelik', ciz);

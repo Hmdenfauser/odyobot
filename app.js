@@ -1258,6 +1258,78 @@
     }
   }
 
+  /* ---------- Özellik gizleme (2026-12-08, proje sahibinin isteği) ----------
+     Yönetici Yönetim paneli → Ayarlar → "Özellikleri gizle"den bir kartı herkesten gizler: Firestore ayar/gizli { adresler: ['#seslab/test', ...], guncelleme }
+     (kural değişmedi: ayar/{id} herkes okur, yalnızca yönetici yazar). Gizlenen özelliğin kartı, bağlantıları ve arama sonuçları kaybolur;
+     adres doğrudan yazılsa da açılmaz (route → bir üst sayfa). Yönetici her şeyi görür; gizli kartlar onda soluk ve "Gizli" etiketli.
+     Son liste cihazda saklanır (odybot:gizliOzellik), açılışta gizli kart bir an görünmesin. */
+  var OZ_SAKLA = 'odybot:gizliOzellik';
+  var OZ_EK = {   // bir kartın sahip olduğu başka adresler (derin bağlantılar)
+    '#notlar': ['#not'], '#manevralar': ['#manevra'],
+    '#depo/sema': ['#depo/yolak', '#depo/refleks', '#depo/tarama', '#depo/hafiza', '#depo/vor']
+  };
+  var OZ_OGE = { '#sozluk': ['#ana-gt'], '#notlar': ['#ana-favori'] };   // adres dışında gizlenecek sayfa parçaları
+  var ozGizliL = [];
+  try { var ozS = JSON.parse(localStorage.getItem(OZ_SAKLA) || 'null'); if (Array.isArray(ozS)) ozGizliL = ozS.map(String); } catch (e) {}
+  function ozYonetici() { return !!(window.OdyoUI && window.OdyoUI.yonetici); }
+  function ozAdresler(k) { return [k].concat(OZ_EK[k] || []); }
+  // Bu adres gizli bir özelliğe mi ait? (yönetici ayrımı yapmaz)
+  function ozGizli(adres) {
+    if (!ozGizliL.length || !adres) return false;
+    adres = String(adres); if (adres.charAt(0) !== '#') adres = '#' + adres;
+    var c = /^#depo\/cihaz\/([^/]+)/.exec(adres);   // cihaz kartı: hangi panelde (işitme cihazı / implant)
+    if (c && typeof DEVICES !== 'undefined' && DEVICES) { var d = DEVICES.filter(function (x) { return x.id === c[1]; })[0]; if (d) adres = '#depo/' + (d.grup === 'implant' ? 'implant' : 'isitme'); }
+    return ozGizliL.some(function (k) { return ozAdresler(k).some(function (a) { return adres === a || adres.indexOf(a + '/') === 0; }); });
+  }
+  function ozUst(t) {   // gizli sayfaya gelen kullanıcı nereye gitsin
+    var b = t.split('/')[0];
+    if ((b === 'seslab' || b === '3d') && t !== b && !ozGizli('#' + b)) return '#' + b;
+    return b === 'xox' ? '#anasayfa' : '#kutuphane';
+  }
+  function ozStil() {
+    var st = document.getElementById('oz-gizli-stil');
+    if (!st) { st = document.createElement('style'); st.id = 'oz-gizli-stil'; document.head.appendChild(st); }
+    var sec = [];
+    ozGizliL.forEach(function (k) {
+      ozAdresler(k).forEach(function (a) { var q = a.replace(/"/g, ''); sec.push('a[href="' + q + '"]', 'a[href^="' + q + '/"]'); });
+      (OZ_OGE[k] || []).forEach(function (s) { sec.push(s); });
+    });
+    if (!sec.length) { st.textContent = ''; return; }
+    // Yönetici: gizli kartlar soluk + "Gizli" etiketi; diğerleri: hiç görünmez
+    st.textContent = ozYonetici()
+      ? sec.map(function (s) { return 'html ' + s; }).join(',') + '{opacity:.55}'
+      : sec.join(',') + '{display:none!important}';
+    document.querySelectorAll('[data-oz-gizli]').forEach(function (e) { e.removeAttribute('data-oz-gizli'); });
+    if (ozYonetici()) document.querySelectorAll('a.sl-secim-kart, a.mola').forEach(function (a) { if (ozGizli(a.getAttribute('href'))) a.setAttribute('data-oz-gizli', ''); });
+  }
+  function ozUygula(liste) {
+    ozGizliL = (Array.isArray(liste) ? liste : []).map(String);
+    ozStil();
+    if (!ozYonetici() && ozGizli(location.hash)) route();   // şu an açık olan sayfa gizlendiyse çık
+    bildir('odyo:ozellik-gizli', ozGizliL.slice());
+  }
+  window.OdyoUI.ozellikGizli = function (adres) { return adres ? ozGizli(adres) : ozGizliL.slice(); };
+  // Yönetim panelindeki liste: gizlenebilecek özellikler, koddaki sırayla
+  window.OdyoUI.ozellikler = function () {
+    var l = [];
+    function ekle(grup, secici) {
+      document.querySelectorAll(secici).forEach(function (a) {
+        var st = a.querySelector('strong, b'); l.push({ grup: grup, git: a.getAttribute('href'), ad: st ? st.textContent.trim() : a.getAttribute('href') });
+      });
+    }
+    var kp = document.querySelector('#kutuphane .kp-kartlar');
+    if (kp) {   // Kütüphane sırası değişmiş olabilir: koddaki sıra kutuphaneKartlar'dan
+      var kk = window.OdyoUI.kutuphaneKartlar ? window.OdyoUI.kutuphaneKartlar() : [];
+      kk.forEach(function (k) { l.push({ grup: 'Kütüphane', git: k.git, ad: k.ad }); });
+    }
+    ekle('Ses laboratuvarı', '#sl-secim > a.sl-secim-kart');
+    ekle('3D modeller', '#uc-liste-kutu .uc-liste > a.sl-secim-kart');
+    ekle('Ana sayfa', '#anasayfa a.mola');
+    return l;
+  };
+  ozStil();
+  window.addEventListener('odyo:yetki', function () { ozStil(); if (!ozYonetici() && ozGizli(location.hash)) route(); });
+
   /* ---------- tabs ---------- */
   // 'uc-boyut' = 3D sayfası; adresi #3d. Alt çubukta sekmesi yok, o sırada Ana sayfa seçili görünür.
   // Alt sayfalar (2026-11-17): 'duyurular' (tam liste), 'not-sayfa' (#not/<anahtar>). Alt çubukta sekmeleri yok; bağlı oldukları sekme seçili görünür.
@@ -1275,6 +1347,8 @@
     // Eski adres: Geçmiş sekmesinin adı Vakalarım oldu; eski bağlantılar da çalışsın.
     if (t === 'gecmis') { t = 'vakalarim'; adresDegistir('#vakalarim'); }
     if (UC_ESKI.indexOf(t) !== -1) { t = '3d/periferik'; ham = t; adresDegistir('#3d/periferik'); }
+    // Yönetici herkesten gizlediği özelliğe adresle de girilmez (yönetici girer)
+    if (!duyuru && !ozYonetici() && ozGizli('#' + t)) { var ozU = ozUst(t); adresDegistir(ozU); t = ozU.slice(1); ham = t; }
     // 3D modeller (2026-11-21): #3d = liste, #3d/periferik = kulak modeli (gorsel3d/), #3d/denge = denge sistemi, #3d/korti = iç kulak yapıları (korti/), #3d/ampulla = ampulla kesiti (korti/ampulla3d.js, 2026-11-22).
     // Yalnızca hareketsiz modeller; animasyonlar Ses laboratuvarında (proje sahibinin kararı).
     if (t.split('/')[0] === '3d') {
@@ -1557,7 +1631,7 @@
     var puanli = araListe().map(function (x) {
       var ad = araNormal(x.ad), p = ad.indexOf(q) === 0 ? 3 : ad.indexOf(q) !== -1 ? 2 : araNormal(x.tur + ' ' + x.metin).indexOf(q) !== -1 ? 1 : 0;
       return { x: x, p: p };
-    }).filter(function (o) { return o.p; });
+    }).filter(function (o) { return o.p && (ozYonetici() || !ozGizli(o.x.git)); });
     puanli.sort(function (a, b) { return b.p - a.p; });
     kutu.hidden = false;
     if (!puanli.length) { kutu.replaceChildren(h('p', { 'class': 'meta ara-yok', text: AM('araYok') })); return; }
@@ -2536,6 +2610,11 @@
     window.OdyoUI.db = db; bildir('odyo:db', db);
     setupAyarlar(db);
     kpDinle(db);
+    db.collection('ayar').doc('gizli').onSnapshot(function (s) {
+      var l = s.exists && Array.isArray((s.data() || {}).adresler) ? s.data().adresler.map(String) : [];
+      try { if (l.length) localStorage.setItem(OZ_SAKLA, JSON.stringify(l)); else localStorage.removeItem(OZ_SAKLA); } catch (e) {}
+      ozUygula(l);
+    }, function () {});
     if (authRef) authRef.onAuthStateChanged(function (u) {
       // 4. adım: üyeler de giriş yapabilir; düzenleme yetkisi yine yalnızca yönetici hesabında (asıl koruma firestore.rules)
       var isAdmin = !!u && u.uid === window.ODYOBOT_ADMIN_UID;

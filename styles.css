@@ -1916,3 +1916,10 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .fr-m-dkt { --rz: var(--rz-dkt) !important; } .fr-m-saglik { --rz: var(--rz-saglik) !important; }
 .yp-etler .fr-rozet { font-size: 12px; padding: 2px 8px; }
 .yp-yazar-rz { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+
+/* Özellik gizleme (2026-12-08): yönetici gizli kartları soluk ve "Gizli" etiketli görür (app.js → ozStil) */
+[data-oz-gizli] { position: relative; }
+[data-oz-gizli]::after { content: "Gizli"; position: absolute; top: 6px; right: 8px; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--surface); font: 600 11px/1.5 "IBM Plex Sans", sans-serif; pointer-events: none; }
+.yp-oz-grup { margin: 10px 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.yp-oz-liste .yp-anahtar { border-top: 1px solid var(--line); }
+.yp-oz-liste .yp-anahtar small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
