@@ -59,7 +59,7 @@
   var OD = { mod: 'tip', o: null, cev: { sag: {}, sol: {} }, mask: {}, kontrol: false, skor: { d: 0, t: 0 } };
   function odYeni() {
     OD.o = window.OdyoHesap && window.MaskelemeKural ? A.odyogramUret(window.OdyoHesap, window.MaskelemeKural, OD.mod, tohum()) : null;
-    OD.cev = { sag: {}, sol: {} }; OD.mask = {}; OD.kontrol = false; OD.giris = true;
+    OD.cev = { sag: {}, sol: {} }; OD.mask = {}; OD.kontrol = false; OD.giris = true; OD.acik = 'sag';
   }
   function odyoCiz() {
     var M = V.odyo, kok = $('al-od-kok');
@@ -112,15 +112,27 @@
         if (c[alan] === id) return ' al-dogru al-parla';
         return s[alan] === id ? ' al-yanlis al-titre' : ' al-soluk';
       }
-      function sec(alan, id) { if (OD.kontrol) return; s[alan] = s[alan] === id ? undefined : id; OD.sonTik = k + '|' + alan + '|' + id; odyoCiz(); }
+      function sec(alan, id) {
+        if (OD.kontrol) return;
+        s[alan] = s[alan] === id ? undefined : id; OD.sonTik = k + '|' + alan + '|' + id;
+        if (s.tip && s.derece) {   // bu kulak tamam: kartı kapat, diğer kulak eksikse onu aç
+          var o = k === 'sag' ? 'sol' : 'sag', oc = OD.cev[o];
+          OD.acik = !(oc.tip && oc.derece) ? o : null; OD.gecis = true;
+        }
+        odyoCiz();
+        if (OD.gecis) { OD.gecis = false; var hedef = document.querySelector('.al-kulak-' + (OD.acik || k)); if (hedef && hedef.scrollIntoView) hedef.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      }
+      var acik = OD.kontrol || OD.acik === k;
       var tAd = s.tip ? M[TIPLER.filter(function (t) { return t[0] === s.tip; })[0][1]] : null;
       var ozet = tAd || s.derece ? [tAd || '…', s.derece || '…'].join(' · ') : M.secYok;
       var kids = [
-        el('div', { 'class': 'al-kb' }, [
+        el('button', { type: 'button', 'class': 'al-kb', 'aria-expanded': String(acik), disabled: OD.kontrol ? true : null, on: { click: function () { OD.acik = OD.acik === k ? null : k; odyoCiz(); } } }, [
           el('span', { 'class': 'al-ksembol ' + k, 'aria-hidden': 'true', text: k === 'sag' ? 'O' : 'X' }),
-          el('h3', { 'class': 'al-kulak-bas ' + k, text: M[k] }),
-          el('span', { 'class': 'al-kozet' + (s.tip && s.derece ? ' tam' : ''), text: ozet })
-        ]),
+          el('span', { 'class': 'al-kulak-bas ' + k, text: M[k] }),
+          el('span', { 'class': 'al-kozet' + (s.tip && s.derece ? ' tam' : ''), text: ozet }),
+          OD.kontrol ? null : el('span', { 'class': 'al-kok', 'aria-hidden': 'true' })
+        ])];
+      if (acik) kids = kids.concat([
         el('p', { 'class': 'al-etiket', text: M.tipSoru }),
         el('div', { 'class': 'al-tipler', role: 'group', 'aria-label': M[k] + ' ' + M.tipSoru }, TIPLER.map(function (t) {
           return el('button', { type: 'button', 'class': 'al-tip t-' + t[0] + durum('tip', t[0]), 'aria-pressed': String(s.tip === t[0]), on: { click: function () { sec('tip', t[0]); } } },
@@ -131,14 +143,14 @@
           return el('button', { type: 'button', 'class': 'al-der d' + d.sira + durum('derece', d.ad), 'aria-pressed': String(s.derece === d.ad), style: '--i:' + d.sira, on: { click: function () { sec('derece', d.ad); } } },
             [el('i', { 'aria-hidden': 'true' }), el('span', { text: d.ad }), el('small', { text: d.metin + ' dB' })]);
         }))
-      ];
+      ]);
       if (OD.kontrol) {
         var dt = s.tip === c.tip && s.derece === c.derece;
         var gAd = M[TIPLER.filter(function (t) { return t[0] === c.tip; })[0][1]];
         kids.push(el('p', { 'class': 'al-geri ' + (dt ? 'iyi' : 'kotu') + ' al-sonuc-gir', text: (dt ? '✓ ' + M.dogru : '✕ ' + M.yanlis) + '. ' + yaz(M.dogruCevap, { c: gAd + ', ' + c.derece }) }),
           el('p', { 'class': 'note', text: 'SSO ' + sayi(c.sso, 1) + ' dB HL' + (c.abg != null ? ' · ABG ' + sayi(c.abg, 1) + ' dB' : '') }));
       }
-      return el('div', { 'class': 'card al-kulak al-kulak-' + k + (gir ? ' al-gir' : '') + (OD.kontrol ? (s.tip === c.tip && s.derece === c.derece ? ' al-k-iyi' : ' al-k-kotu') : ''), style: '--g:' + ki }, kids);
+      return el('div', { 'class': 'card al-kulak al-kulak-' + k + (acik ? ' acik' : ' kapali') + (gir ? ' al-gir' : '') + (OD.kontrol ? (s.tip === c.tip && s.derece === c.derece ? ' al-k-iyi' : ' al-k-kotu') : ''), style: '--g:' + ki }, kids);
     });
     return [el('div', { 'class': 'al-kulaklar' }, kartlar), el('p', { 'class': 'note', text: M.ssoNot })];
   }

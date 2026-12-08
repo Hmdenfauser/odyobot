@@ -140,35 +140,40 @@
 
 .al-kulak { position: relative; overflow: hidden; border-top: 5px solid var(--line); }
 .al-kulak-sag { border-top-color: var(--right); } .al-kulak-sol { border-top-color: var(--left); }
-.al-kb { display: flex; align-items: center; gap: 10px; }
-.al-kb .al-kulak-bas { margin: 0; flex: 1 1 auto; }
+.al-kb { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.al-kb:disabled { cursor: default; opacity: 1; }
+.al-kb .al-kulak-bas { margin: 0; flex: 1 1 auto; font: 700 18px var(--font-head, var(--font-body)); }
+.al-kok { flex: 0 0 22px; height: 22px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: translateY(-3px) rotate(45deg) scale(.55); transition: transform .2s; }
+.al-kulak.acik .al-kok { transform: translateY(3px) rotate(-135deg) scale(.55); }
+.al-kulak.kapali { padding-top: 10px; padding-bottom: 10px; }
 .al-ksembol { flex: 0 0 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 17px var(--font-mono, monospace); color: #fff; }
 .al-ksembol.sag { background: var(--right); } .al-ksembol.sol { background: var(--left); }
 .al-kozet { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--line) 45%, transparent); max-width: 52%; text-align: right; }
 .al-kozet.tam { color: var(--ink); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
 
-.al-tipler { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.al-tip { --c: var(--accent); display: grid; grid-template-columns: 48px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: 64px; padding: 8px 10px;
+.al-tipler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.al-tip { --c: var(--accent); display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; min-height: 78px; padding: 8px 9px; min-width: 0;
   border-radius: 14px; border: 2px solid color-mix(in srgb, var(--c) 35%, var(--line)); background: color-mix(in srgb, var(--c) 7%, var(--surface)); color: var(--ink); text-align: left; cursor: pointer;
   transition: transform .15s, background .2s, border-color .2s, box-shadow .2s; }
 .al-tip.t-normal { --c: var(--al-t-normal); } .al-tip.t-iletim { --c: var(--al-t-iletim); } .al-tip.t-sensorinoral { --c: var(--al-t-sn); } .al-tip.t-mikst { --c: var(--al-t-mikst); }
-.al-tip .al-tsimge { grid-row: 1 / 3; width: 48px; height: 38px; }
+.al-tip .al-tsimge { grid-row: 1 / 3; width: 40px; height: 32px; }
 .al-tsimge-z { fill: var(--surface); stroke: color-mix(in srgb, var(--c) 40%, transparent); stroke-width: 1.2; }
 .al-tsimge polyline { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .al-tsimge polyline.kemik { stroke-dasharray: 4 3; stroke-width: 2.4; opacity: .85; }
-.al-tip-ad { font: 700 15px var(--font-body); align-self: end; }
+.al-tip-ad { font: 700 14.5px var(--font-body); align-self: end; overflow-wrap: anywhere; hyphens: auto; }
 .al-tip small { font-size: 11.5px; color: var(--muted); line-height: 1.25; align-self: start; }
 .al-tip:hover { transform: translateY(-1px); }
 .al-tip[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 35%, transparent); }
 .al-tip[aria-pressed="true"] small { color: rgba(255,255,255,.9); }
 .al-tip[aria-pressed="true"] .al-tsimge-z { fill: rgba(255,255,255,.95); stroke: transparent; }
 
-.al-dereceler { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.al-der { --c: var(--al-d0); position: relative; display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; min-height: 46px; padding: 0 10px 0 8px; border-radius: 12px;
+.al-dereceler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.al-der { --c: var(--al-d0); position: relative; display: grid; grid-template-columns: 8px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 9px; min-height: 52px; padding: 6px 10px 6px 8px; min-width: 0; border-radius: 12px;
   border: 1.5px solid color-mix(in srgb, var(--c) 40%, var(--line)); background: var(--surface); color: var(--ink); font: 600 14px var(--font-body); text-align: left; cursor: pointer; overflow: hidden;
   transition: transform .15s, background .2s, box-shadow .2s; }
-.al-der i { width: 10px; height: 26px; border-radius: 5px; background: var(--c); }
-.al-der small { font: 11.5px var(--font-mono, monospace); color: var(--muted); white-space: nowrap; }
+.al-der i { grid-row: 1 / 3; width: 8px; height: 32px; border-radius: 4px; background: var(--c); }
+.al-der span { align-self: end; line-height: 1.15; }
+.al-der small { align-self: start; font: 11.5px var(--font-mono, monospace); color: var(--muted); white-space: nowrap; }
 .al-der.d1 { --c: var(--al-d1); } .al-der.d2 { --c: var(--al-d2); } .al-der.d3 { --c: var(--al-d3); } .al-der.d4 { --c: var(--al-d4); } .al-der.d5 { --c: var(--al-d5); } .al-der.d6 { --c: var(--al-d6); }
 .al-der:last-child { grid-column: 1 / -1; }
 .al-der[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; box-shadow: 0 5px 14px color-mix(in srgb, var(--c) 35%, transparent); }
