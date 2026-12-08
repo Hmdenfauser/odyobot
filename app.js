@@ -2546,10 +2546,6 @@
     yaz('ay-oz-tema', sec('#ayarlar [data-gorunum][aria-pressed="true"]'));
     yaz('ay-oz-renk', sec('#palettes-kisi [aria-pressed="true"]'));
     yaz('ay-oz-desen', sec('#ayarlar [data-desen-sec][aria-pressed="true"]'));
-    var n = document.querySelectorAll('#ayar-raf-icerik .raf-ay-secili li').length;
-    var rk = document.querySelectorAll('#ayar-raf-icerik [aria-pressed="true"]'), rt = [];
-    Array.prototype.forEach.call(rk, function (b) { var t = b.textContent.trim(); if (rt.indexOf(t) < 0) rt.push(t); });
-    yaz('ay-oz-raf', rt.length ? rt.join(' · ') : (n ? String(n) : ''));
   }
   (function () {
     var sayfa = $('ayarlar'); if (!sayfa) return;
