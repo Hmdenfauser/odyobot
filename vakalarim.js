@@ -1227,7 +1227,7 @@
   function sonucKarti(v) { sonucCiz(v); return $('v-sonuc'); }
 
   // Son açılan vaka ana sayfadaki "Kaldığın yerden" kartı içindir; yalnızca kimliği (değerleri değil) bu cihazda tutulur.
-  function ayrintiAc(id) { acikId = id; silOnay = null; ayarYaz('odybot:sonVaka', id); goster('detay'); ayrintiCiz(); }
+  function ayrintiAc(id) { acikId = id; silOnay = null; ayarYaz('odybot:sonVaka', id); try { window.dispatchEvent(new CustomEvent('odyo:gezildi', { detail: { t: 'vaka', k: id } })); } catch (e) {} goster('detay'); ayrintiCiz(); }
 
   // Ana sayfa (app.js) için: son vakanın kısa bilgisi ve adresle açma (#vakalarim/yeni, #vakalarim/v/<kimlik>).
   window.OdyoVakalar = {

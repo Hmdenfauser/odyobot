@@ -1,4 +1,8 @@
-/* Ana sayfa rafları (2026-12-08, proje sahibinin isteği).
+/* Ana sayfa rafları (2026-12-08, proje sahibinin isteği). 2026-12-09: raflar serbest — üç raf, her biri Kaldığın yerden /
+   Araçlarım / Ders notları / Gösterme olabilir; eski "Kaldığın yerden" bölümü artık bir raf türü ("son").
+   - Kaldığın yerden rafı: son açılan ders notları, vakalar ve araçlar (en yeni önce, en çok 10; odybot:sonGezilen
+     [{t:'not'|'vaka'|'arac', k, z}], yalnızca cihazda; vaka için yalnızca kimliği). Kayıt: notlar ve vakalar 'odyo:gezildi'
+     olayıyla (app.js notAc, vakalarim.js ayrintiAc), araçlar adres değişince.
    - Ana sayfada iki raf (yana kaydırılan şerit): her raf "Araçlarım" (kısayollar), "Ders notları" ya da "Gösterme" olabilir.
    - Araçlar: Kütüphane, Ses laboratuvarı ve 3D modeller kartları (sayfadaki a.sl-secim-kart'lardan okunur; yeni kart eklenince kendiliğinden
      listeye girer) + Odyo-DETECT (görünürse) + Yeni vaka. Özellikleri gizle'de gizlenen araç görünmez (app.js ozStil a[href] gizler).
@@ -11,10 +15,11 @@
 (function () {
   'use strict';
   var SAKLA = 'odybot:anaRaf', VARS_SAKLA = 'odybot:anaRafVarsayilan';
-  var KOD_VARS = { raflar: ['arac', 'not'], araclar: ['#odyodetect', '#sdsrt'] };
-  var TURLER = ['arac', 'not', 'yok'];
+  var KOD_VARS = { raflar: ['son', 'arac', 'not'], araclar: ['#odyodetect', '#sdsrt'] };
+  var TURLER = ['son', 'arac', 'not', 'yok'], RAF_SAYI = 3, GEZ = 'odybot:sonGezilen', GEZ_EN_COK = 10;
   var NS = 'http://www.w3.org/2000/svg';
   var SVG_VAKA = '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 9l4 5 3-3 4 5"/><path d="M17 3v6M14 6h6"/></svg>';
+  var SVG_VAKA_AC = '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 9l4 5 3-3 4 5"/></svg>';
   var SVG_EV = '<path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/>';
 
   function $(id) { return document.getElementById(id); }
@@ -29,8 +34,9 @@
   function yaz(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function temiz(o) {
     if (!o || typeof o !== 'object' || !Array.isArray(o.raflar) || !Array.isArray(o.araclar)) return null;
-    var r = o.raflar.slice(0, 2).map(String);
-    if (r.length !== 2 || r.some(function (x) { return TURLER.indexOf(x) < 0; })) return null;
+    var r = o.raflar.slice(0, RAF_SAYI).map(String);
+    if (r.length === 2) r.unshift('son');   // eski iki raflı kayıt: başa Kaldığın yerden (önceden ayrı bölümdü)
+    if (r.length !== RAF_SAYI || r.some(function (x) { return TURLER.indexOf(x) < 0; })) return null;
     var a = []; o.araclar.forEach(function (x) { if (typeof x === 'string' && x.charAt(0) === '#' && x.length <= 80 && a.indexOf(x) < 0 && a.length < 30) a.push(x); });
     return { raflar: r, araclar: a };
   }
@@ -64,6 +70,31 @@
   }
   function haritala(kat) { var m = {}; kat.forEach(function (x) { m[x.git] = x; }); return m; }
 
+  // ---- Kaldığın yerden: gezilenler
+  function gezilen() {
+    var l = oku(GEZ); if (!Array.isArray(l)) l = [];
+    l = l.filter(function (x) { return x && /^(not|vaka|arac)$/.test(x.t) && typeof x.k === 'string' && x.k.length <= 120; });
+    if (!l.length) {   // ilk açılış: eski "Kaldığın yerden" kayıtlarından başla
+      var sv = null, sn = null; try { sv = localStorage.getItem('odybot:sonVaka'); sn = localStorage.getItem('odybot:sonNot'); } catch (e) {}
+      if (typeof sv === 'string') l.push({ t: 'vaka', k: sv, z: 1 });
+      if (typeof sn === 'string') l.push({ t: 'not', k: sn, z: 0 });
+    }
+    return l;
+  }
+  function gez(t, k) {
+    if (!k) return;
+    var l = gezilen().filter(function (x) { return !(x.t === t && x.k === k); });
+    l.unshift({ t: t, k: k, z: Date.now() }); yaz(GEZ, l.slice(0, GEZ_EN_COK));
+  }
+  window.addEventListener('odyo:gezildi', function (e) { var d = e.detail || {}; gez(d.t, d.k); });
+  function vakaKarti(id) {
+    var V = window.OdyoVakalar, o = V && V.ozet ? V.ozet(id) : null; if (!o) return null;
+    var t = o.tarih ? String(o.tarih).split('-').reverse().join('.') : '';
+    return h('a', { 'class': 'raf-oge raf-arac raf-k-vaka', href: '#vakalarim/v/' + encodeURIComponent(id) }, [
+      h('span', { 'class': 'raf-ik', 'aria-hidden': 'true', html: SVG_VAKA_AC }),
+      h('span', { 'class': 'raf-ad', text: o.kimlik || M('kimliksiz') }), t ? h('span', { 'class': 'raf-alt', text: t }) : null]);
+  }
+
   // ---- ana sayfa
   function ayaraGit(e) {
     if (e) e.preventDefault();
@@ -81,8 +112,8 @@
       fav ? h('span', { 'class': 'raf-yildiz', 'aria-hidden': 'true', text: '★' }) : null]);
   }
   function rafKutu(tur, baslik, ogeler, link, linkYazi, linkFn) {
-    var a = h('a', { 'class': 'linkbtn bolum-link', href: link, text: linkYazi });
-    if (linkFn) a.addEventListener('click', linkFn);
+    var a = link ? h('a', { 'class': 'linkbtn bolum-link', href: link, text: linkYazi }) : null;
+    if (a && linkFn) a.addEventListener('click', linkFn);
     return h('div', { 'class': 'stack ana-bolum raf raf-tur-' + tur }, [
       h('div', { 'class': 'row bolum-bas' }, [h('h2', { text: baslik }), a]),
       h('div', { 'class': 'raf-serit', role: 'list' }, ogeler.map(function (o) { o.setAttribute('role', 'listitem'); return o; })),
@@ -92,8 +123,16 @@
     var kap = $('ana-raflar'); if (!kap) return;
     var a = ayar(), m = haritala(katalog()), parca = [];
     a.raflar.forEach(function (tur, i) {
-      if (i && tur === a.raflar[0]) return;   // iki raf aynı türdeyse bir kez göster
-      if (tur === 'arac') {
+      if (a.raflar.indexOf(tur) < i) return;   // aynı türden iki raf varsa bir kez göster
+      if (tur === 'son') {
+        var NB0 = UI().notBilgi ? UI().notBilgi() : { notlar: [] }, nm0 = {}; NB0.notlar.forEach(function (n) { nm0[n.key] = n; });
+        var sira = 0, so = gezilen().map(function (x) {
+          if (x.t === 'not') return nm0[x.k] ? notKarti(nm0[x.k], sira++, false) : null;
+          if (x.t === 'vaka') return vakaKarti(x.k);
+          return m[x.k] ? aracKarti(m[x.k]) : null;
+        }).filter(Boolean);
+        if (so.length) parca.push(rafKutu('son', M('rafSon'), so));
+      } else if (tur === 'arac') {
         var og = a.araclar.map(function (g) { return m[g]; }).filter(Boolean).map(aracKarti);
         var ekle = h('a', { 'class': 'raf-oge raf-ekle', href: '#ayarlar' }, [h('span', { 'class': 'raf-ik', 'aria-hidden': 'true', text: '+' }), h('span', { 'class': 'raf-ad', text: M('ekle') })]);
         ekle.addEventListener('click', ayaraGit);
@@ -131,7 +170,7 @@
 
   // ---- Ayarlar
   function segment(secili, fn) {
-    var k = h('div', { 'class': 'seg seg3', role: 'group' });
+    var k = h('div', { 'class': 'seg raf-seg', role: 'group' });
     TURLER.forEach(function (t) {
       var b = h('button', { type: 'button', 'aria-pressed': String(secili === t), text: M('tur_' + t) });
       b.addEventListener('click', function () { fn(t); });
@@ -142,7 +181,7 @@
   function ayarCiz() {
     var kap = $('ayar-raf-icerik'); if (!kap) return;
     var a = ayar(), kat = katalog(), m = haritala(kat), parca = [];
-    [0, 1].forEach(function (i) {
+    [0, 1, 2].forEach(function (i) {
       parca.push(h('p', { 'class': 'raf-ay-etiket', text: M('raf' + (i + 1)) }));
       parca.push(segment(a.raflar[i], function (t) { var y = ayar(); y.raflar[i] = t; kaydet(y); }));
     });
@@ -199,7 +238,7 @@
 
   // ---- olaylar
   function hepsi() { ciz(); ayarCiz(); pinGuncelle(); }
-  window.addEventListener('hashchange', function () { setTimeout(function () { pinGuncelle(); if (location.hash === '#ayarlar') ayarCiz(); if (!location.hash || location.hash === '#anasayfa') ciz(); }, 0); });
+  window.addEventListener('hashchange', function () { setTimeout(function () { if (haritala(katalog())[location.hash]) gez('arac', location.hash); pinGuncelle(); if (location.hash === '#ayarlar') ayarCiz(); if (!location.hash || location.hash === '#anasayfa') ciz(); }, 0); });
   ['odyo:odyodetect', 'odyo:yetki', 'odyo:ozellik-gizli', 'odyo:metinler'].forEach(function (o) { window.addEventListener(o, function () { setTimeout(hepsi, 0); }); });
   var dbBagli = false;
   function dbBagla(db) {
