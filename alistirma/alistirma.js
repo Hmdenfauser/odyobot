@@ -326,7 +326,6 @@
   function yanitTuslari(M, bitti, ekle) {
     return el('div', { 'class': 'al-yanit' }, [
       el('button', { type: 'button', 'class': 'al-y iyi', disabled: bitti ? true : null, text: M.tekrarEtti, on: { click: function () { ekle('d'); } } }),
-      el('button', { type: 'button', 'class': 'al-y kotu', disabled: bitti ? true : null, text: M.anlasilmadi, on: { click: function () { ekle('a'); } } }),
       el('button', { type: 'button', 'class': 'al-y kotu', disabled: bitti ? true : null, text: M.cevapYok, on: { click: function () { ekle('c'); } } })
     ]);
   }
@@ -349,7 +348,7 @@
       el('p', { 'class': 'al-buyuk', text: yaz(M.ilerleme, { n: h.verilen, t: SDA.sdN }) }),
       el('div', { 'class': 'al-cubuk', 'aria-hidden': 'true' }, [el('span', { style: 'width:' + Math.min(100, h.verilen / SDA.sdN * 100) + '%' })]),
       el('p', { 'class': 'al-yuzde', text: h.yuzde == null ? ' ' : yaz(M.yuzde, { y: h.yuzde }) }),
-      el('p', { 'class': 'note', text: yaz(M.dogruSay, { d: h.dogru, a: h.anlasilmadi, c: h.cevapYok }) })
+      el('p', { 'class': 'note', text: yaz(M.dogruSay, { d: h.dogru, c: h.cevapYok + h.anlasilmadi }) })
     ]);
     var l = [ayar, sayac, yanitTuslari(M, h.bitti, function (y) { SD.sd.yanitlar.push(y); sdCiz(); })];
     if (h.bitti) l.push(el('p', { 'class': 'al-geri iyi al-sonuc', text: yaz(M.bitti, { y: h.sonYuzde, d: h.dogru, t: SDA.sdN }) }));

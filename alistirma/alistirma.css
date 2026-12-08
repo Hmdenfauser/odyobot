@@ -96,7 +96,7 @@
 .al-cubuk { width: 100%; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .al-cubuk span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
 @media (prefers-reduced-motion: reduce) { .al-cubuk span { transition: none; } }
-.al-yanit { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.al-yanit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .al-y { min-height: 72px; border-radius: 14px; border: 0; font: 700 15px var(--font-body); color: #fff; cursor: pointer; padding: 6px; }
 .al-y.iyi { background: var(--al-y-iyi); }
 .al-y.kotu { background: var(--al-y-kotu); }
