@@ -1185,7 +1185,20 @@
   }
   klinikCihazCiz();
 
+  /* Kütüphane → Alıştırmalar ve araçlar (2026-12-08, alistirma/): odyogram okuma, ABR işaretleme, soru bankası, SD/SRT.
+     Yazılar alistirma-veri.js; yönetici icerik/al.<id> ile düzenler (alanlar veriden otomatik). Ekranı alistirma/alistirma.js çizer. */
+  var ALV = window.ALISTIRMA_VERI;
+  function alAlanlar(o) { return Object.keys(o).filter(function (f) { return f !== 'key' && f !== '_def' && typeof o[f] === 'string'; }); }
+  if (ALV) Object.keys(ALV).forEach(function (k) { ALV[k].key = 'al.' + k; editable(ALV[k], alAlanlar(ALV[k])); });
+  function refreshAlistirma() { if (ALV) Object.keys(ALV).forEach(function (k) { applyOv(ALV[k].key, ALV[k]); }); }
+  // alistirma.js için: sayfa yazılarının düzenleme düğmesi ve yöneticinin eklediği içerik belgeleri (ör. sb.soru.*)
+  window.OdyoUI.duzenParcasi = function (key, obj, label) {
+    return adminPart(key, obj, alAlanlar(obj._def || obj).map(function (f) { var v = String((obj._def || obj)[f] || ''); return { f: f, ad: f, cok: v.length > 60 || v.indexOf(String.fromCharCode(10)) >= 0 }; }), label);
+  };
+  window.OdyoUI.icerikOnek = function (on) { return Object.keys(overrides).filter(function (k) { return k.indexOf(on) === 0; }).sort().map(function (k) { return { anahtar: k, alanlar: overrides[k] }; }); };
+
   function refreshNotes() {
+    refreshAlistirma();
     NOTES.forEach(function (n) { applyOv(n.key, n); });
     MAN_NOTES.forEach(function (n) { applyOv(n.key, n); });
     if (MAN_METIN) applyOv(MAN_METIN.key, MAN_METIN);
@@ -1333,10 +1346,10 @@
   /* ---------- tabs ---------- */
   // 'uc-boyut' = 3D sayfası; adresi #3d. Alt çubukta sekmesi yok, o sırada Ana sayfa seçili görünür.
   // Alt sayfalar (2026-11-17): 'duyurular' (tam liste), 'not-sayfa' (#not/<anahtar>). Alt çubukta sekmeleri yok; bağlı oldukları sekme seçili görünür.
-  var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar', 'yonetim', 'xox', 'odyodetect', 'klinikcihaz'];
+  var TABS = ['anasayfa', 'depo', 'odybot', 'notlar', 'vakalarim', 'ayarlar', 'giris', 'hesap', 'uc-boyut', 'duyurular', 'not-sayfa', 'seslab', 'sozluk', 'kutuphane', 'topluluk', 'yasal', 'manevralar', 'yonetim', 'xox', 'odyodetect', 'klinikcihaz', 'odyoalistirma', 'abralistirma', 'sorubankasi', 'sdsrt'];
   // 4. adım (2026-11-21): Görsel depo, Ders notları ve Terimler sözlüğü alt çubukta Kütüphane'nin altında
   // 2026-12-03: 3D modeller ve Ses laboratuvarı ana sayfadan Kütüphane'ye taşındı.
-  var UST_SEKME = { 'uc-boyut': 'kutuphane', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'kutuphane', sozluk: 'kutuphane', manevralar: 'kutuphane', klinikcihaz: 'kutuphane', yonetim: 'anasayfa', xox: 'anasayfa', odyodetect: 'vakalarim' };
+  var UST_SEKME = { 'uc-boyut': 'kutuphane', duyurular: 'anasayfa', depo: 'kutuphane', notlar: 'kutuphane', 'not-sayfa': 'kutuphane', seslab: 'kutuphane', sozluk: 'kutuphane', manevralar: 'kutuphane', klinikcihaz: 'kutuphane', odyoalistirma: 'kutuphane', abralistirma: 'kutuphane', sorubankasi: 'kutuphane', sdsrt: 'kutuphane', yonetim: 'anasayfa', xox: 'anasayfa', odyodetect: 'vakalarim' };
   var UC_ESKI = ['uc-boyut', '3d-model', 'gorsel3d', 'depo/3d', 'model'];   // olası eski/başka adresler -> #3d/periferik (eskiden #3d doğrudan kulak modeliydi)
   var oncekiHash = '', ucGeldigi = null, ucListedenGeldi = false, slGeldigi = null, slSecimdenGeldi = false, ilkRota = true, gorunen = 'anasayfa';
   function adresDegistir(yeni) { try { history.replaceState(null, '', yeni); } catch (e) {} }
@@ -1610,6 +1623,10 @@
     if (SL && SL.sanal) l.push({ tur: $('seslab').querySelector('h2').textContent, ad: $('sl-sanal-ad').textContent, metin: 'sanal hasta odyometri eşik bulma saf ses Hughson Westlake maskeleme plato gölge eğri vaka alıştırma pratik simülasyon', git: '#seslab/sanalhasta' });
     l.push({ tur: AM('araTurBolum'), ad: $('xox').querySelector('h2').textContent, metin: 'oyun mola tic tac toe xox', git: '#xox' });
     if (KC) KC.cihazlar.forEach(function (c) { var t = KC.turler.filter(function (x) { return x.id === c.tur; })[0]; l.push({ tur: KC.metin.baslik, ad: c.ad + ' (' + c.uretici + ')', metin: (t ? t.ad + ' ' : '') + c.ozet + ' ' + c.ozellikler, git: '#klinikcihaz' }); });
+    if (ALV) [['odyo', '#odyoalistirma', 'odyogram okuma alıştırma tip derece maskeleme sınav pratik soru'], ['abr', '#abralistirma', 'ABR dalga latans I III V işaretleme alıştırma beyin sapı interpeak'],
+      ['soru', '#sorubankasi', 'soru bankası test sınav çoktan seçmeli quiz'], ['sdsrt', '#sdsrt', 'SD SRT konuşma odyometrisi ayırt etme alma eşiği kelime yüzde hesaplayıcı WRS SDS']].forEach(function (x) {
+      l.push({ tur: AM('araTurBolum'), ad: ALV[x[0]].baslik, metin: x[2] + ' ' + ALV[x[0]].lead, git: x[1] });
+    });
     l.push({ tur: AM('araTurBolum'), ad: $('sozluk').querySelector('h2').textContent, metin: 'terim sözlük anlam türkçe kart', git: '#sozluk' });
     // Sözlük terimleri (sozluk.js; internetsizken son indirilenler)
     if (window.Sozluk) window.Sozluk.terimler().forEach(function (x) { l.push({ tur: AM('araTurTerim'), ad: x.tr + (x.en ? ' (' + x.en + ')' : ''), metin: x.kisaltma + ' ' + x.aciklama, git: '#sozluk/terim/' + encodeURIComponent(x.id) }); });
@@ -2486,7 +2503,7 @@
   // Yönetim paneli (yonetim.js) için: bütün sayfa yazıları, bölüm adlarıyla
   var BOLUM_AD = { anasayfa: 'Ana sayfa', sozluk: 'Terimler sözlüğü', duyurular: 'Duyurular', seslab: 'Ses laboratuvarı', 'uc-boyut': '3D modeller',
     kutuphane: 'Kütüphane', topluluk: 'Topluluk', depo: 'Şemalar ve cihazlar', odybot: 'OdyoBOT', ayarlar: 'Ayarlar', giris: 'Giriş ve kayıt',
-    yasal: 'Yasal metinler', hesap: 'Hesabım', notlar: 'Ders notları', manevralar: 'Vestibüler manevralar', klinikcihaz: 'Klinik cihazlar', 'not-sayfa': 'Not sayfası', vakalarim: 'Vakalarım' };
+    yasal: 'Yasal metinler', hesap: 'Hesabım', notlar: 'Ders notları', manevralar: 'Vestibüler manevralar', klinikcihaz: 'Klinik cihazlar', odyoalistirma: 'Odyogram okuma alıştırması', abralistirma: 'ABR dalga işaretleme', sorubankasi: 'Soru bankası', sdsrt: 'SD / SRT hesaplayıcı', 'not-sayfa': 'Not sayfası', vakalarim: 'Vakalarım' };
   function metinGrup(el) {
     var b = el.closest('.b-metinler');
     if (b) { var s = b.querySelector('summary'); return s ? s.textContent.replace(/\s*\(yönetici\)\s*$/, '').trim() : 'Gizli yazılar'; }
