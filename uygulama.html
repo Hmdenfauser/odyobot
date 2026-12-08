@@ -977,6 +977,26 @@
         <span hidden data-rd="yok" data-k="ayar.reklam.yok">Henüz seçim yapmadın.</span>
         <button class="btn" type="button" id="ayar-reklam-degis" data-k="ayar.reklam.degis">Tercihi değiştir</button>
       </div>
+      <!-- Uygulama sürümü ve güncelleme denetimi (2026-12-09; app.js → surumKur) -->
+      <div class="stack ayar-grup" id="ayar-surum">
+        <h3 data-k="ayar.surum.baslik">Uygulama sürümü</h3>
+        <div class="sr-kutu">
+          <div class="sr-satir">
+            <div class="sr-cip"><span class="sr-etiket" data-k="ayar.surum.yuklu">Yüklü sürüm</span><b class="sr-deger" id="sr-yuklu">…</b></div>
+            <div class="sr-cip sr-cip-son"><span class="sr-etiket" data-k="ayar.surum.son">En son sürüm</span><b class="sr-deger" id="sr-son">…</b></div>
+          </div>
+          <button type="button" class="sr-btn" id="sr-btn"><span class="sr-simge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span><span id="sr-btn-yazi" data-k="ayar.surum.dugme">Güncellemeleri kontrol et</span></button>
+          <p class="sr-durum" id="sr-durum" role="status" aria-live="polite"></p>
+        </div>
+        <span hidden data-sr="kontrol" data-k="ayar.surum.kontrol">Kontrol ediliyor…</span>
+        <span hidden data-sr="guncel" data-k="ayar.surum.guncel">Uygulaman güncel.</span>
+        <span hidden data-sr="iniyor" data-k="ayar.surum.iniyor">Yeni sürüm var, arka planda iniyor…</span>
+        <span hidden data-sr="hazir" data-k="ayar.surum.hazir">Yeni sürüm hazır. Görmek için yenile.</span>
+        <span hidden data-sr="yenile" data-k="ayar.surum.yenile">Şimdi yenile</span>
+        <span hidden data-sr="internet" data-k="ayar.surum.internet">İnternete bağlanılamadı. Bağlantını kontrol edip yeniden dene.</span>
+        <span hidden data-sr="desteksiz" data-k="ayar.surum.desteksiz">Bu tarayıcıda sürüm bilgisi alınamıyor.</span>
+        <p class="note" data-k="ayar.surum.not">Uygulama kendini kendiliğinden günceller: yeni sürüm arka planda iner ve bir sonraki açılışta gelir. Bu düğmeyle hemen bakabilirsin.</p>
+      </div>
       <div class="stack ayar-grup">
         <h3 data-k="ayar.yasal.baslik">Yasal bilgiler</h3>
         <div class="yasal-baglantilar">

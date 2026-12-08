@@ -1975,3 +1975,43 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
   box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .45); }
 .surum-hazir span { flex: 1; min-width: 0; }
 .surum-hazir .btn { flex: none; min-height: 44px; }
+
+/* Ayarlar → Uygulama sürümü (2026-12-09): renkli, ışıltılı güncelleme düğmesi */
+.sr-kutu { display: grid; gap: 12px; padding: 14px; border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), color-mix(in srgb, var(--bot) 10%, var(--surface))); }
+.sr-satir { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sr-cip { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.sr-etiket { font-size: 12.5px; color: var(--muted); }
+.sr-deger { font-family: var(--font-mono); font-size: 22px; font-weight: 500; color: var(--accent); line-height: 1.2; }
+.sr-cip-son .sr-deger { color: color-mix(in srgb, var(--bot) 70%, var(--ink)); }
+.sr-kutu[data-durum="iniyor"] .sr-cip-son, .sr-kutu[data-durum="hazir"] .sr-cip-son { border-color: var(--akis-kaldi); box-shadow: 0 0 0 2px color-mix(in srgb, var(--akis-kaldi) 30%, transparent); }
+.sr-kutu[data-durum="guncel"] .sr-cip { border-color: color-mix(in srgb, var(--akis-gecti) 60%, var(--line)); }
+.sr-btn { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px;
+  padding: 12px 18px; border: 0; border-radius: 16px; cursor: pointer; font: 600 16px/1.2 var(--font-display); color: var(--kart3d-ink);
+  background: linear-gradient(115deg, var(--kart3d), color-mix(in srgb, var(--accent) 65%, var(--kart3d)), color-mix(in srgb, var(--bot) 55%, var(--kart3d)), var(--kart3d));
+  background-size: 300% 100%; box-shadow: 0 6px 18px var(--kart3d-golge); transition: transform .15s ease; }
+.sr-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--parilti) 50%, transparent 70%);
+  transform: translateX(-120%); pointer-events: none; }
+.sr-btn:active { transform: scale(.97); }
+.sr-btn:focus-visible { outline: 3px solid var(--bot); outline-offset: 3px; }
+.sr-simge { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; background: var(--parilti); flex: none; }
+.sr-simge svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sr-kutu[data-durum="hazir"] .sr-btn { background: linear-gradient(115deg, color-mix(in srgb, var(--akis-gecti) 62%, var(--kart3d)), color-mix(in srgb, var(--akis-gecti) 38%, var(--kart3d)), color-mix(in srgb, var(--akis-gecti) 62%, var(--kart3d))); background-size: 300% 100%; }
+.sr-durum { margin: 0; min-height: 1.4em; font-size: 14px; text-align: center; color: var(--muted); }
+.sr-durum:empty { display: none; }
+.sr-kutu[data-durum="guncel"] .sr-durum { color: var(--akis-gecti); font-weight: 600; }
+.sr-kutu[data-durum="iniyor"] .sr-durum, .sr-kutu[data-durum="hazir"] .sr-durum { color: var(--akis-kaldi); font-weight: 600; }
+.sr-kutu[data-durum="internet"] .sr-durum { color: var(--danger); }
+.sr-kutu[data-durum="guncel"] .sr-durum::before { content: "✓ "; }
+@media (prefers-reduced-motion: no-preference) {
+  .sr-btn { animation: sr-akis 6s ease-in-out infinite; }
+  .sr-btn::after { animation: sr-isilti 3.2s ease-in-out infinite; }
+  .sr-btn.sr-donuyor .sr-simge svg { animation: sr-don .9s linear infinite; }
+  .sr-kutu.sr-pop .sr-cip { animation: sr-pop .5s ease; }
+  .sr-kutu[data-durum="hazir"] .sr-btn { animation: sr-akis 6s ease-in-out infinite, sr-nabiz 1.6s ease-in-out infinite; }
+}
+@keyframes sr-akis { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes sr-isilti { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes sr-don { to { transform: rotate(360deg); } }
+@keyframes sr-pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes sr-nabiz { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--akis-gecti) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }

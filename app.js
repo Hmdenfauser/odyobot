@@ -2553,6 +2553,66 @@
   // Tüm düzenlenebilir içeriği yeniden çizer (yönetici değişikliği geldiğinde, giriş/çıkışta).
   function refreshContent() { refreshPathway(); refreshReflex(); refreshTarama(); refreshNotes(); refreshDevices(); refresh3d(); refreshKorti(); refreshSeslab(); refreshStatic(); if (gorunen === 'uc-boyut') ucGoster((oncekiHash.split('/')[1]) || ''); bildir('odyo:metinler'); }
 
+  /* ---------- Ayarlar → Uygulama sürümü (2026-12-09) ----------
+     Yüklü sürüm: sayfayı açan servis çalışanının VERSION'ı (açılışta sorulur). En son sürüm: sw.js internetten okunur
+     (servis çalışanı sw.js'i önbelleğe almaz). Yeni sürüm varsa indirme başlatılır; etkinleşince "Şimdi yenile". */
+  var swYuklu = '', swSon = '', swYeniHazir = false, srMesgul = false, srDurumK = '', srSonBakis = 0;
+  function srMetin(k) { var e = document.querySelector('[data-sr="' + k + '"]'); return e ? e.textContent : ''; }
+  function srKisa(v) { var m = /v(\d+)/.exec(v || ''); return m ? 'v' + m[1] : (v || '—'); }
+  function srNo(v) { var m = /v(\d+)/.exec(v || ''); return m ? +m[1] : 0; }
+  function surumSor() {
+    var c = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!c || typeof MessageChannel === 'undefined') return;
+    var kanal = new MessageChannel();
+    kanal.port1.onmessage = function (e) { if (e.data && e.data.surum && !swYuklu) { swYuklu = e.data.surum; if (srDurumK === 'desteksiz' && swSon) srDurumK = srNo(swSon) > srNo(swYuklu) ? '' : 'guncel'; surumCiz(); } };
+    c.postMessage({ tip: 'surum' }, [kanal.port2]);
+  }
+  function surumCiz() {
+    var y = $('sr-yuklu'), s = $('sr-son'), d = $('sr-durum'), b = $('sr-btn'), by = $('sr-btn-yazi');
+    if (!y) return;
+    y.textContent = swYuklu ? srKisa(swYuklu) : '—';
+    s.textContent = swSon ? srKisa(swSon) : '…';
+    var kutu = b.closest('.sr-kutu');
+    var yeni = swYuklu && swSon && srNo(swSon) > srNo(swYuklu);
+    var durum = srMesgul ? 'kontrol' : swYeniHazir ? 'hazir' : yeni ? 'iniyor' : srDurumK;
+    kutu.setAttribute('data-durum', durum || '');
+    d.textContent = durum ? srMetin(durum) : '';
+    b.classList.toggle('sr-donuyor', srMesgul || durum === 'iniyor');
+    b.setAttribute('aria-busy', srMesgul ? 'true' : 'false');
+    by.textContent = swYeniHazir ? srMetin('yenile') : (by.getAttribute('data-ilk') || by.textContent);
+  }
+  function surumKontrol(dugme) {
+    if (srMesgul) return;
+    if (swYeniHazir && dugme) { location.reload(); return; }
+    srMesgul = true; srDurumK = ''; srSonBakis = Date.now(); surumCiz();
+    fetch('sw.js?k=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http');
+      return r.text();
+    }).then(function (t) {
+      var m = /VERSION\s*=\s*'([^']+)'/.exec(t);
+      swSon = m ? m[1] : '';
+      if (!swYuklu) srDurumK = 'desteksiz';
+      else if (swYuklu && srNo(swSon) > srNo(swYuklu)) {
+        if (swKayit) swKayit.update().catch(function () {});
+      } else if (swYuklu) srDurumK = 'guncel';
+    }).catch(function () { srDurumK = 'internet'; })
+      .then(function () {
+        // Animasyon görünsün diye en az 0,7 sn
+        setTimeout(function () { srMesgul = false; surumCiz(); var k = $('sr-btn') && $('sr-btn').closest('.sr-kutu');
+          if (k && srDurumK === 'guncel' && dugme) { k.classList.remove('sr-pop'); void k.offsetWidth; k.classList.add('sr-pop'); } },
+          Math.max(0, 700 - (Date.now() - srSonBakis)));
+      });
+  }
+  (function () {
+    var b = $('sr-btn'); if (!b) return;
+    var by = $('sr-btn-yazi'); by.setAttribute('data-ilk', by.textContent);
+    b.addEventListener('click', function () { surumKontrol(true); });
+    // Ayarlar açılınca en son sürümü kendiliğinden göster (en çok dakikada bir)
+    function bak() { if (location.hash === '#ayarlar' && Date.now() - srSonBakis > 60000) surumKontrol(false); }
+    window.addEventListener('hashchange', bak); setTimeout(bak, 0);
+    window.addEventListener('odyo:metinler', function () { by.setAttribute('data-ilk', $('sr-btn-yazi').textContent); surumCiz(); });
+  })();
+
   /* ---------- servis çalışanı: internetsiz açılma (yalnızca https veya localhost'ta çalışır) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     var swOnceVardi = !!navigator.serviceWorker.controller, swKayit = null, swSonKontrol = Date.now();
@@ -2560,13 +2620,16 @@
     // Hızlı açılış (2026-12-08): sayfa cihazdaki kopyadan açılır; yeni sürüm arka planda iner. Etkinleşince haber ver.
     // İlk kurulumda (önceden servis çalışanı yokken) uyarı çıkmaz.
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!swOnceVardi || $('surum-hazir')) return;
+      if (!swOnceVardi) { surumSor(); return; }   // ilk kurulum: sayfa zaten en son sürüm
+      swYeniHazir = true; surumCiz();
+      if ($('surum-hazir')) return;
       var b = h('div', { 'class': 'surum-hazir', id: 'surum-hazir', role: 'status' }, [
         h('span', { text: AM('surumHazir') }),
         h('button', { type: 'button', 'class': 'btn primary', text: AM('surumYenile') })]);
       b.querySelector('button').addEventListener('click', function () { location.reload(); });
       document.body.appendChild(b);
     });
+    surumSor();
     // Uygulama uzun süre arka planda kaldıysa öne gelince yeni sürüm var mı bak (en çok saatte bir)
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible' || !swKayit || Date.now() - swSonKontrol < 3600000) return;

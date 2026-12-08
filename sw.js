@@ -11,7 +11,7 @@
 
    Firebase (Firestore/giriş) istekleri başka adrese gittiği için buraya karışmaz; onların internetsiz kopyasını
    Firestore'un kendi önbelleği tutar. Vaka kayıtları (Vakalarım) zaten yalnızca cihazın yerel deposundadır. */
-var VERSION = 'odyobot-v74';
+var VERSION = 'odyobot-v75';
 var ASSETS = [
   './',
   './index.html',      // tanıtım sayfası (2026-12-03)
@@ -124,9 +124,16 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+// Ayarlar → Uygulama sürümü: sayfa bu servis çalışanının sürümünü sorar (2026-12-09).
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.tip === 'surum' && e.ports && e.ports[0]) e.ports[0].postMessage({ surum: VERSION });
+});
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // sw.js hiç önbelleğe alınmaz: "En son sürüm" bilgisi her zaman internetten okunur.
+  if (/\/sw\.js$/.test(new URL(req.url).pathname)) return;
 
   // Sayfanın kendisi: önce internet (güncel sürüm), yoksa kayıtlı kopya.
   // 2026-12-03: kök (/) ve index.html tanıtım sayfası, uygulama uygulama.html. Her biri kendi adıyla saklanır;
