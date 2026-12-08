@@ -1140,7 +1140,7 @@
   });
   function notAc(key) {
     acikNot = key;
-    if (notBul(key)) yerelYaz('odybot:sonNot', key);
+    if (notBul(key)) { yerelYaz('odybot:sonNot', key); try { window.dispatchEvent(new CustomEvent('odyo:gezildi', { detail: { t: 'not', k: key } })); } catch (e) {} }
     notSayfaCiz();
   }
 
@@ -1453,22 +1453,8 @@
     return s;
   }
   // İşlev olarak: route() sayfa açılırken bu satırlardan önce çalışır.
-  function IKON(ad) { return ad === 'not' ? ['M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2V4z', 'M6 18a2 2 0 0 1 2-2h10', 'M10 8h5'] : ['M4 4v16h16', 'M8 9l4 5 3-3 4 5']; }
-  function devamKart(href, ikon, ust, ad, alt) {   // 2026-12-03: solda simge kutusu, sağda ok
-    return h('a', { 'class': 'devam-kart', href: href }, [
-      h('span', { 'class': 'devam-ik-kutu' }, [svgIkon(ikon, 'devam-ik')]),
-      h('span', { 'class': 'devam-yazi' }, [h('span', { 'class': 'devam-ust', text: ust }), h('span', { 'class': 'devam-ad', text: ad }), alt ? h('span', { 'class': 'devam-alt', text: alt }) : null]),
-      svgIkon(['M9 5l7 7-7 7'], 'devam-ok')
-    ]);
-  }
   function anaCiz() {
-    var kartlar = [];
-    var sn = yerelOku('odybot:sonNot'), n = sn && notBul(sn);
-    if (n) kartlar.push(devamKart('#not/' + encodeURIComponent(n.key), IKON('not'), AM('devamNot'), n.t, AM('devamEt')));
-    var V = window.OdyoVakalar, sv = yerelOku('odybot:sonVaka'), o = V && sv ? V.ozet(sv) : null;
-    if (o) kartlar.push(devamKart('#vakalarim/v/' + encodeURIComponent(sv), IKON('vaka'), AM('devamVaka'), o.kimlik || AM('kimliksiz'), o.tarih ? fmtDate(o.tarih) : ''));
-    $('ana-devam').hidden = !kartlar.length;
-    fill($('ana-devam-kartlar'), kartlar);
+    // 2026-12-09: "Kaldığın yerden" artık bir raf türü (raf.js, 'son'); eski bölüm kaldırıldı
     if (window.OdyoRaf) window.OdyoRaf.ciz();   // raflar (raf.js): favori notlar artık "Ders notları" rafında
     gununTerimiCiz();
   }

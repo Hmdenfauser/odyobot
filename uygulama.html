@@ -84,13 +84,7 @@
         </div>
       </details>
 
-      <!-- Kaldığın yerden: son açılan ders notu ve son vaka (yalnızca bu cihazda; kayıt yoksa gizli) -->
-      <div class="stack ana-bolum" id="ana-devam" hidden>
-        <h2 data-k="ana.devam.baslik">Kaldığın yerden</h2>
-        <div class="devam-izgara" id="ana-devam-kartlar"></div>
-      </div>
-
-      <!-- Ana sayfa rafları (raf.js, 2026-12-08): iki raf; her biri Araçlarım / Ders notları / Gösterme (Ayarlar → Ana sayfa rafları). -->
+      <!-- Ana sayfa rafları (raf.js): üç serbest raf; her biri Kaldığın yerden / Araçlarım / Ders notları / Gösterme (Ayarlar → Ana sayfa rafları). -->
       <div class="stack" id="ana-raflar" hidden></div>
       <div hidden id="raf-metinler">
         <span data-k="raf.rafArac">Araçlarım</span><span data-k="raf.rafNot">Ders notları</span><span data-k="raf.rafNotFav">Favori notlarım</span>
@@ -100,7 +94,7 @@
         <span data-k="raf.pinEkle">Ana sayfaya ekle</span><span data-k="raf.pinCikar">Ana sayfadan çıkar</span>
         <span data-k="raf.eklendi">Ana sayfadaki Araçlarım rafına eklendi.</span><span data-k="raf.eklendiKapali">Eklendi. Görmek için Ayarlar → Ana sayfa rafları'nda bir rafı "Araçlarım" yap.</span>
         <span data-k="raf.cikarildi">Ana sayfadan çıkarıldı.</span>
-        <span data-k="raf.raf1">1. raf</span><span data-k="raf.raf2">2. raf</span>
+        <span data-k="raf.raf1">1. raf</span><span data-k="raf.raf2">2. raf</span><span data-k="raf.raf3">3. raf</span><span data-k="raf.tur_son">Kaldığın yerden</span><span data-k="raf.tur_fav">Favori vakalarım</span><span data-k="raf.rafFav">Favori vakalarım</span><span data-k="raf.tumVakalar">Vakalarım</span><span data-k="raf.favEkle">Favori ekle</span><span data-k="raf.rafSon">Kaldığın yerden</span><span data-k="raf.kimliksiz">Kimliksiz vaka</span>
         <span data-k="raf.tur_arac">Araçlarım</span><span data-k="raf.tur_not">Ders notları</span><span data-k="raf.tur_yok">Gösterme</span>
         <span data-k="raf.seciliBaslik">Araçlarım (sırayla)</span><span data-k="raf.seciliYok">Henüz araç seçilmedi. Aşağıdan ekle ya da bir aracın sayfasında başlığın yanındaki ev simgesine dokun.</span>
         <span data-k="raf.yukari">Yukarı taşı</span><span data-k="raf.asagi">Aşağı taşı</span><span data-k="raf.ekleBaslik">Araç ekle ya da çıkar</span>
@@ -1003,7 +997,7 @@
         <details class="ay-satir" id="ayar-raf">
           <summary><span class="ay-ik ay-r-d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M3 13h18"/><path d="M5 13V5h3v8M9.5 13V7h3v6M15 13l1.5-7 3 .6L18 13"/><path d="M6 20v-4h3v4M11 20v-4h3v4"/></svg></span><span class="ay-ad"><span data-k="ayar.raf.baslik">Ana sayfa rafları</span></span><span class="ay-deger" id="ay-oz-raf"></span><svg class="ay-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
           <div class="ay-ic">
-            <p class="note" data-k="ayar.raf.aciklama">Ana sayfada iki raf var. Her rafta araçlarını (kısayollar) ya da ders notlarını görebilirsin. Bir aracı, sayfasında başlığın yanındaki ev simgesiyle de ekleyebilirsin.</p>
+            <p class="note" data-k="ayar.raf.aciklama">Ana sayfada üç raf var. Her rafı istediğin gibi seç: son baktıkların (Kaldığın yerden), araçların (kısayollar), ders notların ya da favori vakaların. Bir aracı, sayfasında başlığın yanındaki ev simgesiyle de ekleyebilirsin.</p>
             <div class="stack" id="ayar-raf-icerik" style="gap:10px"></div>
             <p class="note" data-k="ayar.raf.not">Seçim yalnızca bu cihazda saklanır.</p>
           </div>
@@ -1855,6 +1849,7 @@
             <svg class="ara-simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/></svg>
             <input id="v-arama" type="search" autocomplete="off" aria-label="Vaka ara" placeholder="Vaka kimliğinde ara">
           </div>
+          <div class="v-suzgec" id="v-suzgec" role="group" aria-label="Vaka süzgeci" hidden></div>
           <div class="secim-bar" id="v-secim-bar" hidden>
           <span class="note" id="v-secim-metin" data-k="vakalarim.secimNot">OdyoBOT'a göndermek ya da silmek istediğin vakalara dokun.</span>
           <div class="admin-bar">
@@ -2219,6 +2214,14 @@
           <p data-k="vakalarim.l.gorselSayi" data-m="gorselSayi">{n} görüntü</p>
           <p data-k="vakalarim.l.gonder" data-m="gonder">OdyoBOT'a gönder</p>
           <p data-k="vakalarim.l.sanalRozet" data-m="sanalRozet">Sanal hasta</p>
+          <p data-k="vakalarim.l.favRozet" data-m="favRozet">Favori</p>
+          <p data-k="vakalarim.l.favEkle" data-m="favEkle">Favorilere ekle</p>
+          <p data-k="vakalarim.l.favCikar" data-m="favCikar">Favorilerden çıkar</p>
+          <p data-k="vakalarim.l.favEklendi" data-m="favEklendi">Favori vakalarına eklendi.</p>
+          <p data-k="vakalarim.l.favCikarildi" data-m="favCikarildi">Favorilerden çıkarıldı.</p>
+          <p data-k="vakalarim.l.favHata" data-m="favHata">Kaydedilemedi.</p>
+          <p data-k="vakalarim.l.suzTumu" data-m="suzTumu">Tümü</p>
+          <p data-k="vakalarim.l.suzFav" data-m="suzFav">Favoriler</p>
           <p data-k="vakalarim.l.duzenle" data-m="duzenle">Düzenle</p>
           <p data-k="vakalarim.b.hataDepo" data-m="hataDepo">Kaydedilemedi. Tarayıcının depolama alanı dolu ya da kapalı olabilir (örneğin gizli sekmede).</p>
         </div>

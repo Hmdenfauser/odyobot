@@ -2084,3 +2084,39 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .ay-harf svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ay-profil-ic .fld label { font-size: 12.5px; }
 .ay-profil-ic .fld input { min-height: 44px; padding: 8px 12px; }
+/* Serbest raflar (2026-12-09): 4 tür seçimi 2×2; Kaldığın yerden rafında vaka tarihi */
+.seg.raf-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#ayar-raf .ay-deger { max-width: 42%; }
+.raf-ik.raf-ik-odyo { background: var(--surface); border: 1px solid var(--line); padding: 4px; box-shadow: 0 3px 8px var(--kart3d-golge); overflow: hidden; }
+.raf-ik.raf-ik-odyo svg { width: 100%; height: 100%; stroke: none; fill: initial; }
+/* Favori vakalar (2026-12-09): yıldız rozeti, ayrıntıda yıldız düğmesi, listede Tümü / Favoriler */
+:root { --fav: #D99A00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fav: #F5C542; } }
+:root[data-theme="dark"] { --fav: #F5C542; }
+.v-rozetler { display: flex; flex-wrap: wrap; gap: 6px; }
+.v-fav-rozet { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 6px; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, var(--fav) 18%, var(--surface)); color: color-mix(in srgb, var(--fav) 45%, var(--ink)); font: 600 12px/1.2 var(--font-body); border: 1px solid color-mix(in srgb, var(--fav) 45%, transparent); }
+.v-fav-rozet svg { width: 15px; height: 15px; fill: var(--fav); stroke: none; }
+.vd-islem { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 46px; }
+.vd-yildiz { padding: 0; display: grid; place-items: center; }
+.vd-yildiz svg { width: 24px; height: 24px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; }
+.vd-yildiz.secili { border-color: var(--fav); background: color-mix(in srgb, var(--fav) 14%, var(--surface)); }
+.vd-yildiz.secili svg { fill: var(--fav); stroke: var(--fav); }
+.v-suzgec { display: flex; gap: 8px; flex-wrap: wrap; }
+.v-suz { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font: 500 14px/1.2 var(--font-body); cursor: pointer; }
+.v-suz svg { width: 16px; height: 16px; fill: var(--fav); stroke: none; }
+.v-suz[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.v-suz:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.raf-tur-fav .raf-ekle .raf-ik { color: var(--fav); font-size: 26px; }
+@media (prefers-reduced-motion: no-preference) { .vd-yildiz.secili svg { animation: fav-pop .4s ease; } }
+@keyframes fav-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+button.btn.vd-yildiz { padding: 0; }   /* yıldız ortada dursun (button.btn'in yan boşluğu kaldırıldı) */
+.vd-yildiz svg { display: block; }
+button.kart-yildiz { position: absolute; top: 60px; right: 10px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); }
+button.kart-yildiz svg { display: block; width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; }
+button.kart-yildiz.secili { background: color-mix(in srgb, var(--fav) 14%, var(--surface)); border-color: color-mix(in srgb, var(--fav) 60%, var(--line)); }
+button.kart-yildiz.secili svg { fill: var(--fav); stroke: var(--fav); }
+button.kart-yildiz:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { button.kart-yildiz.secili svg { animation: fav-pop .4s ease; } }
