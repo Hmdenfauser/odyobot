@@ -1073,6 +1073,8 @@
   var acikNot = null;
   function yerelOku(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function yerelYaz(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  // raf.js için: favori not anahtarları ve not listesi (anahtar, ad)
+  window.OdyoUI.notBilgi = function () { return { fav: favoriler(), notlar: tumNotlar().map(function (n) { return { key: n.key, t: n.t }; }) }; };
   function favoriler() { try { var a = JSON.parse(yerelOku('odybot:favoriNotlar') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function favoriMi(key) { return favoriler().indexOf(key) !== -1; }
   function favoriDegistir(key) {
@@ -1281,7 +1283,7 @@
     '#notlar': ['#not'], '#manevralar': ['#manevra'],
     '#depo/sema': ['#depo/yolak', '#depo/refleks', '#depo/tarama', '#depo/hafiza', '#depo/vor']
   };
-  var OZ_OGE = { '#sozluk': ['#ana-gt'], '#notlar': ['#ana-favori'] };   // adres dışında gizlenecek sayfa parçaları
+  var OZ_OGE = { '#sozluk': ['#ana-gt'], '#notlar': ['.raf-tur-not'] };   // adres dışında gizlenecek sayfa parçaları
   var ozGizliL = [];
   try { var ozS = JSON.parse(localStorage.getItem(OZ_SAKLA) || 'null'); if (Array.isArray(ozS)) ozGizliL = ozS.map(String); } catch (e) {}
   function ozYonetici() { return !!(window.OdyoUI && window.OdyoUI.yonetici); }
@@ -1467,11 +1469,7 @@
     if (o) kartlar.push(devamKart('#vakalarim/v/' + encodeURIComponent(sv), IKON('vaka'), AM('devamVaka'), o.kimlik || AM('kimliksiz'), o.tarih ? fmtDate(o.tarih) : ''));
     $('ana-devam').hidden = !kartlar.length;
     fill($('ana-devam-kartlar'), kartlar);
-    var fav = favoriler().map(notBul).filter(Boolean);
-    $('ana-favori').hidden = !fav.length;
-    fill($('ana-favori-cipler'), fav.map(function (x) {
-      return h('a', { 'class': 'favori-cip', href: '#not/' + encodeURIComponent(x.key) }, [h('span', { 'aria-hidden': 'true', text: '★ ' }), h('span', { text: x.t })]);
-    }));
+    if (window.OdyoRaf) window.OdyoRaf.ciz();   // raflar (raf.js): favori notlar artık "Ders notları" rafında
     gununTerimiCiz();
   }
 

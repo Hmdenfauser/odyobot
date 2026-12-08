@@ -17,6 +17,7 @@ var ASSETS = [
   './styles.css',
   './gorunum.js',
   './app.js',
+  './raf.js',
   './akis.js',
   './sozluk-veri.js',
   './sozluk.js', './uye.js', './moderasyon.js', './forum.js', './zil.js', './yonetim.js', './yasal.js',

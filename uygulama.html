@@ -90,10 +90,22 @@
         <div class="devam-izgara" id="ana-devam-kartlar"></div>
       </div>
 
-      <!-- Favori notlar (yıldızlar yalnızca bu cihazda; yoksa gizli) -->
-      <div class="stack ana-bolum" id="ana-favori" hidden>
-        <div class="row bolum-bas"><h2 data-k="ana.favori.baslik">Favori notlar</h2><a class="linkbtn bolum-link" href="#notlar" data-k="ana.favori.tumu" data-etiket=""Tüm notlar" bağlantısını düzenle">Tüm notlar</a></div>
-        <div class="favori-cipler" id="ana-favori-cipler"></div>
+      <!-- Ana sayfa rafları (raf.js, 2026-12-08): iki raf; her biri Araçlarım / Ders notları / Gösterme (Ayarlar → Ana sayfa rafları). -->
+      <div class="stack" id="ana-raflar" hidden></div>
+      <div hidden id="raf-metinler">
+        <span data-k="raf.rafArac">Araçlarım</span><span data-k="raf.rafNot">Ders notları</span><span data-k="raf.rafNotFav">Favori notlarım</span>
+        <span data-k="raf.duzenle">Düzenle</span><span data-k="raf.tumNotlar">Tüm notlar</span><span data-k="raf.ekle">Araç ekle</span>
+        <span data-k="raf.yeniVaka">Yeni vaka</span><span data-k="raf.grupVaka">Vakalar</span><span data-k="raf.grupKutuphane">Kütüphane</span>
+        <span data-k="raf.grupSeslab">Ses laboratuvarı</span><span data-k="raf.grup3d">3D modeller</span>
+        <span data-k="raf.pinEkle">Ana sayfaya ekle</span><span data-k="raf.pinCikar">Ana sayfadan çıkar</span>
+        <span data-k="raf.eklendi">Ana sayfadaki Araçlarım rafına eklendi.</span><span data-k="raf.eklendiKapali">Eklendi. Görmek için Ayarlar → Ana sayfa rafları'nda bir rafı "Araçlarım" yap.</span>
+        <span data-k="raf.cikarildi">Ana sayfadan çıkarıldı.</span>
+        <span data-k="raf.raf1">1. raf</span><span data-k="raf.raf2">2. raf</span>
+        <span data-k="raf.tur_arac">Araçlarım</span><span data-k="raf.tur_not">Ders notları</span><span data-k="raf.tur_yok">Gösterme</span>
+        <span data-k="raf.seciliBaslik">Araçlarım (sırayla)</span><span data-k="raf.seciliYok">Henüz araç seçilmedi. Aşağıdan ekle ya da bir aracın sayfasında başlığın yanındaki ev simgesine dokun.</span>
+        <span data-k="raf.yukari">Yukarı taşı</span><span data-k="raf.asagi">Aşağı taşı</span><span data-k="raf.ekleBaslik">Araç ekle ya da çıkar</span>
+        <span data-k="raf.varsayilanaDon">Varsayılana dön</span><span data-k="raf.varsayilanaDondu">Raflar varsayılana döndü.</span>
+        <span data-k="raf.herkesIcin">Herkes için varsayılan yap</span><span data-k="raf.herkesKaydedildi">Bu raflar herkes için varsayılan oldu.</span><span data-k="raf.kaydedilemedi">Kaydedilemedi.</span>
       </div>
 
       <!-- Duyurular: etkinlik, iş ilanı ve haber tek listede (akis.js). "Tümünü gör" süzgeçli tam listeyi açar (#duyurular). -->
@@ -932,6 +944,13 @@
           <button type="button" class="desen-sec" data-desen-sec="nokta" aria-pressed="false"><span class="desen-onizleme d-nokta" aria-hidden="true"></span><span data-k="ayar.desen.nokta">Nokta</span></button>
         </div>
         <p class="note" data-k="ayar.desen.not">"Varsayılan" uygulamanın genel desenini kullanır. Desen yalnızca sayfanın zemininde görünür, kartların içine girmez. Seçim yalnızca bu cihazda saklanır.</p>
+      </div>
+      <!-- Ana sayfa rafları (raf.js): içerik #ayar-raf-icerik'e çizilir -->
+      <div class="stack ayar-grup" id="ayar-raf">
+        <h3 data-k="ayar.raf.baslik">Ana sayfa rafları</h3>
+        <p class="note" data-k="ayar.raf.aciklama">Ana sayfada iki raf var. Her rafta araçlarını (kısayollar) ya da ders notlarını görebilirsin. Bir aracı, sayfasında başlığın yanındaki ev simgesiyle de ekleyebilirsin.</p>
+        <div class="stack" id="ayar-raf-icerik" style="gap:10px"></div>
+        <p class="note" data-k="ayar.raf.not">Seçim yalnızca bu cihazda saklanır.</p>
       </div>
       <div class="stack ayar-grup">
         <h3 data-k="ayar.dil.baslik">Dil</h3>
@@ -2288,6 +2307,7 @@
 <script src="goruntuleyici.js"></script>
 <script src="alistirma/alistirma-veri.js"></script>
 <script src="app.js"></script>
+<script src="raf.js"></script>
 <script src="akis.js"></script>
 <script src="sozluk-veri.js"></script>
 <script src="sozluk.js"></script>
