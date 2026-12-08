@@ -2553,6 +2553,28 @@
   // Tüm düzenlenebilir içeriği yeniden çizer (yönetici değişikliği geldiğinde, giriş/çıkışta).
   function refreshContent() { refreshPathway(); refreshReflex(); refreshTarama(); refreshNotes(); refreshDevices(); refresh3d(); refreshKorti(); refreshSeslab(); refreshStatic(); if (gorunen === 'uc-boyut') ucGoster((oncekiHash.split('/')[1]) || ''); bildir('odyo:metinler'); }
 
+  /* ---------- Ayarlar: satırlardaki özet değerler (2026-12-09 sade düzen) ---------- */
+  function ayarOzet() {
+    function sec(q) { var e = document.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    function yaz(id, t) { var e = $(id); if (e && e.textContent !== t) e.textContent = t; }   // değişmediyse yazma (gözlemci döngüye girmesin)
+    yaz('ay-oz-tema', sec('#ayarlar [data-gorunum][aria-pressed="true"]'));
+    yaz('ay-oz-renk', sec('#palettes-kisi [aria-pressed="true"]'));
+    yaz('ay-oz-desen', sec('#ayarlar [data-desen-sec][aria-pressed="true"]'));
+    var n = document.querySelectorAll('#ayar-raf-icerik .raf-ay-secili li').length;
+    var rk = document.querySelectorAll('#ayar-raf-icerik [aria-pressed="true"]'), rt = [];
+    Array.prototype.forEach.call(rk, function (b) { var t = b.textContent.trim(); if (rt.indexOf(t) < 0) rt.push(t); });
+    yaz('ay-oz-raf', rt.length ? rt.join(' · ') : (n ? String(n) : ''));
+  }
+  (function () {
+    var sayfa = $('ayarlar'); if (!sayfa) return;
+    var z = null; function sonra() { clearTimeout(z); z = setTimeout(ayarOzet, 30); }
+    sayfa.addEventListener('click', sonra); sayfa.addEventListener('input', sonra); sayfa.addEventListener('change', sonra);
+    window.addEventListener('hashchange', function () { if (location.hash === '#ayarlar') sonra(); });
+    window.addEventListener('odyo:metinler', sonra); window.addEventListener('odyo:uye', sonra);
+    if (window.MutationObserver) new MutationObserver(sonra).observe(sayfa, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'], childList: true });
+    sonra();
+  })();
+
   /* ---------- Ayarlar → Uygulama sürümü (2026-12-09) ----------
      Yüklü sürüm: sayfayı açan servis çalışanının VERSION'ı (açılışta sorulur). En son sürüm: sw.js internetten okunur
      (servis çalışanı sw.js'i önbelleğe almaz). Yeni sürüm varsa indirme başlatılır; etkinleşince "Şimdi yenile". */
