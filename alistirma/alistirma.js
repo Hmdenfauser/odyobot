@@ -5,7 +5,7 @@
    #sdsrt          SD / SRT hesaplayıcı
    Hesaplar alistirma-hesap.js (window.AlistirmaHesap); yazılar alistirma-veri.js (app.js yöneticiye düzenletir: icerik/al.<id>).
    Her sayfa Kütüphane'de bir kart: Yönetim paneli → Özellikleri gizle listesine kendiliğinden girer.
-   Kayıt yalnızca cihazda: odybot:soruBankasi (istatistik + tekrar listesi), odybot:sdsrt (kelime sayıları). Vaka verisi yok. */
+   Kayıt yalnızca cihazda: odybot:soruBankasi (istatistik + tekrar listesi), odybot:sdsrt (kelime sayıları). SD/SRT sonucu yalnızca kullanıcı "Vakalarım'a aktar" deyince bir vakaya yazılır (OdyoVakalar.konusmaEkle / taslakAc). */
 (function () {
   'use strict';
   var V = window.ALISTIRMA_VERI, A = window.AlistirmaHesap;
@@ -59,7 +59,7 @@
   var OD = { mod: 'tip', o: null, cev: { sag: {}, sol: {} }, mask: {}, kontrol: false, skor: { d: 0, t: 0 } };
   function odYeni() {
     OD.o = window.OdyoHesap && window.MaskelemeKural ? A.odyogramUret(window.OdyoHesap, window.MaskelemeKural, OD.mod, tohum()) : null;
-    OD.cev = { sag: {}, sol: {} }; OD.mask = {}; OD.kontrol = false;
+    OD.cev = { sag: {}, sol: {} }; OD.mask = {}; OD.kontrol = false; OD.giris = true;
   }
   function odyoCiz() {
     var M = V.odyo, kok = $('al-od-kok');
@@ -83,23 +83,62 @@
     kok.replaceChildren.apply(kok, parca);
   }
   var TIPLER = [['normal', 'tipNormal'], ['iletim', 'tipIletim'], ['sensorinoral', 'tipSn'], ['mikst', 'tipMikst']];
+  // Tip kartlarındaki küçük odyogram simgesi: düz çizgi hava, kesik çizgi kemik yolu (şematik)
+  var TIP_SIMGE = {
+    normal: [[[4, 9], [44, 9]], [[4, 6], [44, 6]]],
+    iletim: [[[4, 25], [44, 25]], [[4, 7], [44, 7]]],
+    sensorinoral: [[[4, 14], [24, 19], [44, 30]], [[4, 11], [24, 16], [44, 27]]],
+    mikst: [[[4, 22], [24, 26], [44, 33]], [[4, 9], [24, 13], [44, 20]]]
+  };
+  function tipSimge(id) {
+    var s = sv('svg', { viewBox: '0 0 48 38', 'class': 'al-tsimge', 'aria-hidden': 'true' });
+    s.appendChild(sv('rect', { x: 1, y: 1, width: 46, height: 36, rx: 6, 'class': 'al-tsimge-z' }));
+    TIP_SIMGE[id].forEach(function (c, j) {
+      s.appendChild(sv('polyline', { points: c.map(function (p) { return p.join(','); }).join(' '), 'class': j ? 'kemik' : 'hava' }));
+    });
+    return s;
+  }
+  function dereceAraliklari() {
+    var t = window.OdyoHesap.ESIK_TABLOSU, alt = -10;
+    return t.map(function (x, i) { var a = { ad: x.ad, sira: i, metin: x.ust === Infinity ? (alt + '+') : (alt + '–' + x.ust) }; alt = x.ust + 1; return a; });
+  }
   function odTip(M) {
-    var dereceler = window.OdyoHesap.ESIK_TABLOSU.map(function (x) { return x.ad; });
-    var kartlar = ['sag', 'sol'].map(function (k) {
+    var dereceler = dereceAraliklari(), son = OD.sonTik; OD.sonTik = null;
+    var gir = OD.giris; OD.giris = false;
+    var kartlar = ['sag', 'sol'].map(function (k, ki) {
       var c = OD.o.cevap[k], s = OD.cev[k];
-      function durum(alan, id) { if (!OD.kontrol) return ''; if (c[alan] === id) return 'al-dogru'; return s[alan] === id ? 'al-yanlis' : ''; }
-      var kids = [el('h3', { 'class': 'al-kulak-bas ' + k, text: M[k] }),
+      function durum(alan, id) {
+        if (!OD.kontrol) return son === k + '|' + alan + '|' + id ? ' al-pop' : '';
+        if (c[alan] === id) return ' al-dogru al-parla';
+        return s[alan] === id ? ' al-yanlis al-titre' : ' al-soluk';
+      }
+      function sec(alan, id) { if (OD.kontrol) return; s[alan] = s[alan] === id ? undefined : id; OD.sonTik = k + '|' + alan + '|' + id; odyoCiz(); }
+      var tAd = s.tip ? M[TIPLER.filter(function (t) { return t[0] === s.tip; })[0][1]] : null;
+      var ozet = tAd || s.derece ? [tAd || '…', s.derece || '…'].join(' · ') : M.secYok;
+      var kids = [
+        el('div', { 'class': 'al-kb' }, [
+          el('span', { 'class': 'al-ksembol ' + k, 'aria-hidden': 'true', text: k === 'sag' ? 'O' : 'X' }),
+          el('h3', { 'class': 'al-kulak-bas ' + k, text: M[k] }),
+          el('span', { 'class': 'al-kozet' + (s.tip && s.derece ? ' tam' : ''), text: ozet })
+        ]),
         el('p', { 'class': 'al-etiket', text: M.tipSoru }),
-        secim(TIPLER.map(function (t) { return { id: t[0], ad: M[t[1]], sinif: durum('tip', t[0]) }; }), s.tip, function (id) { if (OD.kontrol) return; s.tip = id; odyoCiz(); }),
+        el('div', { 'class': 'al-tipler', role: 'group', 'aria-label': M[k] + ' ' + M.tipSoru }, TIPLER.map(function (t) {
+          return el('button', { type: 'button', 'class': 'al-tip t-' + t[0] + durum('tip', t[0]), 'aria-pressed': String(s.tip === t[0]), on: { click: function () { sec('tip', t[0]); } } },
+            [tipSimge(t[0]), el('span', { 'class': 'al-tip-ad', text: M[t[1]] }), el('small', { text: M[t[1] + 'Alt'] })]);
+        })),
         el('p', { 'class': 'al-etiket', text: M.dereceSoru }),
-        secim(dereceler.map(function (d) { return { id: d, ad: d, sinif: durum('derece', d) }; }), s.derece, function (id) { if (OD.kontrol) return; s.derece = id; odyoCiz(); })];
+        el('div', { 'class': 'al-dereceler', role: 'group', 'aria-label': M[k] + ' ' + M.dereceSoru }, dereceler.map(function (d) {
+          return el('button', { type: 'button', 'class': 'al-der d' + d.sira + durum('derece', d.ad), 'aria-pressed': String(s.derece === d.ad), style: '--i:' + d.sira, on: { click: function () { sec('derece', d.ad); } } },
+            [el('i', { 'aria-hidden': 'true' }), el('span', { text: d.ad }), el('small', { text: d.metin + ' dB' })]);
+        }))
+      ];
       if (OD.kontrol) {
         var dt = s.tip === c.tip && s.derece === c.derece;
-        var tAd = M[TIPLER.filter(function (t) { return t[0] === c.tip; })[0][1]];
-        kids.push(el('p', { 'class': 'al-geri ' + (dt ? 'iyi' : 'kotu'), text: (dt ? M.dogru : M.yanlis) + '. ' + yaz(M.dogruCevap, { c: tAd + ', ' + c.derece }) }),
+        var gAd = M[TIPLER.filter(function (t) { return t[0] === c.tip; })[0][1]];
+        kids.push(el('p', { 'class': 'al-geri ' + (dt ? 'iyi' : 'kotu') + ' al-sonuc-gir', text: (dt ? '✓ ' + M.dogru : '✕ ' + M.yanlis) + '. ' + yaz(M.dogruCevap, { c: gAd + ', ' + c.derece }) }),
           el('p', { 'class': 'note', text: 'SSO ' + sayi(c.sso, 1) + ' dB HL' + (c.abg != null ? ' · ABG ' + sayi(c.abg, 1) + ' dB' : '') }));
       }
-      return el('div', { 'class': 'card al-kulak' }, kids);
+      return el('div', { 'class': 'card al-kulak al-kulak-' + k + (gir ? ' al-gir' : '') + (OD.kontrol ? (s.tip === c.tip && s.derece === c.derece ? ' al-k-iyi' : ' al-k-kotu') : ''), style: '--g:' + ki }, kids);
     });
     return [el('div', { 'class': 'al-kulaklar' }, kartlar), el('p', { 'class': 'note', text: M.ssoNot })];
   }
@@ -179,6 +218,9 @@
       parca.push(el('p', { 'class': 'al-etiket', text: M.secDalga }),
         el('div', { 'class': 'al-dugmeler' }, [secim(['I', 'III', 'V'].map(function (d) { return { id: d, ad: M['dalga' + d] + (AB.isaret[d] != null ? ' ✓' : '') }; }), AB.aktif, function (d) { AB.aktif = d; abrCiz(); }, 'al-dalga'),
           tus(M.yok, 'al-yok', function () { AB.isaret[AB.aktif] = 'yok'; var s = ['I', 'III', 'V'].filter(function (d) { return AB.isaret[d] == null; })[0]; if (s) AB.aktif = s; abrCiz(); })]),
+        el('div', { 'class': 'al-dugmeler' }, [
+          tus(yaz(M.sil, { d: AB.aktif }), 'al-sil', function () { delete AB.isaret[AB.aktif]; abrCiz(); }, { disabled: AB.isaret[AB.aktif] == null }),
+          tus(M.tumunuSil, 'al-sil', function () { AB.isaret = {}; AB.aktif = 'I'; abrCiz(); }, { disabled: !Object.keys(AB.isaret).length })]),
         el('p', { 'class': 'note', text: M.dokun }));
     }
     parca.push(el('div', { 'class': 'al-abr-kap' }, [abrSvg()]));
@@ -338,6 +380,59 @@
     if (SD.gecmis.length) parca.push(el('div', { 'class': 'card' }, [el('h3', { text: M.gecmis }), el('ul', { 'class': 'al-gecmis' }, SD.gecmis.map(function (g) { return el('li', { 'class': g.kulak, text: g.metin }); })), el('p', { 'class': 'note', text: M.gecmisNot })]));
     kok.replaceChildren.apply(kok, parca);
   }
+  /* ---------- Vakalarım'a aktar (2026-12-08) ----------
+     SD.aktar = { tur: 'sd'|'srt', vakalar: [...]|null, ara: '', onay: vaka kimliği|null, sonuc: {id, kimlik}|null, hata }
+     Yeni vaka: Vakalarım'ın taslak formu dolu açılır (kimliği kullanıcı yazar). Var olan vaka: OdyoVakalar.konusmaEkle. */
+  function aktarParca(M, tur, d) {
+    var ak = SD.aktar && SD.aktar.tur === tur && SD.aktar.kulak === SD.kulak ? SD.aktar : null;
+    var vk = window.OdyoVakalar, vka = window.OdyoVaka;
+    if (!ak) return el('div', { 'class': 'al-dugmeler' }, [tus(M.aktar, 'al-acik', function () {
+      SD.aktar = { tur: tur, kulak: SD.kulak, vakalar: null, ara: '', onay: null, sonuc: null, hata: '' }; sdCiz();
+      if (vka && vka.hepsi) vka.hepsi().then(function (l) { if (SD.aktar) { SD.aktar.vakalar = l; sdCiz(); } }, function () { if (SD.aktar) { SD.aktar.vakalar = []; sdCiz(); } });
+    }, { disabled: !(vk && vk.konusmaEkle) })]);
+    var k = SD.kulak, parca = [el('h3', { text: M.aktarBaslik }), el('p', { 'class': 'al-aktar-ozet ' + k, text: d.ozet })];
+    if (ak.sonuc) {
+      parca.push(el('p', { 'class': 'al-geri iyi', role: 'status', text: yaz(M.aktarTamam, { v: ak.sonuc.kimlik }) }),
+        el('div', { 'class': 'al-dugmeler' }, [tus(M.aktarAc, 'primary', function () { var id = ak.sonuc.id; SD.aktar = null; location.hash = '#vakalarim/v/' + id; })]));
+      return el('div', { 'class': 'card al-aktar' }, parca);
+    }
+    parca.push(el('div', { 'class': 'al-dugmeler' }, [
+      tus(M.aktarYeni, 'primary', function () {
+        var kon = {}; kon[k] = JSON.parse(JSON.stringify(d.alanlar));
+        var taslak = { baslik: M.aktarTaslakBaslik, notlar: M.aktarTaslakNot, konusma: kon };
+        SD.aktar = null;
+        window.addEventListener('hashchange', function bir() { window.removeEventListener('hashchange', bir); setTimeout(function () { vk.taslakAc(taslak); }, 0); });
+        location.hash = '#vakalarim';
+      }),
+      tus(M.aktarKapat, '', function () { SD.aktar = null; sdCiz(); })
+    ]));
+    parca.push(el('p', { 'class': 'al-etiket', text: M.aktarVar }));
+    if (ak.vakalar == null) parca.push(el('p', { 'class': 'note', text: '…' }));
+    else if (!ak.vakalar.length) parca.push(el('p', { 'class': 'note', text: M.aktarBos }));
+    else {
+      if (ak.vakalar.length > 6) {
+        var ara = el('input', { type: 'search', id: 'al-aktar-ara', placeholder: M.aktarAra, value: ak.ara, 'aria-label': M.aktarAra });
+        ara.addEventListener('input', function () { ak.ara = ara.value; var p = ara.selectionStart; sdCiz(); var y = $('al-aktar-ara'); if (y) { y.focus(); try { y.setSelectionRange(p, p); } catch (e) {} } });
+        parca.push(el('div', { 'class': 'fld' }, [ara]));
+      }
+      var q = (ak.ara || '').toLocaleLowerCase('tr');
+      var liste = ak.vakalar.filter(function (v) { return !q || String(v.kimlik).toLocaleLowerCase('tr').indexOf(q) >= 0; }).slice(0, 40);
+      parca.push(el('ul', { 'class': 'al-aktar-liste' }, liste.map(function (v) {
+        var kn = v.konusma && v.konusma[k], var_ = d.mevcut(kn), onay = ak.onay === v.id;
+        return el('li', null, [el('button', { type: 'button', 'class': 'al-aktar-vaka' + (onay ? ' onay' : ''), on: { click: function () {
+          if (var_ && !onay) { ak.onay = v.id; sdCiz(); return; }
+          vk.konusmaEkle(v.id, k, d.alanlar).then(function () {
+            ak.sonuc = { id: v.id, kimlik: v.kimlik }; ak.hata = ''; sdCiz();
+            if (U.bildirim) U.bildirim(yaz(M.aktarTamam, { v: v.kimlik }), 'tamam');
+          }, function () { ak.hata = M.aktarHata; sdCiz(); });
+        } } }, [el('b', { text: v.kimlik }), el('span', { text: (v.tarih || '') + (var_ ? ' · ' + kulakAd(k) + ': ' + var_ : '') }),
+          onay ? el('small', { text: yaz(M.aktarUzerine, { x: var_ }) }) : null])]);
+      })));
+    }
+    if (ak.hata) parca.push(el('p', { 'class': 'al-geri kotu', role: 'alert', text: ak.hata }));
+    parca.push(el('p', { 'class': 'note', text: M.aktarNot }));
+    return el('div', { 'class': 'card al-aktar' }, parca);
+  }
   function sdParca(M) {
     var h = A.sdHesap(SD.sd.yanitlar, SDA.sdN);
     var ayar = el('div', { 'class': 'al-ayarlar' }, [
@@ -350,15 +445,24 @@
       el('p', { 'class': 'al-yuzde', text: h.yuzde == null ? ' ' : yaz(M.yuzde, { y: h.yuzde }) }),
       el('p', { 'class': 'note', text: yaz(M.dogruSay, { d: h.dogru, c: h.cevapYok + h.anlasilmadi }) })
     ]);
-    var l = [ayar, sayac, yanitTuslari(M, h.bitti, function (y) { SD.sd.yanitlar.push(y); sdCiz(); })];
+    var l = [ayar, sayac, yanitTuslari(M, h.bitti, function (y) { SD.sd.yanitlar.push(y); SD.aktar = null; sdCiz(); })];
     if (h.bitti) l.push(el('p', { 'class': 'al-geri iyi al-sonuc', text: yaz(M.bitti, { y: h.sonYuzde, d: h.dogru, t: SDA.sdN }) }));
     l.push(el('div', { 'class': 'al-dugmeler' }, [
       tus(M.geriAl, '', function () { SD.sd.yanitlar.pop(); sdCiz(); }, { disabled: !h.verilen }),
       h.bitti ? tus(M.yeni, 'primary', function () {
         SD.gecmis.unshift({ kulak: SD.kulak, metin: yaz(M.gecmisSd, { k: kulakAd(SD.kulak), db: SD.sd.sunum !== '' ? SD.sd.sunum + ' dB HL' : '—', y: h.sonYuzde, d: h.dogru, t: SDA.sdN }) });
-        SD.sd.yanitlar = []; sdCiz();
+        SD.sd.yanitlar = []; SD.aktar = null; sdCiz();
       }) : tus(M.sifirla, '', function () { SD.sd.yanitlar = []; sdCiz(); }, { disabled: !h.verilen })
-    ]), el('p', { 'class': 'note', text: M.sdOneri }));
+    ]));
+    if (h.verilen) {
+      var sun = Math.round(Number(SD.sd.sunum)), sunOk = SD.sd.sunum !== '' && sun >= -10 && sun <= 120;
+      l.push(aktarParca(M, 'sd', {
+        ozet: yaz(M.aktarOzetSd, { k: kulakAd(SD.kulak), y: h.yuzde, d: h.dogru, t: h.verilen, db: sunOk ? ' · ' + sun + ' dB HL' : '' }),
+        alanlar: (function () { var o = { sds: h.yuzde, sdSay: { d: h.dogru, t: h.verilen } }; if (sunOk) o.sunum = sun; return o; })(),
+        mevcut: function (kn) { return kn && kn.sds != null ? '%' + kn.sds : ''; }
+      }));
+    }
+    l.push(el('p', { 'class': 'note', text: M.sdOneri }));
     return l;
   }
   function srtParca(M) {
@@ -366,7 +470,7 @@
     var cur = S.duzeyler.filter(function (u) { return u.db === S.db; })[0];
     var yan = cur ? cur.yanitlar : [], h = A.sdHesap(yan, N), tamam = h.verilen >= N;
     var oneri = tamam ? A.srtOneri(S.db, yan) : null, sonuc = A.srtHesap(S.duzeyler, N);
-    function ekle(y) { if (!cur) { cur = { db: S.db, yanitlar: [] }; S.duzeyler.push(cur); } cur.yanitlar.push(y); sdCiz(); }
+    function ekle(y) { if (!cur) { cur = { db: S.db, yanitlar: [] }; S.duzeyler.push(cur); } cur.yanitlar.push(y); SD.aktar = null; sdCiz(); }
     var l = [el('div', { 'class': 'al-ayarlar' }, [sayiAlan('al-srt-n', M.kelimeSayisiSrt, N, function (v) { var n = Math.round(Number(v)); if (n >= 1 && n <= 50) { SDA.srtN = n; sdAyarSakla(); } sdCiz(); })]),
       el('div', { 'class': 'card al-sayac ' + SD.kulak }, [
         el('p', { 'class': 'al-etiket', text: M.duzey }),
@@ -394,9 +498,15 @@
     var u = sonuc.srt != null && S.sso !== '' ? A.srtUyum(sonuc.srt, Number(S.sso)) : null;
     if (u) srtKutu.push(el('p', { 'class': 'al-geri ' + (u.uyumlu ? 'iyi' : 'kotu'), text: yaz(u.uyumlu ? M.uyumVar : M.uyumYok, { sso: S.sso, srt: sonuc.srt }) }));
     if (sonuc.srt != null) srtKutu.push(el('div', { 'class': 'al-dugmeler' }, [tus(M.yeni, 'primary', function () {
-      SD.gecmis.unshift({ kulak: SD.kulak, metin: yaz(M.gecmisSrt, { k: kulakAd(SD.kulak), db: sonuc.srt }) }); S.duzeyler = []; S.sso = ''; sdCiz();
+      SD.gecmis.unshift({ kulak: SD.kulak, metin: yaz(M.gecmisSrt, { k: kulakAd(SD.kulak), db: sonuc.srt }) }); S.duzeyler = []; S.sso = ''; SD.aktar = null; sdCiz();
     })]));
-    l.push(el('div', { 'class': 'card al-srt-sonuc ' + SD.kulak }, srtKutu), el('p', { 'class': 'note', text: M.srtKural }));
+    l.push(el('div', { 'class': 'card al-srt-sonuc ' + SD.kulak }, srtKutu));
+    if (sonuc.srt != null) l.push(aktarParca(M, 'srt', {
+      ozet: yaz(M.aktarOzetSrt, { k: kulakAd(SD.kulak), db: sonuc.srt }),
+      alanlar: { srt: sonuc.srt, srtDuzey: S.duzeyler.map(function (u) { var x = A.sdHesap(u.yanitlar); return [u.db, x.dogru, x.verilen]; }).filter(function (x) { return x[2] > 0; }) },
+      mevcut: function (kn) { return kn && kn.srt != null ? kn.srt + ' dB' : ''; }
+    }));
+    l.push(el('p', { 'class': 'note', text: M.srtKural }));
     return l;
   }
 
