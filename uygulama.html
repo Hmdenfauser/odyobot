@@ -60,7 +60,7 @@
         <div class="ana-karsila">
           <span class="ana-tarih" id="date">—</span>
           <!-- Selam (uye.js): giriş yapan üyenin görünen adı, yoksa "odyolog". Yazı kalıpları #uye-metinler (selamUye, selamMisafir). -->
-          <h1 id="ana-selam">Merhaba, odyolog</h1>
+          <h1 id="ana-selam" class="selam-bekle">Merhaba, odyolog</h1>
           <p class="ana-alt-baslik" data-k="ana.altBaslik" data-etiket="Ana sayfa: selamın altındaki kısa yazı">Bugün neye bakmak istersin?</p>
           <a class="ana-giris" href="#giris" id="ana-giris" hidden>Giriş yap / Kaydol</a>
         </div>
@@ -920,6 +920,14 @@
       <div class="alt-bas">
         <a class="geri-ok" href="#anasayfa" data-geri="anasayfa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="gizli-yazi">Geri: Ana sayfa</span></a>
         <h2 data-k="ayar.baslik">Ayarlar</h2>
+      </div>
+      <!-- Adın (2026-12-09, proje sahibinin isteği): ana sayfa selamında görünür, yalnızca bu cihazda (uye.js, odybot:ad) -->
+      <div class="stack ayar-grup" id="ayar-ad">
+        <h3 data-k="ayar.ad.baslik">Adın</h3>
+        <div class="fld"><label for="ayar-ad-giris" data-k="ayar.ad.etiket">Ana sayfada sana nasıl seslenelim?</label><input id="ayar-ad-giris" type="text" maxlength="40" autocomplete="nickname" enterkeyhint="done"></div>
+        <p class="note" id="ayar-ad-durum" role="status" aria-live="polite"></p>
+        <span hidden id="ayar-ad-kaydedildi" data-k="ayar.ad.kaydedildi">Kaydedildi: ana sayfada "{selam}" yazacak.</span>
+        <p class="note" data-k="ayar.ad.not">Boş bırakırsan "odyolog" yazar (üyeysen hesabındaki ad). Ad yalnızca bu cihazda saklanır, hiçbir yere gönderilmez.</p>
       </div>
       <div class="stack ayar-grup">
         <h3 data-k="ayar.tema.baslik">Tema</h3>

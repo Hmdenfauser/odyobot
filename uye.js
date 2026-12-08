@@ -218,6 +218,15 @@
     var acik = kayitAcik || yonetici;   // yönetici kapalıyken de deneyebilsin
     // Ana sayfa selamı: giriş yapan üyenin görünen adı (yoksa Google adı), giriş yoksa "odyolog"; kayıt açıkken giriş/kaydol düğmesi
     var selamAd = uye ? ((profil && profil.ad) || uye.displayName || '').trim() : '';
+    var yerelAd = ''; try { yerelAd = (localStorage.getItem('odybot:ad') || '').trim(); } catch (x) {}
+    // Açılışta giriş bilgisi gelene kadar son bilinen ad gösterilir ("Merhaba, odyolog" anlık görünmesin; 2026-12-09)
+    try {
+      if (selamAd) localStorage.setItem('odybot:selamAd', selamAd);
+      else if (girisBilinen && (!uye || profilHazir)) localStorage.removeItem('odybot:selamAd');
+      else selamAd = localStorage.getItem('odybot:selamAd') || '';
+    } catch (x) {}
+    if (yerelAd) selamAd = yerelAd;   // Ayarlar → Adın her zaman önce gelir
+    $('ana-selam').classList.remove('selam-bekle');
     $('ana-selam').textContent = selamAd ? M('selamUye').replace('{ad}', selamAd) : M('selamMisafir');
     $('ana-giris').hidden = !!uye || !kayitAcik; $('ana-giris').textContent = M('anaGiris');
     // Ayarlar
@@ -375,13 +384,30 @@
     askiDinle();
     ciz();
   }
-  window.addEventListener('odyo:uye', function (e) { uyeDegisti(e.detail || null); });
+  var girisBilinen = false;
+  // Ayarlar → Adın (yalnızca bu cihazda)
+  (function () {
+    var g = $('ayar-ad-giris'); if (!g) return;
+    try { g.value = localStorage.getItem('odybot:ad') || ''; } catch (x) {}
+    var z = null;
+    function kaydetAd(goster) {
+      var ad = g.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+      try { if (ad) localStorage.setItem('odybot:ad', ad); else localStorage.removeItem('odybot:ad'); } catch (x) {}
+      ciz();
+      if (goster) $('ayar-ad-durum').textContent = $('ayar-ad-kaydedildi').textContent.replace('{selam}', $('ana-selam').textContent);
+    }
+    g.addEventListener('input', function () { clearTimeout(z); z = setTimeout(function () { kaydetAd(true); }, 600); });
+    g.addEventListener('change', function () { clearTimeout(z); kaydetAd(true); g.value = g.value.replace(/\s+/g, ' ').trim().slice(0, 40); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter') g.blur(); });
+  })();
+  window.addEventListener('odyo:uye', function (e) { girisBilinen = true; uyeDegisti(e.detail || null); });
   window.addEventListener('odyo:yetki', function (e) { yonetici = !!e.detail; ciz(); });
   window.addEventListener('odyo:metinler', ciz);
   // app.js olayları bu dosya yüklenmeden önce gelmiş olabilir (bağlantı hızlıysa): mevcut durumu al
   var U0 = window.OdyoUI || {};
   yonetici = !!U0.yonetici;
   if (U0.db) dbBaglan(U0.db);
+  if ('uye' in U0) girisBilinen = true;
   if (U0.uye) uyeDegisti(U0.uye);
   ciz();
 })();
