@@ -1121,6 +1121,11 @@
         ]);
         gonder.addEventListener('click', function () { botaGonder([v.id]); });
         kart.appendChild(gonder);
+        // Favori yıldızı (2026-12-09, proje sahibinin isteği): kartın üstünde, OdyoBOT düğmesinin altında
+        var yil = h('button', { 'class': 'kart-yildiz' + (v.favori ? ' secili' : ''), type: 'button', 'aria-pressed': String(!!v.favori),
+          title: BM(v.favori ? 'favCikar' : 'favEkle'), 'aria-label': v.kimlik + ': ' + BM(v.favori ? 'favCikar' : 'favEkle') }, [yildizSvg()]);
+        yil.addEventListener('click', function () { yil.disabled = true; favoriDegistir(v); });
+        kart.appendChild(yil);
       }
       function ac() {
         if (!secimModu) { ayrintiAc(v.id); return; }

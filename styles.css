@@ -2111,3 +2111,12 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .raf-tur-fav .raf-ekle .raf-ik { color: var(--fav); font-size: 26px; }
 @media (prefers-reduced-motion: no-preference) { .vd-yildiz.secili svg { animation: fav-pop .4s ease; } }
 @keyframes fav-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+button.btn.vd-yildiz { padding: 0; }   /* yıldız ortada dursun (button.btn'in yan boşluğu kaldırıldı) */
+.vd-yildiz svg { display: block; }
+button.kart-yildiz { position: absolute; top: 60px; right: 10px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); }
+button.kart-yildiz svg { display: block; width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round; }
+button.kart-yildiz.secili { background: color-mix(in srgb, var(--fav) 14%, var(--surface)); border-color: color-mix(in srgb, var(--fav) 60%, var(--line)); }
+button.kart-yildiz.secili svg { fill: var(--fav); stroke: var(--fav); }
+button.kart-yildiz:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { button.kart-yildiz.secili svg { animation: fav-pop .4s ease; } }
