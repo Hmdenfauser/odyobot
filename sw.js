@@ -45,6 +45,7 @@ var ASSETS = [
   './korti/ampulla3d-veri.js',
   './seslab/denge.js',
   './seslab/dagilma.js',
+  './seslab/kupula.js',
   './seslab/duyum.js',
   './seslab/olcer.js',
   './seslab/gelisim.js',
