@@ -677,6 +677,42 @@ window.SESLAB_VERI = {
           5 dB artırarak çıkılır, çıkışlardaki tonların en az %50'sine yanıt alınan en düşük düzey eşik); uyaranlar arası süre değiştirilir;
           uyaran 300 ms–3 sn, kesikli; yanlış pozitif yanıtlar.
      Kalibrasyon uyarıları teknik bilgidir (dB HL, odyometrenin kulaklığıyla birlikte kalibre edilmesine dayanır). Yorum cümlesi tanı koymaz. */
+  /* Kanalolitiazis ve kupulolitiazis (#seslab/kupula, 2026-12-08; seslab/kupula.js). Yönetici: icerik/sl.kupula (alanlar otomatik).
+     Cümle–kaynak: latens birkaç sn, 1 dk'dan kısa, tekrarda şiddet/süre azalır, oturtunca revers nistagmus → manevra-veri.js
+     Dix-Hallpike (kitap Odyolojide Özel Durumlar s. 458–460 + ders notu BPPV); kupulolitiaziste latens ve yorulma yok, baş pozisyonu
+     sürdükçe uyarım → sözlük t114 (ders notu); 60 sn'den uzunsa kupulolitiazis ya da santral patoloji → ders notu (BPPV notu, manevra-veri);
+     Dix-Hallpike pozisyonu 45° çevirme, 30° sarkıtma → manevra-veri.js. Eğriler ve süreler şematik. */
+  kupula: {
+    baslik: 'Kanalolitiazis ve kupulolitiazis',
+    giris: 'BPPV’de kristaller (otokoniler) iki biçimde sorun yaratır: kanalda serbest dolaşır (kanalolitiazis) ya da kupulaya yapışır (kupulolitiazis). Animasyonda sağ posterior kanalda Dix-Hallpike testi iki kez yapılıyor: nistagmusun ne zaman başladığını, ne kadar sürdüğünü ve test tekrarlanınca ne olduğunu karşılaştır.',
+    kanalAd: 'Kanalolitiazis', kanalAlt: 'Kristaller kanalda serbest',
+    kupulaAd: 'Kupulolitiazis', kupulaAlt: 'Kristaller kupulaya yapışık',
+    ampulla: 'Ampulla ve kupula', grafikY: 'Nistagmus', dk: '1 dk', latens: 'Latens',
+    adimNo: 'Adım {n} / {t}', adimlarEtiketi: 'Adımlar',
+    a1Ad: 'Başlangıç', a1: 'Hasta oturuyor. Kanalolitiaziste kristaller kanalın en alt bölümünde durur; kupulolitiaziste kupulaya yapışıktır. Kupula düz, nistagmus yok.',
+    a2Ad: 'Dix-Hallpike', a2: 'Baş hasta tarafa 45° çevrilir, hasta hızla sırtüstü yatırılır ve baş 30° sarkıtılır. Kanal yerçekimine göre döner.',
+    a3Ad: 'İzle', a3: 'Kanalolitiaziste nistagmus birkaç saniyelik latenstan sonra başlar: kristaller kanalın yeni en alt noktasına kayarken endolenfi sürükler ve kupulayı büker; durunca nistagmus 1 dakikadan kısa sürede söner. Kupulolitiaziste ağırlaşan kupula yerçekimiyle hemen bükülür: latens yoktur, baş bu pozisyonda kaldıkça nistagmus sürer.',
+    a4Ad: 'Oturt', a4: 'Hasta oturtulur. Kanalolitiaziste kristaller geri kayar ve ters yönde (revers) nistagmus görülür. Kupula iki durumda da düzleşir.',
+    a5Ad: 'Tekrar', a5: 'Test tekrarlanır. Kanalolitiaziste nistagmusun şiddeti ve süresi azalır (yorulma). Kupulolitiaziste yorulma görülmez; yanıt öncekiyle aynıdır.',
+    a6Ad: 'Sonuç', a6: 'Latenssiz başlayan, baş pozisyonu sürdükçe devam eden ve yorulmayan nistagmus kupulolitiazisi düşündürür. Ders notuna göre 60 sn’den uzun süren nistagmusta kupulolitiazis ya da santral patoloji düşünülür.',
+    dKanalDinlenim: 'Kristaller dinlenimde, kupula düz.',
+    dKanalLatens: 'Latens: kristaller henüz harekete geçmedi.',
+    dKanalKayiyor: 'Kristaller kayıyor, endolenf kupulayı büküyor.',
+    dKanalDurdu: 'Kristaller durdu, kupula geri döndü: nistagmus söndü.',
+    dKanalYoruluyor: 'Dağılmış kristaller: yanıt daha zayıf ve kısa.',
+    dKanalYoruldu: 'Yorulma: 2. denemede yanıt daha zayıf ve kısa.',
+    dKanalGeri: 'Kristaller geri kayıyor (revers nistagmus).',
+    dKupulaDuz: 'Kupula düz.',
+    dKupulaBukuk: 'Ağırlaşan kupula hemen büküldü, bükük kalıyor.',
+    dKupulaDuzlesir: 'Kupula düzleşiyor.',
+    tabloBaslik: 'Farkı bir bakışta',
+    tablo: 'Özellik|Kanalolitiazis|Kupulolitiazis\nKristallerin yeri|Kanalda serbest; endolenfle hareket edip kupulayı büker|Kupulaya yapışık; kupulayı yerçekimine duyarlı yapar\nLatens|Birkaç saniye|Yok\nSüre|1 dakikadan kısa|Baş pozisyonu sürdükçe; daha uzun\nTekrarlayınca|Şiddeti ve süresi azalır (yorulma)|Yorulma görülmez',
+    akil: 'Akılda tut: kanalolitiazis = gecikir, kısa sürer, yorulur; kupulolitiazis = hemen başlar, sürer, yorulmaz.',
+    uyari: 'Çizim şematiktir: kanal halka olarak çizildi, bekleme süresi hızlandırıldı ve eğriler yalnızca farkı göstermek içindir, ölçülmüş değer değildir. Tanı koymaz.',
+    kaynak: 'Kaynak: ders notları (BPPV, Vestibüler Sistemin Değerlendirilmesi); Odyolojide Özel Durumlar s. 458–460. Ayrıntılar Kütüphane → Vestibüler Manevralar’da.',
+    oynat: 'Oynat', duraklat: 'Duraklat', basaDon: 'Başa dön',
+    canvasEtiketi: 'Kanalolitiazis ve kupulolitiazis animasyonu.'
+  },
   kendi: {
     baslik: 'Kendi işitme testim',
     giris: 'Kulaklıkla kendi eşiklerini bul: telefon sana kesikli tonlar çalar, duyduğunda düğmeye basarsın. Klinikteki saf ses odyometrisinin yöntemini (Hughson-Westlake) kendi kulağında dene; sonunda kendi grafiğini ve her frekanstaki merdiveni gör.',
