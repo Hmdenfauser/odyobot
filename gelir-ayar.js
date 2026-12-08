@@ -1,13 +1,10 @@
-/* Reklam ayarı (2026-12-04). Google AdSense yayıncı kimliği ve reklam birimleri.
-   Kimlik herkese açık bir tanımlayıcıdır (ads.txt'te de yazar), şifre değildir.
-   istemci boşken reklam ALTYAPISI TAMAMEN KAPALI: onay penceresi, reklam alanları ve reklam paragrafları görünmez.
-   Açarken (CLAUDE.md "Reklamı açma" adımları): istemci + slotlar yazılır, iki HTML'in CSP satırı genişletilir, köke ads.txt eklenir. */
+/* Reklam ayarı (2026-12-04; 2026-12-08'den beri reklam birimleri Yönetim panelinden girilir).
+   istemci: Google AdSense yayıncı kimliği. Herkese açık bir tanımlayıcıdır (ads.txt'te de yazar), şifre değildir.
+   Reklamların açık/kapalı olması ve 4 reklam biriminin numaraları burada DEĞİL, Firestore ayar/reklam belgesindedir:
+   Yönetim paneli → Ayarlar → "Reklamlar (Google AdSense)". Anahtar kapalıyken ya da hiç birim girilmemişken
+   onay penceresi, reklam alanları ve reklam paragrafları görünmez, Google'ın betiği yüklenmez.
+   slotlar: yalnızca panel hiç kaydedilmemişse kullanılan yedek değerler (boş bırakılır). */
 window.ODYOBOT_REKLAM = {
-  istemci: '',            // yayıncı kimliği: 'ca-pub-9894139104086123' (AdSense onayı + reklam birimleri gelince buraya yazılır)
-  slotlar: {              // AdSense → Reklamlar → Reklam birimine göre → Görüntülü reklam birimi kimlikleri (yalnızca rakam)
-    ana: '',              // Ana sayfa: Duyurular ile Günün terimi arasında
-    not: '',              // Ders notu / manevra sayfasının altı
-    kutuphane: '',        // Kütüphane listesinin altı
-    tanitim: ''           // odyobot.com tanıtım sayfası
-  }
+  istemci: 'ca-pub-9894139104086123',
+  slotlar: { ana: '', not: '', kutuphane: '', tanitim: '' }
 };

@@ -5,7 +5,7 @@
 <!-- Güvenlik kuralı (CSP): yalnızca kendi dosyalarımız ve Firebase adresleri çalışabilir/bağlanabilir.
      GitHub Pages sunucu başlığı göndermeye izin vermediği için meta satırı olarak yazıldı.
      Firebase'e yeni bir servis eklenirse (ör. Storage) adresi connect-src'ye eklenmeli. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://qyfdfbkwxywovbuvmtsg.supabase.co https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://odyobot-c7a30.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://*.doubleclick.net https://www.google.com https://www.googletagservices.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://qyfdfbkwxywovbuvmtsg.supabase.co https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.googlesyndication.com https://*.adtrafficquality.google https://*.doubleclick.net https://www.google.com; frame-src https://odyobot-c7a30.firebaseapp.com https://accounts.google.com https://*.doubleclick.net https://*.googlesyndication.com https://www.google.com https://*.adtrafficquality.google; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>OdyoBOT</title>
@@ -1043,6 +1043,20 @@
               <span data-k="od.mod.kayit.kapali">Odyo-DETECT kapatıldı; kimse göremez, sunucu okuma yapmaz.</span>
               <span data-k="od.mod.hata">Kaydedilemedi.</span>
             </div>
+          </div>
+          <!-- Reklamlar (2026-12-08): gelir.js → panelKur; Firestore ayar/reklam { acik, slotlar: { ana, not, kutuphane, tanitim } } -->
+          <div class="yp-kart stack" id="yp-rk">
+            <h3>Reklamlar (Google AdSense)</h3>
+            <p class="note">Yayıncı kimliği: <b id="rk-kimlik"></b>. AdSense sitenizi onayladıktan sonra AdSense → Reklamlar → <b>Reklam birimine göre</b> → <b>Görüntülü reklamlar</b> ile 4 birim oluştur (adları aşağıdaki gibi olabilir; "Duyarlı" boyut). Her birimin verdiği kodun tamamını ya da yalnızca <code>data-ad-slot</code> numarasını ilgili kutuya yapıştır, anahtarı aç ve Kaydet'e bas. <b>Otomatik reklamları açma:</b> Vakalarım ve OdyoBOT'a da reklam koyabilir.</p>
+            <label class="yp-anahtar"><input type="checkbox" role="switch" id="rk-acik"><span>Reklamlar açık</span></label>
+            <div class="fld"><label for="rk-ana">Ana sayfa (Duyurular ile Günün terimi arası)</label><textarea id="rk-ana" data-ad="Ana sayfa" rows="2" maxlength="2000" spellcheck="false" placeholder="Örn. 1234567890 ya da kodun tamamı" style="min-height:64px"></textarea></div>
+            <div class="fld"><label for="rk-not">Ders notu sayfası (en altta)</label><textarea id="rk-not" data-ad="Ders notu" rows="2" maxlength="2000" spellcheck="false" placeholder="Örn. 1234567890 ya da kodun tamamı" style="min-height:64px"></textarea></div>
+            <div class="fld"><label for="rk-kutuphane">Kütüphane (listenin altı)</label><textarea id="rk-kutuphane" data-ad="Kütüphane" rows="2" maxlength="2000" spellcheck="false" placeholder="Örn. 1234567890 ya da kodun tamamı" style="min-height:64px"></textarea></div>
+            <div class="fld"><label for="rk-tanitim">Tanıtım sayfası (odyobot.com, SSS'den önce)</label><textarea id="rk-tanitim" data-ad="Tanıtım" rows="2" maxlength="2000" spellcheck="false" placeholder="Örn. 1234567890 ya da kodun tamamı" style="min-height:64px"></textarea></div>
+            <p class="note" id="rk-durum" role="status"></p>
+            <div class="admin-bar"><button class="btn primary" type="button" id="rk-kaydet">Kaydet</button></div>
+            <div class="msg" id="rk-msg" role="status"></div>
+            <p class="note">Reklam, ziyaretçi "Reklam çerezleri" penceresinde Kabul ederse yüklenir; reddedene hiç reklam yüklenmez. Vakalarım ve OdyoBOT'ta reklam alanı yoktur. Yeni birimin dolması birkaç saat sürebilir; o arada alan boş kalır ve gizlenir.</p>
           </div>
           <div class="yp-kart stack">
             <h3>Renk teması</h3>
