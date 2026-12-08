@@ -3,7 +3,10 @@
    Yeni sürüm yayınlarken:
    - Bu listeye yeni dosya eklendiyse ya da bir dosya silindiyse ASSETS'i güncelle.
    - VERSION'ı bir artır (ör. v2). Böylece eski önbellek silinir.
-   Sayfa, css, js ve manifest internet varken her zaman yeniden alınır (sürüm karışmasın diye).
+   2026-12-08 (hızlı açılış): sayfa, css, js ve manifest ÖNCE CİHAZDAKİ KOPYADAN gelir (internet beklenmez). Hepsi aynı
+   VERSION önbelleğinde birlikte kurulduğu için sayfa ile kod karışmaz. Yeni sürüm: tarayıcı sw.js'i her açılışta kontrol eder,
+   VERSION değiştiyse yeni dosyaları arka planda indirir, etkinleşince sayfa "Yeni sürüm hazır" der (app.js); bir sonraki
+   açılışta yeni sürüm gelir. Önceki yol (önce internet) yedek etiketi yedek-yayin-v74'te.
    Görseller, simgeler ve yazı tipleri önbellekten gelir, arka planda tazelenir.
 
    Firebase (Firestore/giriş) istekleri başka adrese gittiği için buraya karışmaz; onların internetsiz kopyasını
@@ -130,24 +133,26 @@ self.addEventListener('fetch', function (e) {
   // bilinmeyen bir sayfa internetsizken uygulamayı açar.
   if (req.mode === 'navigate') {
     var sayfa = /\/uygulama(\.html)?$/.test(new URL(req.url).pathname) ? './uygulama.html' : './index.html';
-    e.respondWith(fetch(req).then(function (res) {
-      if (res.ok && !res.redirected) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(sayfa, copy); }); }
-      return res;
-    }).catch(function () {
-      return caches.match(sayfa).then(function (r) { return r || caches.match('./uygulama.html'); });
+    e.respondWith(caches.open(VERSION).then(function (c) {
+      return c.match(sayfa).then(function (kayitli) {
+        if (kayitli) return kayitli;   // hızlı açılış: önce cihazdaki kopya (aynı sürümün kodlarıyla birlikte kuruldu)
+        return fetch(req).then(function (res) {
+          if (res.ok && !res.redirected) c.put(sayfa, res.clone());
+          return res;
+        }).catch(function () { return c.match('./uygulama.html'); });
+      });
     }));
     return;
   }
 
-  // Kod ve görünüm dosyaları (css, js, manifest): sayfayla aynı sürümde olmalı, bu yüzden önce internet.
-  // Yoksa kayıtlı kopya. Böylece yeni sayfa eski kodla karışmaz. (vendor/ büyük ve sabit; önbellekten gelir.)
+  // Kod ve görünüm dosyaları (css, js, manifest): önce bu sürümün önbelleği (sayfayla birlikte kuruldu, sürüm karışmaz);
+  // önbellekte yoksa internetten alınıp kaydedilir. (vendor/ büyük ve sabit; aşağıdaki genel kuralla önbellekten gelir.)
   var path = new URL(req.url).pathname;
   if (/\.(css|js|webmanifest)$/.test(path) && path.indexOf('/vendor/') === -1) {
-    e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
-      if (res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
-      return res;
-    }).catch(function () {
-      return caches.match(req);
+    e.respondWith(caches.open(VERSION).then(function (c) {
+      return c.match(req, { ignoreSearch: true }).then(function (kayitli) {
+        return kayitli || fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; });
+      });
     }));
     return;
   }

@@ -2555,7 +2555,23 @@
 
   /* ---------- servis çalışanı: internetsiz açılma (yalnızca https veya localhost'ta çalışır) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('sw.js').catch(function () { /* desteklenmiyorsa uygulama yine çalışır */ });
+    var swOnceVardi = !!navigator.serviceWorker.controller, swKayit = null, swSonKontrol = Date.now();
+    navigator.serviceWorker.register('sw.js').then(function (r) { swKayit = r; }).catch(function () { /* desteklenmiyorsa uygulama yine çalışır */ });
+    // Hızlı açılış (2026-12-08): sayfa cihazdaki kopyadan açılır; yeni sürüm arka planda iner. Etkinleşince haber ver.
+    // İlk kurulumda (önceden servis çalışanı yokken) uyarı çıkmaz.
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!swOnceVardi || $('surum-hazir')) return;
+      var b = h('div', { 'class': 'surum-hazir', id: 'surum-hazir', role: 'status' }, [
+        h('span', { text: AM('surumHazir') }),
+        h('button', { type: 'button', 'class': 'btn primary', text: AM('surumYenile') })]);
+      b.querySelector('button').addEventListener('click', function () { location.reload(); });
+      document.body.appendChild(b);
+    });
+    // Uygulama uzun süre arka planda kaldıysa öne gelince yeni sürüm var mı bak (en çok saatte bir)
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || !swKayit || Date.now() - swSonKontrol < 3600000) return;
+      swSonKontrol = Date.now(); swKayit.update().catch(function () {});
+    });
   }
 
   /* ---------- bağlantı ----------

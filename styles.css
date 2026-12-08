@@ -1968,3 +1968,10 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .raf-ay-tus:disabled { opacity: .35; cursor: default; }
 .raf-ay-ekle summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent); cursor: pointer; }
 .raf-ay-dugmeler { flex-wrap: wrap; gap: 8px; }
+
+/* Yeni sürüm hazır şeridi (app.js, hızlı açılış 2026-12-08): alt çubuğun üstünde */
+.surum-hazir { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; gap: 10px;
+  max-width: 520px; margin: 0 auto; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--ink); color: var(--surface); font: 600 14px/1.35 var(--font-body);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .45); }
+.surum-hazir span { flex: 1; min-width: 0; }
+.surum-hazir .btn { flex: none; min-height: 44px; }
