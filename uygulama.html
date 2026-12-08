@@ -933,6 +933,35 @@
         </div>
       </div>
 
+      <h3 class="ay-bas" data-k="ayar.grup.hesap">Hesap</h3>
+      <div class="ay-liste">
+        <!-- Hesap (uye.js). Üyelik kapalıyken yalnızca "Yönetici girişi"; açıkken herkese "Giriş yap"; giriş yapınca "Hesabım". -->
+        <div class="ay-satir ay-bag-satir" id="ayar-giris">
+          <a class="ay-bag ayar-giris-btn" href="#giris"><span class="ay-ik ay-r-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 4h5v16h-5"/></svg></span><span class="ay-ad" id="login-link">Yönetici girişi</span><svg class="ay-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+          <div id="ayar-yonetici-giris"><h3 class="gizli-yazi" data-k="ayar.yonetici.baslik">Yönetici</h3><p class="note ay-kucuk" data-k="ayar.yonetici.not">İlan, haber, ders notu ve metinleri yöneten kişi içindir.</p></div>
+          <div id="ayar-uye-giris" hidden><h3 class="gizli-yazi" data-k="uye.ayar.baslik">Hesap</h3><p class="note ay-kucuk" data-k="uye.ayar.not">Üyelik isteğe bağlıdır. Giriş yapınca favori notların ve sözlükteki ilerlemen telefonun ile bilgisayarın arasında eşitlenir. Vaka kayıtların, Vakalarım'da eşitlemeyi açmadıkça sunucuya gönderilmez.</p></div>
+        </div>
+        <div class="ay-satir ay-hesap" id="ayar-hesap" hidden>
+          <div class="ay-hesap-bas"><span class="ay-ik ay-r-d" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span><span class="ay-ad" data-k="uye.hesap.baslik">Hesabım</span></div>
+          <p class="note" id="hs-kim"></p>
+          <div class="admin-bar"><a class="btn" href="#hesap" id="hs-git">Hesap ayarları</a><button class="btn" type="button" id="hs-cikis">Çıkış yap</button></div>
+        </div>
+        <!-- Moderatör: yalnızca moderatöre görünür (yonetim.js) -->
+        <div class="ay-satir ay-kart-satir" id="ayar-mod" hidden>
+          <a class="yp-giris-kart" href="#yonetim/topluluk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>
+          <span><b>Moderasyon paneli</b><small>Şikâyetler, gizlenen gönderiler, üyeyi askıya alma</small></span>
+        </a>
+        </div>
+        <!-- Yönetici: bütün yönetim işleri Yönetim panelinde (#yonetim, yonetim.js) -->
+        <div class="ay-satir ay-kart-satir" id="ayar-body" hidden>
+          <a class="yp-giris-kart" href="#yonetim">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+          <span><b>Yönetim paneli</b><small>Üyeler ve moderatörler, şikâyetler, küfür süzgeci, bütün yazılar, tema, üyelik, Kütüphane sırası</small></span>
+        </a>
+        </div>
+      </div>
+
       <h3 class="ay-bas" data-k="ayar.grup.gorunum">Görünüm</h3>
       <div class="ay-liste">
         <details class="ay-satir">
@@ -1026,35 +1055,6 @@
             <button class="btn" type="button" id="ayar-reklam-degis" data-k="ayar.reklam.degis">Tercihi değiştir</button>
           </div>
         </details>
-      </div>
-
-      <h3 class="ay-bas" data-k="ayar.grup.hesap">Hesap</h3>
-      <div class="ay-liste">
-        <!-- Hesap (uye.js). Üyelik kapalıyken yalnızca "Yönetici girişi"; açıkken herkese "Giriş yap"; giriş yapınca "Hesabım". -->
-        <div class="ay-satir ay-bag-satir" id="ayar-giris">
-          <a class="ay-bag ayar-giris-btn" href="#giris"><span class="ay-ik ay-r-a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 4h5v16h-5"/></svg></span><span class="ay-ad" id="login-link">Yönetici girişi</span><svg class="ay-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-          <div id="ayar-yonetici-giris"><h3 class="gizli-yazi" data-k="ayar.yonetici.baslik">Yönetici</h3><p class="note ay-kucuk" data-k="ayar.yonetici.not">İlan, haber, ders notu ve metinleri yöneten kişi içindir.</p></div>
-          <div id="ayar-uye-giris" hidden><h3 class="gizli-yazi" data-k="uye.ayar.baslik">Hesap</h3><p class="note ay-kucuk" data-k="uye.ayar.not">Üyelik isteğe bağlıdır. Giriş yapınca favori notların ve sözlükteki ilerlemen telefonun ile bilgisayarın arasında eşitlenir. Vaka kayıtların, Vakalarım'da eşitlemeyi açmadıkça sunucuya gönderilmez.</p></div>
-        </div>
-        <div class="ay-satir ay-hesap" id="ayar-hesap" hidden>
-          <div class="ay-hesap-bas"><span class="ay-ik ay-r-d" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span><span class="ay-ad" data-k="uye.hesap.baslik">Hesabım</span></div>
-          <p class="note" id="hs-kim"></p>
-          <div class="admin-bar"><a class="btn" href="#hesap" id="hs-git">Hesap ayarları</a><button class="btn" type="button" id="hs-cikis">Çıkış yap</button></div>
-        </div>
-        <!-- Moderatör: yalnızca moderatöre görünür (yonetim.js) -->
-        <div class="ay-satir ay-kart-satir" id="ayar-mod" hidden>
-          <a class="yp-giris-kart" href="#yonetim/topluluk">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>
-          <span><b>Moderasyon paneli</b><small>Şikâyetler, gizlenen gönderiler, üyeyi askıya alma</small></span>
-        </a>
-        </div>
-        <!-- Yönetici: bütün yönetim işleri Yönetim panelinde (#yonetim, yonetim.js) -->
-        <div class="ay-satir ay-kart-satir" id="ayar-body" hidden>
-          <a class="yp-giris-kart" href="#yonetim">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-          <span><b>Yönetim paneli</b><small>Üyeler ve moderatörler, şikâyetler, küfür süzgeci, bütün yazılar, tema, üyelik, Kütüphane sırası</small></span>
-        </a>
-        </div>
       </div>
 
       <h3 class="ay-bas" data-k="ayar.grup.hakkinda">Hakkında</h3>
