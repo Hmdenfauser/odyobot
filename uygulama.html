@@ -923,13 +923,12 @@
       </div>
       <!-- Adın (uye.js, odybot:ad): ana sayfa selamında görünür, yalnızca bu cihazda -->
       <div class="ay-profil" id="ayar-ad">
-        <span class="ay-harf" id="ayar-ad-harf" aria-hidden="true">O</span>
+        <span class="ay-harf" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span>
         <div class="ay-profil-ic">
           <h3 class="gizli-yazi" data-k="ayar.ad.baslik">Adın</h3>
           <div class="fld"><label for="ayar-ad-giris" data-k="ayar.ad.etiket">Ana sayfada sana nasıl seslenelim?</label><input id="ayar-ad-giris" type="text" maxlength="40" autocomplete="nickname" enterkeyhint="done"></div>
-          <p class="note" id="ayar-ad-durum" role="status" aria-live="polite"></p>
+          <p class="note" id="ayar-ad-durum" role="status" aria-live="polite" hidden></p>
           <span hidden id="ayar-ad-kaydedildi" data-k="ayar.ad.kaydedildi">Kaydedildi: ana sayfada "{selam}" yazacak.</span>
-          <p class="note ay-kucuk" data-k="ayar.ad.not">Ana sayfadaki selamda görünür. Yalnızca bu cihazda saklanır.</p>
         </div>
       </div>
 

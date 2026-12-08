@@ -2564,8 +2564,6 @@
     var rk = document.querySelectorAll('#ayar-raf-icerik [aria-pressed="true"]'), rt = [];
     Array.prototype.forEach.call(rk, function (b) { var t = b.textContent.trim(); if (rt.indexOf(t) < 0) rt.push(t); });
     yaz('ay-oz-raf', rt.length ? rt.join(' · ') : (n ? String(n) : ''));
-    var g = $('ayar-ad-giris'), harf = $('ayar-ad-harf');
-    if (g && harf) { var ad = (g.value || '').trim() || (($('ana-selam') || {}).textContent || '').replace(/^[^,]*,\s*/, ''); var hh = (ad.charAt(0) || 'O').toLocaleUpperCase('tr'); if (harf.textContent !== hh) harf.textContent = hh; }
   }
   (function () {
     var sayfa = $('ayarlar'); if (!sayfa) return;

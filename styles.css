@@ -2078,3 +2078,9 @@ label.vy-bas { justify-content: flex-start; min-height: 0; }
 .ay-ic .yasal-baglantilar { display: grid; gap: 0; margin: -4px -14px -14px; }
 .ay-ic .yasal-baglantilar a { display: flex; align-items: center; min-height: 48px; padding: 0 14px 0 60px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .ay-ic .yasal-baglantilar a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+/* Ad kartı küçük (2026-12-09): kişi simgesi, sıkı çerçeve */
+.ay-profil { gap: 12px; padding: 10px 12px; border-radius: 14px; }
+.ay-harf { width: 40px; height: 40px; box-shadow: none; }
+.ay-harf svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ay-profil-ic .fld label { font-size: 12.5px; }
+.ay-profil-ic .fld input { min-height: 44px; padding: 8px 12px; }
