@@ -141,6 +141,33 @@
     }).catch(function () { durumYaz(m('gb-m-hata'), 'hata'); }).then(function () { gonder.disabled = false; });
   });
 
+  /* ---------- Ana sayfanın tamamı: telefonun içinde yavaşça kayar (2026-12-09) ----------
+     Hareket azaltma açıksa kaymaz (elle kaydırılır). Görünür olduğunda başlar; dokunma, tekerlek ya da klavyeyle durur.
+     Sona gelince kısa bekleyip başa döner. */
+  (function () {
+    var ek = document.getElementById('kayan-ekran');
+    if (!ek || !window.requestAnimationFrame) return;
+    var azalt = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (azalt) return;
+    var durdu = false, gorunur = false, son = 0, bekle = 1200, konum = 0, HIZ = 0.045; // piksel / ms
+    function dur() { durdu = true; }
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (o) { ek.addEventListener(o, dur, { passive: true }); });
+    function adim(t) {
+      if (durdu) return;
+      var dt = son ? Math.min(t - son, 50) : 0; son = t;
+      if (gorunur) {
+        var en = ek.scrollHeight - ek.clientHeight;
+        if (bekle > 0) bekle -= dt;
+        else if (konum >= en) { konum = 0; ek.scrollTop = 0; bekle = 1800; }
+        else { konum = Math.min(en, konum + dt * HIZ); ek.scrollTop = konum; if (konum >= en) bekle = 2200; }
+      }
+      requestAnimationFrame(adim);
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (g) { gorunur = g[0].isIntersecting; }, { threshold: 0.3 }).observe(ek);
+    else gorunur = true;
+    requestAnimationFrame(adim);
+  })();
+
   /* ---------- servis çalışanı: tanıtım sayfası ve uygulama internetsiz de açılsın ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

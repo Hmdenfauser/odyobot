@@ -316,3 +316,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .cerez-onay-d { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cerez-onay-d .btn { min-height: 46px; border-radius: 14px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; background: var(--t-yuzey-2); color: var(--t-yazi); border: 1px solid var(--t-cizgi); }
 .cerez-onay-d .btn:focus-visible, .cerez-onay .linkbtn:focus-visible { outline: 3px solid var(--t-ana); outline-offset: 2px; }
+
+/* Ana sayfanın tamamı (2026-12-09): uzun ekran görüntüsü telefonun içinde kaydırılır.
+   tanitim.js hareket azaltma kapalıysa yavaşça kendiliğinden kaydırır; dokununca/tekerlekle durur. */
+.kayan-ekran { height: 100%; overflow-y: auto; border-radius: 30px; scrollbar-width: none; }
+.kayan-ekran::-webkit-scrollbar { display: none; }
+.kayan-ekran:focus-visible { outline: 3px solid var(--t-ana); outline-offset: 3px; }
+.telefon-kayan .kayan-ekran img { height: auto; border-radius: 0; display: block; }
+.kayan-not { margin-top: 14px; font-size: 14px; color: var(--t-soluk); }
