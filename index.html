@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://*.doubleclick.net https://www.google.com https://www.googletagservices.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://*.googlesyndication.com https://*.adtrafficquality.google https://*.doubleclick.net https://www.google.com; frame-src https://*.doubleclick.net https://*.googlesyndication.com https://www.google.com https://*.adtrafficquality.google; base-uri 'self'; form-action 'self';">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OdyoBOT · Odyoloji öğrencileri ve klinisyenler için eğitim uygulaması</title>
-<meta name="description" content="Ders notları, dokunulabilir şemalar, 3D kulak modelleri, ses benzetimleri, vaka kaydı ve maskeleme asistanı. Odyoloji için Türkçe ve ücretsiz eğitim uygulaması.">
+<meta name="description" content="Ders notları, dokunulabilir şemalar, 3D kulak modelleri, sanal hasta, odyogram ve ABR alıştırmaları, soru bankası, vaka kaydı ve maskeleme asistanı. Odyoloji için Türkçe ve ücretsiz eğitim uygulaması.">
 <!-- Google AdSense site doğrulaması (2026-12-04). Reklam betiği burada YÜKLENMEZ; yalnızca onaydan sonra gelir.js yükler. -->
 <meta name="google-adsense-account" content="ca-pub-9894139104086123">
 <link rel="canonical" href="https://odyobot.com/">
@@ -19,7 +19,7 @@
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://odyobot.com/">
 <meta property="og:title" content="OdyoBOT · Odyoloji bilgisi her an cebinde">
-<meta property="og:description" content="Ders notları, şemalar, 3D kulak modelleri, ses benzetimleri, vaka kaydı ve maskeleme asistanı. Türkçe ve ücretsiz.">
+<meta property="og:description" content="Ders notları, şemalar, 3D kulak modelleri, sanal hasta, alıştırmalar, vaka kaydı ve maskeleme asistanı. Türkçe ve ücretsiz.">
 <meta property="og:image" content="https://odyobot.com/images/tanitim/paylasim.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -33,7 +33,7 @@
 <script src="tanitim-yonlen.js"></script>
 <link rel="stylesheet" href="tanitim.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"OdyoBOT","url":"https://odyobot.com/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android","inLanguage":"tr","description":"Odyoloji öğrencileri ve klinisyenler için ders notları, şemalar, 3D modeller, vaka kaydı ve maskeleme asistanı.","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"OdyoBOT","url":"https://odyobot.com/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android","inLanguage":"tr","description":"Odyoloji öğrencileri ve klinisyenler için ders notları, şemalar, 3D modeller, sanal hasta, alıştırmalar, soru bankası, vaka kaydı ve maskeleme asistanı.","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
 </script>
 </head>
 <body>
@@ -63,7 +63,7 @@
       <div class="giris-yazi">
         <p class="rozet"><span class="nokta" aria-hidden="true"></span><span data-k="tn.giris.rozet">Odyoloji öğrencileri ve klinisyenler için</span></p>
         <h1 data-k="tn.giris.baslik">Odyoloji bilgisi her an cebinde</h1>
-        <p class="giris-alt" data-k="tn.giris.alt">Ders notları, dokunulabilir şemalar, 3D kulak modelleri, ses benzetimleri, vaka kaydı ve maskeleme asistanı tek uygulamada. Türkçe ve ücretsiz.</p>
+        <p class="giris-alt" data-k="tn.giris.alt">Ders notları, dokunulabilir şemalar, 3D kulak modelleri, sanal hasta ve alıştırmalar, vaka kaydı ve maskeleme asistanı tek uygulamada. Türkçe ve ücretsiz.</p>
         <div class="dugmeler">
           <a class="dugme dugme-ana" href="uygulama.html"><span data-k="tn.giris.ac">Uygulamayı aç</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="dugme dugme-ikinci" href="#kurulum" data-k="tn.giris.kur">Telefona nasıl eklenir?</a>
@@ -77,7 +77,7 @@
       </div>
       <div class="giris-gorsel" aria-hidden="true">
         <div class="telefon telefon-arka"><img src="images/tanitim/vaka-koyu.jpg" alt="" width="600" height="1298" fetchpriority="low"></div>
-        <div class="telefon telefon-on"><img src="images/tanitim/ana.jpg" alt="" width="600" height="1290" fetchpriority="high"></div>
+        <div class="telefon telefon-on"><img src="images/tanitim/ana.jpg" alt="" width="600" height="1298" fetchpriority="high"></div>
         <div class="yuzen yuzen-1"><b>PTA</b><span>36,7 dB HL</span></div>
         <div class="yuzen yuzen-2"><span class="y-isaret y-sag" aria-hidden="true"></span><span class="y-isaret y-sol" aria-hidden="true"></span><span>Sağ · Sol</span></div>
       </div>
@@ -89,7 +89,7 @@
     <div class="kap rakam-izgara">
       <div><b data-k="tn.rakam.1s">18</b><span data-k="tn.rakam.1">ders notu</span></div>
       <div><b data-k="tn.rakam.2s">112</b><span data-k="tn.rakam.2">temel terim</span></div>
-      <div><b data-k="tn.rakam.3s">4</b><span data-k="tn.rakam.3">3D model</span></div>
+      <div><b data-k="tn.rakam.3s">14</b><span data-k="tn.rakam.3">ses laboratuvarı aracı</span></div>
       <div><b data-k="tn.rakam.4s">13</b><span data-k="tn.rakam.4">vestibüler manevra</span></div>
     </div>
   </section>
@@ -114,6 +114,16 @@
           <p data-k="tn.oz.2">Vakandaki maskeleme kararlarını ve akustik refleks örüntüsünü adım adım gösterir. Kuralları sabittir, tanı koymaz.</p>
         </article>
         <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5.2 5.5-5.2s4.9 1.9 5.5 5.2"/><rect x="14.5" y="4" width="6.5" height="6.5" rx="1.5"/><path d="M16.5 7.2h2.5"/></svg></span>
+          <h3 data-k="tn.oz.9b">Sanal hasta</h3>
+          <p data-k="tn.oz.9">Sanal odyometreyle kurgusal hastanın eşiklerini bul, gerekince maskele, sonucunu kontrol et. Kabin modunda iki kanallı panel ve özel testler de var.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><circle cx="8" cy="9" r="1.6"/><path d="M11 11.5l2 2M13 11.5l-2 2"/><path d="M15.5 15.5l3-3M17 9.5h3"/></svg></span>
+          <h3 data-k="tn.oz.10b">Alıştırmalar</h3>
+          <p data-k="tn.oz.10">Odyogram okuma, ABR dalgası işaretleme ve soru bankası; konuşma odyometrisi için SD / SRT hesaplayıcı.</p>
+        </article>
+        <article class="kart">
           <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.2l3.6-1 3 15.5-3.6 1z"/></svg></span>
           <h3 data-k="tn.oz.3b">Kütüphane</h3>
           <p data-k="tn.oz.3">Konulara ayrılmış ders notları; işitme yolağı, refleks arkı, yenidoğan taraması ve VOR şemaları; işitme cihazları ve implantlar.</p>
@@ -126,7 +136,7 @@
         <article class="kart">
           <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h2l2-5 3 10 3-14 3 12 2-3h3"/></svg></span>
           <h3 data-k="tn.oz.5b">Ses laboratuvarı</h3>
-          <p data-k="tn.oz.5">Sesin kulaktaki yolculuğu, Corti organı, kristallerin kanalda kayması, kırınım ve "Hasta nasıl duyar?" ses benzetimleri.</p>
+          <p data-k="tn.oz.5">Sesin kulaktaki yolculuğu, Corti organı, timpanometri, vestibüler testler, ABR uyaranları, ses düzeyi ölçer, kendi işitme testin ve "Hasta nasıl duyar?" benzetimleri.</p>
         </article>
         <article class="kart">
           <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/><path d="M8.5 11a2 2 0 1 1 2.6 1.9c-.6.2-1.1.7-1.1 1.3M10 17h.01"/></svg></span>
@@ -137,6 +147,16 @@
           <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M17 9l3 3 2-3"/></svg></span>
           <h3 data-k="tn.oz.7b">Vestibüler manevralar</h3>
           <p data-k="tn.oz.7">Dix-Hallpike'tan Gufoni'ye BPPV test ve tedavi manevraları, animasyonlu ve adım adım.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M6.5 9h5M6.5 12.5h3"/><circle cx="16" cy="11" r="2.2"/><path d="M8 20h8"/></svg></span>
+          <h3 data-k="tn.oz.11b">Klinik cihazlar</h3>
+          <p data-k="tn.oz.11">Odyometre, immitansmetre, OAE, ABR ve vestibüler cihazlardan örnekler: ne işe yararlar, hangi testleri yaparlar.</p>
+        </article>
+        <article class="kart">
+          <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span>
+          <h3 data-k="tn.oz.12b">Sana göre</h3>
+          <p data-k="tn.oz.12">Açık ya da koyu görünüm, renk teması ve arka plan deseni. Ana sayfadaki raflara sık kullandığın araçları ve notları koy.</p>
         </article>
         <article class="kart">
           <span class="kart-simge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2.5h-6V13"/></svg></span>
@@ -154,11 +174,11 @@
         <div class="ayrinti-yazi">
           <p class="ust-yazi" data-k="tn.a1.ust">Vaka kaydı</p>
           <h2 data-k="tn.a1.baslik">Odyogramın saniyeler içinde hazır</h2>
-          <p data-k="tn.a1.metin">Eşikleri frekans tablosuna gir; odyogram, ortalamalar ve kayıp tipi sen yazarken güncellenir. Kayıtların yalnızca kendi cihazında saklanır.</p>
+          <p data-k="tn.a1.metin">Eşikleri frekans tablosuna gir ya da odyograma dokunarak işaretle; odyogram, ortalamalar ve kayıp tipi sen yazarken güncellenir. Kayıtların varsayılan olarak yalnızca kendi cihazında saklanır.</p>
           <ul class="liste">
             <li data-k="tn.a1.l1">Sağ kırmızı, sol mavi; maskeli ve yanıt yok sembolleri</li>
             <li data-k="tn.a1.l2">Otomatik saf ses ortalaması, derece ve kayıp tipi</li>
-            <li data-k="tn.a1.l3">JPEG ya da PDF çıktı, yedekleme ve tablo dışa aktarma</li>
+            <li data-k="tn.a1.l3">Timpanometri, refleks, OAE ve ABR; favori vakalar, JPEG/PDF çıktı ve yedekleme</li>
           </ul>
         </div>
         <div class="ayrinti-gorsel"><div class="telefon"><img src="images/tanitim/vaka.jpg" alt="Vakalarım: örnek bir vakanın odyogramı" width="600" height="1298" loading="lazy" decoding="async"></div></div>
@@ -178,6 +198,22 @@
       </div>
       <div class="ayrinti">
         <div class="ayrinti-yazi">
+          <p class="ust-yazi" data-k="tn.a5.ust">Pratik yap</p>
+          <h2 data-k="tn.a5.baslik">Gerçek hastadan önce burada dene</h2>
+          <p data-k="tn.a5.metin">Sanal hastada tonu verir, yanıta göre şiddeti değiştirir, eşiği bulursun; gerekiyorsa karşı kulağı maskelersin. Alıştırmalarda odyogram okur, ABR dalgalarını işaretler, soru çözersin.</p>
+          <ul class="liste">
+            <li data-k="tn.a5.l1">Kurgusal vakalar; sonucun cevap anahtarıyla karşılaştırılır</li>
+            <li data-k="tn.a5.l2">Odyogram tipi ve derecesi, maskeleme noktaları, I / III / V dalgaları</li>
+            <li data-k="tn.a5.l3">Yanlış yaptığın sorular tekrar listesine düşer</li>
+          </ul>
+        </div>
+        <div class="ayrinti-gorsel ikili">
+          <div class="telefon"><img src="images/tanitim/sanal.jpg" alt="Sanal hasta: sanal odyometre" width="600" height="1298" loading="lazy" decoding="async"></div>
+          <div class="telefon"><img src="images/tanitim/alistirma.jpg" alt="Odyogram okuma alıştırması" width="600" height="1298" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+      <div class="ayrinti ters">
+        <div class="ayrinti-yazi">
           <p class="ust-yazi" data-k="tn.a3.ust">Görerek ve duyarak öğren</p>
           <h2 data-k="tn.a3.baslik">Kulağı döndür, hastanın duyduğunu dinle</h2>
           <p data-k="tn.a3.metin">3D modellerde bir yapıya dokunduğunda adını ve görevini görürsün. Ses laboratuvarında koklear implantlı ya da işitme cihazı kullanan bir hastanın sesi nasıl duyabileceğini dinleyebilirsin.</p>
@@ -192,13 +228,13 @@
           <div class="telefon"><img src="images/tanitim/duyum.jpg" alt="Ses laboratuvarı: Hasta nasıl duyar?" width="600" height="1298" loading="lazy" decoding="async"></div>
         </div>
       </div>
-      <div class="ayrinti ters">
+      <div class="ayrinti">
         <div class="ayrinti-yazi">
           <p class="ust-yazi" data-k="tn.a4.ust">Kütüphane</p>
           <h2 data-k="tn.a4.baslik">Ders notların ve şemaların tek yerde</h2>
           <p data-k="tn.a4.metin">Şemalardaki her basamağa dokunduğunda konumunu, işlevini ve klinik notunu görürsün. Sözlükte terimleri kartlarla çalışırsın.</p>
           <ul class="liste">
-            <li data-k="tn.a4.l1">İşitme yolağı, refleks arkı, yenidoğan taraması, işitsel hafıza ve VOR</li>
+            <li data-k="tn.a4.l1">İşitme yolağı, refleks arkı, yenidoğan taraması, işitsel hafıza ve VOR; vestibüler manevralar ve klinik cihazlar</li>
             <li data-k="tn.a4.l2">Notlar, cihazlar ve şemalar arasında arama</li>
             <li data-k="tn.a4.l3">Her içerikte kendi kaynağınla doğrulama hatırlatması</li>
           </ul>

@@ -1389,7 +1389,8 @@
       var slK = t.split('/')[1]; slK = slK === 'isitme' || slK === 'denge' || slK === 'dagilma' || slK === 'kupula' || slK === 'duyum' || slK === 'olcer' || slK === 'test' || slK === 'gelisim' || slK === 'timpan' || slK === 'vestibuler' || slK === 'sanalhasta' || slK === 'abr' || slK === 'corti' || slK === 'ampulla' ? slK : null;
       if (slK && oncekiHash.split('/')[0] !== 'seslab') slSecimdenGeldi = false; else if (slK && oncekiHash === 'seslab') slSecimdenGeldi = true;
       if (!slK && t !== 'seslab') { ham = 'seslab'; adresDegistir('#seslab'); }
-      t = 'seslab'; setTimeout(function () { slKipGoster(slK); }, 0);
+      // İlk açılışta (sayfa yenilenince) app.js'ten sonra gelen dosyalar (ör. sanal.js, maskeleme-kural.js) henüz yüklenmemiş olabilir: hepsi yüklenince çiz.
+      t = 'seslab'; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { slKipGoster(slK); }); else setTimeout(function () { slKipGoster(slK); }, 0);
     }
     else if (gorunen === 'seslab' && !duyuru) { if (sl) sl.durdur(); if (slG) slG.durdur(); if (slB) slB.durdur(); if (slO) slO.durdur(); if (slKT) slKT.durdur(); if (slKP) slKP.durdur(); if (slE) slE.durdur(); if (slT) slT.durdur(); if (slV) slV.durdur(); if (slS) slS.durdur(); if (slD) slD.durdur(); if (slC) slC.durdur(); if (slA) slA.durdur(); }
     // Derin bağlantılar: işini yapıp adresi sade hâline çevirir (geri tuşu bir önceki sayfaya döner).
