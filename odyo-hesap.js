@@ -192,7 +192,16 @@
     return t + ', ' + (sonuc.derece.sira ? sonuc.dereceMetni : 'ortalama normal') + ek;
   }
 
+  function karsilastir(a, b, frekanslar) {
+    return frekanslar.filter(function (f) { return a[f] || b[f]; })
+      .map(function (f) {
+        var x = a[f], y = b[f];
+        return { f:f, a:x, b:y, fark:x && y && !x.nr && !y.nr ? y.db - x.db : null };
+      });
+  }
+
   var api = {
+    karsilastir: karsilastir,
     ESIK_TABLOSU: ESIK_TABLOSU, ABG_ESIGI: ABG_ESIGI, PTA_FREKANSLARI: PTA_FREKANSLARI,
     pta: pta, derece: derece, normalMi: normalMi, tip: tip, degerlendir: degerlendir,
     sayiYaz: sayiYaz, ptaMetni: ptaMetni, kisaOzet: kisaOzet,

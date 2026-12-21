@@ -1852,6 +1852,22 @@
 
       <!-- Liste görünümü -->
       <div class="stack vk-liste-ekran" id="v-liste-ekran">
+        <details class="vk-kars" id="v-kars">
+          <summary><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 3v25h25M7 10l7 5 7-7 7 3"/><path stroke-dasharray="3 2" d="M7 17l7 5 7-4 7 6"/></svg>Odyogramları karşılaştır</summary>
+          <div class="vk-kars-ic">
+            <p id="vk-kilavuz" class="meta"></p>
+            <button type="button" class="linkbtn" id="vk-ornek">Örnekle dene</button>
+            <div id="vk-kayitlar">
+              <label>A · Referans<select id="vk-a"></select></label>
+              <label>B · Karşılaştırılan<select id="vk-b"></select></label>
+            </div>
+            <div class="vk-secimler">
+              <select aria-label="Kulak" id="vk-taraf"><option value="sag">Sağ kulak</option><option value="sol">Sol kulak</option></select>
+              <select aria-label="İletim yolu" id="vk-yol"><option value="hava">Hava yolu</option><option value="kemik">Kemik yolu</option></select>
+            </div>
+            <div id="vk-fark" aria-live="polite"></div>
+          </div>
+        </details>
         <div class="hatirlatma" id="v-hatirlatma" role="status" hidden>
           <span id="v-hatirlatma-metin"></span>
           <button class="linkbtn" type="button" id="v-hatirlatma-kapat">Kapat</button>

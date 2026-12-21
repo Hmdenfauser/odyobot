@@ -1077,7 +1077,115 @@
     }
     k.replaceChildren(tus(false, BM('suzTumu') + ' (' + vakalar.length + ')'), tus(true, BM('suzFav') + ' (' + favSay + ')'));
   }
+  // Karşılaştırma, kayıtları değiştirmeyen bir liste görünümüdür.
+  var karsPanel = $('v-kars'), ornekAcik = false;
+  var secA = $('vk-a'), secB = $('vk-b');
+  function ornekYol(degerler) {
+    var sonuc = {};
+    degerler.forEach(function (db, i) { sonuc[ANA_FREKANSLAR[i]] = { db: db }; });
+    return sonuc;
+  }
+  function karsHazirla() {
+    if (!karsPanel.open) return;
+    var az = vakalar.length < 2;
+    $('vk-ornek').hidden = az;
+    $('vk-ornek').textContent = ornekAcik ? 'Kayıtlarıma dön' : 'Örnekle dene';
+    $('vk-kayitlar').hidden = az || ornekAcik;
+    $('vk-kilavuz').textContent = az || ornekAcik
+      ? 'Örnek ölçümler · A ilk, B ikinci ölçüm. Bu veriler kaydedilmez.' + (az ? ' Kendi ölçümlerini karşılaştırmak için iki kayıt gerekir.' : '')
+      : 'Aynı kişiye ait iki ayrı ölçüm seç. Tarihleri ve ölçüm koşullarını kontrol et.';
+    [secA, secB].forEach(function (sec) {
+      var once = sec.value;
+      sec.replaceChildren(h('option', { value: '', text: 'Kayıt seç' }));
+      vakalar.forEach(function (v,i) {
+        sec.appendChild(h('option', { value: v.id, text: (i+1) + '. ' + v.kimlik + ' · ' + (v.tarih || 'Tarihsiz') }));
+      });
+      sec.value = once;
+      if (sec.selectedIndex < 0) sec.selectedIndex = 0;
+    });
+    karsCiz();
+  }
+  function karsGrafik(satirlar) {
+    var svg = s('svg', { viewBox: '0 0 340 250', 'aria-hidden': 'true' });
+    function x(f) { return 38 + 46 * Math.log2(f / 125); }
+    function y(db) { return 26 + (db - DB_EN_AZ) * 1.6; }
+    function etiket(px, py, metin) {
+      svg.appendChild(s('text', { x:px, y:py, fill:'currentColor', 'text-anchor':'middle', 'font-size':12, text:metin }));
+    }
+    etiket(13,14,'dB');
+    for (var db = DB_EN_AZ; db <= DB_EN_COK; db += 10) {
+      svg.appendChild(s('path',{ d:'M38 '+y(db)+'h276', stroke:'var(--line)' }));
+      etiket(14,y(db)+4,db);
+    }
+    ANA_FREKANSLAR.forEach(function (f) {
+      svg.appendChild(s('path',{ d:'M'+x(f)+' 26v208', stroke:'var(--line)' }));
+      etiket(x(f),14,f);
+    });
+    ['a','b'].forEach(function (ad) {
+      var ilk = ad === 'a', renk = ilk ? 'var(--accent)' : 'var(--vk-ikinci)';
+      var once = null, grup = s('g',{ stroke:renk, 'stroke-width':2.4, fill:'none' });
+      satirlar.forEach(function (r) {
+        var e = r[ad];
+        if (!e || e.nr) { once = null; return; }
+        // Atlanan ana frekansların üzerinden çizgi geçirme.
+        if (once && ANA_FREKANSLAR.some(function (f) { return f > once.f && f < r.f; })) once = null;
+        var px = x(r.f), py = y(e.db);
+        if (once) grup.appendChild(s('line',{x1:once.x,y1:once.y,x2:px,y2:py,'stroke-dasharray':ilk?'6 4':'none'}));
+        grup.appendChild(ilk ? s('circle',{cx:px,cy:py,r:5}) : s('rect',{x:px-3,y:py-3,width:6,height:6,fill:renk,stroke:'none'}));
+        once = {x:px,y:py,f:r.f};
+      });
+      svg.appendChild(grup);
+    });
+    return svg;
+  }
+  function karsCiz() {
+    var kutu = $('vk-fark'), taraf = $('vk-taraf').value, yol = $('vk-yol').value;
+    kutu.replaceChildren();
+    var a, b;
+    if (ornekAcik || vakalar.length < 2) {
+      var ek = (taraf === 'sol' ? 5 : 0) - (yol === 'kemik' ? 10 : 0);
+      a = ornekYol([20,25,25,30,40,55,45].map(function (d) { return d+ek; }));
+      b = ornekYol([20,20,30,35,55,70,60].map(function (d) { return d+ek; }));
+      if (yol === 'kemik') { delete a[125]; delete b[125]; delete a[8000]; delete b[8000]; }
+      else { b[8000] = {db:100, nr:true}; delete b[125]; }
+    } else {
+      var va = vakalar.find(function (v) { return v.id === secA.value; });
+      var vb = vakalar.find(function (v) { return v.id === secB.value; });
+      if (!va || !vb) return;
+      if (va === vb) { kutu.textContent = 'İki farklı kayıt seç.'; return; }
+      a = va.esik[taraf][yol]; b = vb.esik[taraf][yol];
+    }
+    var satirlar = Hesap.karsilastir(a,b,TUM_FREKANSLAR);
+    if (!satirlar.length) { kutu.textContent = 'Bu kulak ve yol için ölçüm yok.'; return; }
+    var ortak = satirlar.filter(function (r) { return r.fark != null; });
+    var en = ortak.reduce(function (m,r) { return Math.max(m, Math.abs(r.fark)); }, 0);
+    var bilgi = !ortak.length ? 'Karşılaştırılabilir ortak eşik yok.' : ortak.length + ' ortak frekans · ' +
+      (en ? 'En büyük mutlak fark ' + en + ' dB' : 'Eşikler aynı');
+    kutu.appendChild(h('p',{class:'vk-oz',text:bilgi}));
+    kutu.appendChild(h('div',{class:'vk-lejant'},[h('span',{text:'○ A · Kesikli'}),h('span',{text:'■ B · Düz'})]));
+    kutu.appendChild(karsGrafik(satirlar));
+    var tablo = h('table',{'aria-label':'Frekansa göre eşikler ve fark'});
+    var bas = tablo.createTHead().insertRow();
+    ['Hz','A','B','B − A'].forEach(function (ad) { bas.appendChild(h('th',{scope:'col',text:ad})); });
+    var govde = tablo.createTBody();
+    function yaz(e) { return e ? e.db + (e.nr ? ' NR' : '') + (e.maskeli ? ' M' : '') : '—'; }
+    satirlar.forEach(function (r) {
+      var tr = govde.insertRow();
+      tr.appendChild(h('th',{scope:'row',text:r.f}));
+      tr.insertCell().textContent = yaz(r.a);
+      tr.insertCell().textContent = yaz(r.b);
+      tr.insertCell().textContent = r.fark == null ? '—' : (r.fark > 0 ? '+' : '') + r.fark;
+      if (en && Math.abs(r.fark) === en) tr.className = 'vk-en';
+    });
+    kutu.appendChild(tablo);
+    kutu.appendChild(h('p',{class:'meta',text:'Eşikler dB HL, fark dB. + daha yüksek, − daha düşük eşik. M maskeli ölçüm, NR yanıt yok. Eksik veya NR olan ölçümlerde fark hesaplanmaz. Fark tek başına klinik değişim göstermez.'}));
+  }
+  karsPanel.addEventListener('toggle', karsHazirla);
+  karsPanel.addEventListener('change', karsCiz);
+  $('vk-ornek').addEventListener('click', function () { ornekAcik = !ornekAcik; karsHazirla(); });
+
   function listeCiz() {
+    karsHazirla();
     var box = $('v-liste');
     $('v-sayi').textContent = vakalar.length ? vakalar.length + ' vaka' : '';
     ustCiz();
