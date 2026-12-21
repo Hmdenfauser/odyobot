@@ -2128,3 +2128,28 @@ button.kart-yildiz:focus-visible { outline: 3px solid var(--accent); outline-off
   border-radius: 8px;
   line-height: 1.5;
 }
+
+/* Ana sayfa ve kütüphane */
+.ana-pratik {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:16px 18px; border-radius:20px; color:#fff; text-decoration:none;
+  background:radial-gradient(ellipse at right top,#138a96,transparent 70%),linear-gradient(120deg,#103e75,#125e9a);
+  box-shadow:0 6px 14px #0e406621;
+}
+.ana-pratik small { color:#aff6f3; font:700 11px var(--font-body); letter-spacing:1.4px }
+.ana-pratik strong { display:block; font:700 25px/1.25 var(--font-display); margin:3px 0 }
+.ana-pratik span span { font-size:14px }
+.ana-pratik svg { width:31%; max-width:112px; transform:rotate(5deg); flex:none }
+.ana-pratik:hover svg { transform:none }
+#ana-duyuru:has(.ds-bos) { display:none }
+.raf-kitap { width:114px }
+.raf-kitap-ad { font-size:12px; text-wrap:balance }
+#kp-filtre { display:grid; grid-template-columns:repeat(3,1fr); gap:7px }
+#kp-filtre button {
+  border:1px solid var(--line); border-radius:13px; background:var(--surface); color:var(--ink);
+  font:600 14px var(--font-body); padding:8px 3px; min-height:42px; cursor:pointer;
+}
+#kp-filtre button[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent) }
+#kutuphane .kp-kartlar [hidden] { display:none }
+@media(min-width:720px) { #kp-filtre { grid-template-columns:repeat(6,1fr) } }
+body:has(#anasayfa[hidden]) #hp-ipucu { display:none }

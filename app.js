@@ -1583,13 +1583,13 @@
   (function () {
     var kullandi = yerelOku('odybot:hpKullandi'), n = +(yerelOku('odybot:hpIpucu') || 0);
     if (kullandi || n >= 3) return;
-    try { localStorage.setItem('odybot:hpIpucu', String(n + 1)); } catch (e) {}
     setTimeout(function () {
-      if (hpAcik) return;
+      if (hpAcik || gorunen !== 'anasayfa' || yerelOku('odybot:hpKullandi')) return;
+      try { localStorage.setItem('odybot:hpIpucu', String(n + 1)); } catch (e) {}
       hpBot.classList.add('nefes');
       $('hp-ipucu').hidden = false;
       requestAnimationFrame(function () { $('hp-ipucu').classList.add('acik'); });
-      setTimeout(hpIpucuKapat, 6000);
+      setTimeout(hpIpucuKapat, 3000);
     }, 1500);
   })();
   window.addEventListener('odyo:vakalar', function () { if (gorunen === 'anasayfa') anaCiz(); });
@@ -2706,6 +2706,38 @@
   var KP_SAKLA = 'odybot:kutuphaneSira';
   var kpKap = document.querySelector('#kutuphane .kp-kartlar');
   var kpVars = kpKap ? Array.prototype.map.call(kpKap.querySelectorAll(':scope > a.sl-secim-kart'), function (a) { return a.getAttribute('href'); }) : [];
+  // Kartlar aynı kapta kalır, yönetici sırası filtre içinde de korunur.
+  var kpGruplar = {
+    'Tümü': [],
+    'Öğren': ['#notlar', '#depo/sema', '#sozluk'],
+    'Keşfet': ['#3d', '#seslab'],
+    'Pratik yap': ['#manevralar', '#odyoalistirma', '#abralistirma', '#sorubankasi'],
+    'Hesapla': ['#sdsrt'],
+    'Cihazlar': ['#depo/isitme', '#depo/implant', '#klinikcihaz']
+  };
+  var kpSecim = 'Tümü';
+  function kpFiltrele() {
+    var butonlar = $('kp-filtre').querySelectorAll('button');
+    butonlar.forEach(function (b) {
+      var adresler = kpGruplar[b.textContent];
+      b.hidden = !ozYonetici() && adresler.length > 0 && adresler.every(ozGizli);
+      if (b.hidden && kpSecim === b.textContent) kpSecim = 'Tümü';
+    });
+    butonlar.forEach(function (b) { b.setAttribute('aria-pressed', String(b.textContent === kpSecim)); });
+    kpKap.querySelectorAll(':scope > a.sl-secim-kart').forEach(function (a) {
+      a.hidden = kpSecim !== 'Tümü' && kpGruplar[kpSecim].indexOf(a.getAttribute('href')) < 0;
+    });
+  }
+  if (kpKap && $('kp-filtre')) {
+    Object.keys(kpGruplar).forEach(function (ad) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = ad;
+      b.addEventListener('click', function () { kpSecim = ad; kpFiltrele(); });
+      $('kp-filtre').appendChild(b);
+    });
+    kpFiltrele();
+    window.addEventListener('odyo:ozellik-gizli', kpFiltrele);
+  }
   function kpUygula(sira) {
     if (!kpKap) return;
     var hepsi = {}; Array.prototype.forEach.call(kpKap.querySelectorAll(':scope > a.sl-secim-kart'), function (a) { hepsi[a.getAttribute('href')] = a; });

@@ -67,7 +67,7 @@
         <!-- 2. Arama: ders notları, cihazlar, şemalar ve sözlük (app.js, internetsiz) -->
         <div class="ara-kutu" role="search">
           <svg class="ara-simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/></svg>
-          <input id="ana-ara" type="search" autocomplete="off" aria-label="Not, cihaz, şema veya terim ara" placeholder="Not, cihaz, şema veya terim ara" aria-controls="ana-ara-sonuc">
+          <input id="ana-ara" type="search" autocomplete="off" aria-label="Not, cihaz, şema veya terim ara" placeholder="Not, araç veya terim ara" aria-controls="ana-ara-sonuc">
         </div>
       </header>
       <div class="ara-sonuc" id="ana-ara-sonuc" aria-live="polite" hidden></div>
@@ -84,6 +84,15 @@
         </div>
       </details>
 
+      <a href="#seslab/sanalhasta" class="ana-pratik">
+        <span><small>ODYOMETRİ PRATİĞİ</small><strong>Sanal hasta</strong><span>Eşikleri bul, odyogramı çiz.</span></span>
+        <svg aria-hidden="true" viewBox="0 0 112 82" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="2" width="108" height="78" rx="10" fill="#fff" stroke="none"/>
+          <path d="M16 9v64M36 9v64M56 9v64M76 9v64M96 9v64M9 16h94M9 32h94M9 48h94M9 64h94" stroke="#d4dfed" stroke-width="1"/>
+          <g stroke="#c33a47" fill="white"><path d="M16 24L36 16L56 24L76 40L96 32" fill="none"/><circle cx="16" cy="24" r="4"/><circle cx="36" cy="16" r="4"/><circle cx="56" cy="24" r="4"/><circle cx="76" cy="40" r="4"/><circle cx="96" cy="32" r="4"/></g>
+          <path d="M16 40L36 32L56 40L76 64L96 56M12 36l8 8m0-8l-8 8M32 28l8 8m0-8l-8 8M52 36l8 8m0-8l-8 8M72 60l8 8m0-8l-8 8M92 52l8 8m0-8l-8 8" stroke="#1961bd"/>
+        </svg>
+      </a>
       <!-- Ana sayfa rafları (raf.js): üç serbest raf; her biri Kaldığın yerden / Araçlarım / Ders notları / Gösterme (Ayarlar → Ana sayfa rafları). -->
       <div class="stack" id="ana-raflar" hidden></div>
       <!-- Özellikleri gizle listesinde sayfası olmayan özelliklerin adları (app.js → ozellikler) -->
@@ -530,6 +539,7 @@
   <section id="kutuphane" data-tab hidden>
     <div class="stack">
       <h2 data-k="kutuphane.baslik">Kütüphane</h2>
+      <div id="kp-filtre" role="group" aria-label="Kütüphane kategorileri"></div>
       <div class="sl-secim kp-kartlar">
         <a class="sl-secim-kart kp-k-notlar" href="#notlar"><span class="sl-secim-ik" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2V4z"/><path d="M6 18a2 2 0 0 1 2-2h10"/><path d="M10 8h5"/></svg></span><span class="sl-secim-yazi"><strong data-k="kutuphane.notlar.ad">Ders notları</strong><span data-k="kutuphane.notlar.alt">Konu gruplarında, favoriler</span></span><span class="sl-secim-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>
         <a class="sl-secim-kart kp-k-sema" href="#depo/sema"><span class="sl-secim-ik" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg></span><span class="sl-secim-yazi"><strong data-k="kutuphane.sema.ad">Şemalar</strong><span data-k="kutuphane.sema.alt">İşitme yolağı, refleks arkı, yenidoğan taraması, işitsel hafıza</span></span><span class="sl-secim-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a>

@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   var SAKLA = 'odybot:anaRaf', VARS_SAKLA = 'odybot:anaRafVarsayilan';
-  var KOD_VARS = { raflar: ['son', 'arac', 'not'], araclar: ['#odyodetect', '#sdsrt'] };
+  var KOD_VARS = { raflar: ['son', 'arac', 'not'], araclar: ['#odyodetect', '#sdsrt', '#odyoalistirma', '#sorubankasi'] };
   var TURLER = ['son', 'arac', 'not', 'fav', 'yok'], RAF_SAYI = 3, GEZ = 'odybot:sonGezilen', GEZ_EN_COK = 10;
   var NS = 'http://www.w3.org/2000/svg';
   var SVG_VAKA = '<svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 9l4 5 3-3 4 5"/><path d="M17 3v6M14 6h6"/></svg>';
@@ -106,7 +106,7 @@
   }
   function aracKarti(x) {
     return h('a', { 'class': 'raf-oge raf-arac ' + x.sinif, href: x.git }, [
-      h('span', { 'class': 'raf-ik', 'aria-hidden': 'true', html: x.ik }), h('span', { 'class': 'raf-ad', text: x.ad })]);
+      h('span', { 'class': 'raf-ik', 'aria-hidden': 'true', html: x.ik }), h('span', { 'class': 'raf-ad', text: x.ad === 'Odyogram okuma alıştırması' ? 'Odyogram okuma' : x.ad })]);
   }
   function notKarti(n, i, fav) {
     return h('a', { 'class': 'raf-oge raf-kitap k' + (i % 5), href: '#not/' + encodeURIComponent(n.key) }, [
