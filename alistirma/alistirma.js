@@ -269,7 +269,46 @@
      ===================================================================== */
   var SB_SAKLA = 'odybot:soruBankasi';
   var SB = { kat: '', q: null, secildi: null, tekrarMod: false, oturum: { d: 0, y: 0 }, silEmin: false, ekMesaj: '' };
-  function sbDurum() { var o = oku(SB_SAKLA, {}); return { t: o.t || 0, d: o.d || 0, tekrar: Array.isArray(o.tekrar) ? o.tekrar : [] }; }
+  function sbGun() {
+    var tarih = new Date();
+    return [tarih.getFullYear(), tarih.getMonth()+1, tarih.getDate()].join('-');
+  }
+  function sbDurum() {
+    var o = oku(SB_SAKLA, {}), gun = sbGun();
+    return { t:o.t || 0, d:o.d || 0, tekrar:Array.isArray(o.tekrar) ? o.tekrar : [],
+      konular:o.konular || {}, gun:gun, bugun:o.gun === gun ? o.bugun || 0 : 0,
+      hedef:[5,10,20,30].indexOf(o.hedef) >= 0 ? o.hedef : 10 };
+  }
+  function sbListe(d,kat) {
+    return d.tekrar.filter(function (id) { return typeof id === 'string' && (!kat || id.split(':')[0] === kat); });
+  }
+  function sbBaslat(kat,tekrar) {
+    SB.kat = kat; SB.tekrarMod = tekrar; SB.q = null; SB.silEmin = false;
+    sbYeni(); soruCiz();
+  }
+  function sbPanel(d,katlar) {
+    var hedef = el('select', { 'aria-label':'Günlük soru hedefi', on:{change:function (e) {
+      var son = sbDurum(); son.hedef = Number(e.target.value); sakla(SB_SAKLA,son); soruCiz();
+    }}}, [5,10,20,30].map(function (n) { return el('option',{value:n,selected:n===d.hedef,text:n+' soru'}); }));
+    var ust = el('div',{class:'sb-gun'},[
+      el('div',{class:'sb-satir'},[el('strong',{text:d.bugun>=d.hedef?'Günlük hedef tamamlandı':'Günlük hedef'}),hedef]),
+      el('div',{class:'sb-satir'},[el('span',{text:'Bugün '+d.bugun+' / '+d.hedef}),el('span',{text:d.t?'Genel başarı %'+Math.round(100*d.d/d.t):'İlk sorunu çöz'})]),
+      el('progress',{max:d.hedef,value:Math.min(d.bugun,d.hedef),'aria-label':'Günlük hedef ilerlemesi'})
+    ]);
+    var detay = el('details',{class:'sb-detay'},[el('summary',{text:'Konu bazında ilerlemem'})]);
+    katlar.slice(1).forEach(function (k) {
+      var o = d.konular[k.id] || {t:0,d:0}, n = sbListe(d,k.id).length;
+      var oran = o.t ? Math.round(o.d*100/o.t) : 0;
+      detay.appendChild(el('div',{class:'sb-konu'},[
+        el('div',{class:'sb-satir'},[el('strong',{text:k.ad}),el('span',{text:o.t?'%'+oran:'—'})]),
+        el('progress',{value:oran,max:100,'aria-label':k.ad+' doğru oranı'}),
+        el('div',{class:'sb-satir'},[el('span',{text:o.t?o.d+' doğru · '+(o.t-o.d)+' yanlış':'Henüz çözülmedi'}),
+          tus(n?'Tekrar et ('+n+')':'Çalış','sb-calis',function () { sbBaslat(k.id,!!n); })])
+      ]));
+    });
+    detay.appendChild(el('p',{class:'note',text:'Her yanıt bir deneme sayılır. Konu sonuçları v87 ile başlar. Genel başarı önceki yanıtları da içerir. İlerleme bu tarayıcıda saklanır.'}));
+    return el('div',{class:'card sb-panel'},[ust,detay]);
+  }
   function sbKaynak() {
     var ter = window.Sozluk && window.Sozluk.terimler ? window.Sozluk.terimler() : [];
     if (!ter.length) ter = window.SOZLUK_TEMEL || [];
@@ -283,24 +322,41 @@
   }
   function sbYeni() {
     var K = sbKaynak(), d = sbDurum(), id = null;
-    var tekrar = d.tekrar.filter(function (x) { return !SB.kat || x.split(':')[0] === SB.kat; });
-    if (SB.tekrarMod) { if (!tekrar.length) { SB.tekrarMod = false; SB.q = null; return; } id = tekrar[0]; }
-    else if (tekrar.length && Math.random() < 0.25) id = tekrar[Math.floor(Math.random() * tekrar.length)];
+    var tekrar = sbListe(d,SB.kat);
+    SB.tekrarBitti = false;
+    if (SB.tekrarMod) {
+      if (tekrar.length > 1 && tekrar[0] === SB.son) tekrar.push(tekrar.shift());
+      SB.secildi = null;
+      for (var t = 0; t < tekrar.length; t++) {
+        SB.q = A.soruUret(K,tekrar[t]);
+        if (SB.q) { SB.son = SB.q.id; return; }
+      }
+      SB.tekrarMod = false; SB.tekrarBitti = true; return;
+    }
+    else if (tekrar.length && Math.random() < 0.25) {
+      var aday = tekrar[Math.floor(Math.random() * tekrar.length)];
+      if (aday !== SB.son) id = aday;
+    }
     for (var i = 0; i < 20 && !SB.q; i++) {
       if (!id) { id = A.soruSec(K, SB.kat || null); if (id && id === SB.son && i < 5) { id = null; continue; } }
       SB.q = id ? A.soruUret(K, id) : null;
-      if (!SB.q) { if (SB.tekrarMod || tekrar.indexOf(id) >= 0) sbTekrarCikar(id); id = null; }
+      if (!SB.q) id = null;
     }
     SB.secildi = null; if (SB.q) SB.son = SB.q.id;
   }
-  function sbTekrarCikar(id) { var d = sbDurum(); d.tekrar = d.tekrar.filter(function (x) { return x !== id; }); sakla(SB_SAKLA, d); }
   function sbCevap(i) {
     if (SB.secildi != null) return;
     SB.secildi = i;
     var d = sbDurum(), dogru = i === SB.q.dogru;
-    d.t++; if (dogru) d.d++;
+    d.t++; d.bugun++; if (dogru) d.d++;
+    var konu = d.konular[SB.q.kat] || {t:0,d:0};
+    konu.t++; if (dogru) konu.d++;
+    d.konular[SB.q.kat] = konu;
     if (dogru) d.tekrar = d.tekrar.filter(function (x) { return x !== SB.q.id; });
-    else if (d.tekrar.indexOf(SB.q.id) < 0) d.tekrar.push(SB.q.id);
+    else {
+      d.tekrar = d.tekrar.filter(function (id) { return id !== SB.q.id; });
+      d.tekrar.push(SB.q.id);
+    }
     sakla(SB_SAKLA, d);
     if (dogru) SB.oturum.d++; else SB.oturum.y++;
     soruCiz();
@@ -308,13 +364,14 @@
   function soruCiz() {
     var M = V.soru, kok = $('al-sb-kok'), K = sbKaynak(), d = sbDurum();
     var katlar = [{ id: '', ad: M.tumu }].concat(A.KATEGORILER.filter(function (k) { return A.kategoriVar(K, k); }).map(function (k) { return { id: k, ad: M['k_' + k] }; }));
-    var parca = [el('p', { 'class': 'al-etiket', text: M.kategori }),
-      secim(katlar, SB.kat, function (k) { SB.kat = k; SB.tekrarMod = false; SB.q = null; sbYeni(); soruCiz(); }, 'al-kaydir'),
+    var kalan = sbListe(d,SB.kat).length;
+    var parca = [sbPanel(d,katlar),el('p', { 'class': 'al-etiket', text: M.kategori }),
+      secim(katlar, SB.kat, function (k) { sbBaslat(k,false); }, 'al-kaydir'),
       el('div', { 'class': 'al-dugmeler' }, [
-        tus(SB.q ? M.sonraki : M.basla, 'primary', function () { SB.tekrarMod = false; SB.q = null; sbYeni(); soruCiz(); }),
-        tus(yaz(M.tekrar, { n: d.tekrar.length }), SB.tekrarMod ? 'al-acik' : '', function () { SB.tekrarMod = true; SB.q = null; sbYeni(); soruCiz(); }, { disabled: !d.tekrar.length })
+        tus(SB.tekrarMod ? 'Tekrardan çık' : SB.q ? M.sonraki : M.basla, 'primary', function () { sbBaslat(SB.kat,false); }),
+        tus(yaz(M.tekrar, { n: kalan }), SB.tekrarMod ? 'al-acik' : '', function () { sbBaslat(SB.kat,true); }, { disabled: !kalan || SB.tekrarMod })
       ])];
-    if (SB.tekrarMod && !SB.q) parca.push(el('p', { 'class': 'note', text: M.tekrarBos }));
+    if (SB.tekrarBitti) parca.push(el('p', { 'class': 'al-geri iyi', role:'status', text: kalan ? 'Bu sorular şu anda kullanılamıyor.' : 'Seçili konularda tekrar edilecek soru kalmadı.' }));
     if (SB.q) {
       var q = SB.q, bitti = SB.secildi != null;
       var kids = [el('p', { 'class': 'al-sb-kat', text: M['k_' + q.kat] || '' }), el('p', { 'class': 'al-sb-soru', text: q.soru })];
@@ -328,13 +385,14 @@
         kids.push(el('p', { 'class': 'al-geri ' + (dg ? 'iyi' : 'kotu'), text: dg ? M.dogru : M.yanlis + ' ' + yaz(M.dogruCevap, { c: q.secenekler[q.dogru] }) }));
         if (q.aciklama) kids.push(el('p', { text: q.aciklama }));
         if (q.kaynak) kids.push(el('p', { 'class': 'note', text: M.kaynakEtiket + ': ' + q.kaynak }));
-        kids.push(el('div', { 'class': 'al-dugmeler' }, [tus(M.sonraki, 'primary', function () { SB.q = null; sbYeni(); soruCiz(); })]));
+        kids.push(el('div', { 'class': 'al-dugmeler' }, [tus(SB.tekrarMod && !kalan ? 'Tekrarı tamamla' : M.sonraki, 'primary', function () { sbBaslat(SB.kat,SB.tekrarMod); })]));
       }
       parca.push(el('div', { 'class': 'card al-sb-kart' }, kids));
     }
     parca.push(el('p', { 'class': 'al-skor', text: yaz(M.oturum, { d: SB.oturum.d, y: SB.oturum.y }) }));
     if (d.t) parca.push(el('div', { 'class': 'al-dugmeler al-sb-ist' }, [el('span', { 'class': 'note', text: yaz(M.istatistik, { t: d.t, y: Math.round(d.d / d.t * 100) }) }),
-      tus(SB.silEmin ? M.sifirlaEmin : M.sifirla, 'al-sil', function () { if (!SB.silEmin) { SB.silEmin = true; soruCiz(); return; } SB.silEmin = false; try { localStorage.removeItem(SB_SAKLA); } catch (e) {} soruCiz(); })]));
+      tus(SB.silEmin ? M.sifirlaEmin : M.sifirla, 'al-sil', function () { if (!SB.silEmin) { SB.silEmin = true; soruCiz(); return; } SB.silEmin = false; SB.oturum = {d:0,y:0}; SB.tekrarMod = SB.tekrarBitti = false; SB.q = null;
+      sakla(SB_SAKLA,{hedef:sbDurum().hedef}); soruCiz(); })]));
     if (U.yonetici) parca.push(sbEkForm(M, K.ek));
     kok.replaceChildren.apply(kok, parca);
   }

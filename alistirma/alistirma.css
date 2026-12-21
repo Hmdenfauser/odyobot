@@ -214,3 +214,20 @@
 
 /* ABR: işaret silme */
 .btn.al-sil:disabled { opacity: .45; }
+
+/* Günlük hedef ve konu bazında ilerleme */
+.sb-panel.card { padding:0; overflow:hidden; gap:0; border-radius:18px }
+.sb-gun { padding:15px 17px; background:linear-gradient(115deg,#103e78,#086978); color:white; display:grid; gap:10px }
+.sb-gun strong { font:700 19px/1.15 var(--font-display) }
+.sb-gun select { background:#fff; color:#103e78; border:0; font:600 14px var(--font-body); padding:6px 9px; min-height:38px; border-radius:10px }
+.sb-satir { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:14px }
+.sb-panel progress { display:block; width:100%; height:8px; border:0; border-radius:8px; overflow:hidden; background:var(--line); color:var(--accent) }
+.sb-gun progress { background:#ffffff40; color:#72efd2 }
+.sb-panel progress::-webkit-progress-bar { background:transparent }
+.sb-panel progress::-webkit-progress-value { background:currentColor; border-radius:8px }
+.sb-panel progress::-moz-progress-bar { background:currentColor }
+.sb-detay { padding:0 16px }
+.sb-detay summary { cursor:pointer; padding:14px 0; color:var(--accent); font-weight:600 }
+.sb-konu { display:grid; gap:7px; padding:12px 0; border-top:1px solid var(--line) }
+.sb-konu .sb-calis { padding:6px 12px; min-height:38px; font-size:14px; color:var(--accent); background:var(--bg) }
+.sb-detay .note { margin:6px 0 14px }
