@@ -116,8 +116,14 @@
     if (!hava || !hava.hesaplandi) {
       return { kod: 'belirsiz', metin: 'Hava yolu ortalaması hesaplanamadığı için tip belirlenemedi.' };
     }
+    if (hava.enAz || (kemik && kemik.enAz)) {
+      return { kod: 'belirsiz', metin: 'NR nedeniyle tip kesinleştirilemedi.', kesinDegil: true };
+    }
+    if (kemik && kemik.hesaplandi && kemik.deger - hava.deger >= ABG_ESIGI) {
+      return { kod: 'belirsiz', metin: 'Negatif hava-kemik farkı nedeniyle tip belirlenemedi.', abg: hava.deger - kemik.deger };
+    }
     if (normalMi(hava.deger)) {
-      return { kod: 'normal', metin: 'Normal işitme', kesinDegil: hava.enAz };
+      return { kod: 'normal', metin: 'Hava yolu ortalaması normal aralıkta.', kesinDegil: hava.enAz };
     }
     if (!kemik || !kemik.hesaplandi) {
       if (!kemik || kemik.hicYok) return { kod: 'belirsiz', metin: 'Kemik yolu girilmediği için tip belirlenemedi.' };
@@ -136,13 +142,34 @@
     var frek = PTA_FREKANSLARI[ptaTur] || PTA_FREKANSLARI[3];
     var hava = pta(kulakEsik.hava, frek), kemik = pta(kulakEsik.kemik, frek);
     var d = hava.hesaplandi ? derece(hava.deger) : null;
+    var h = kulakEsik.hava || {}, k = kulakEsik.kemik || {};
+    var uyarilar = [], etiketler = [];
+    function uyar(kisa, detay) { etiketler.push(kisa); uyarilar.push(detay); }
+    ['hava', 'kemik'].forEach(function (yol) {
+      var esik = kulakEsik[yol] || {};
+      var nr = Object.keys(esik).filter(function (f) { return esik[f] && esik[f].nr; });
+      if (nr.length) uyar('NR (' + yol + ')', hzListesi(nr) + ' ' + yol + ' yolunda yanıt yok (NR). Gerçek eşik bilinmiyor.');
+    });
+    if (d && !d.sira && !hava.enAz) {
+      var yuksek = Object.keys(h).filter(function (f) { return h[f] && !h[f].nr && h[f].db > ESIK_TABLOSU[0].ust; });
+      if (yuksek.length) uyar(hzListesi(yuksek) + ' yüksek', 'Ortalamanın normal olması tüm eşiklerin normal olduğunu göstermez. ' +
+        yuksek.map(function (f) { return f + ' Hz: ' + h[f].db + ' dB HL'; }).join(', ') + '.');
+    }
+    var ters = Object.keys(k).filter(function (f) {
+      return h[f] && k[f] && !h[f].nr && !k[f].nr && k[f].db - h[f].db >= ABG_ESIGI;
+    });
+    var yorum = tip(hava, kemik);
+    if (ters.length) {
+      uyar('Negatif fark', hzListesi(ters) + ' için kemik eşiği hava eşiğinden en az ' + ABG_ESIGI + ' dB yüksek. Veri girişini, ölçümü ve maskelemeyi kontrol edin.');
+      yorum = { kod: 'belirsiz', metin: 'Eşikler kontrol edilene kadar tip belirsiz.', abg: yorum.abg };
+    }
     return {
       frekanslar: frek,
       hava: hava,
       kemik: kemik,
       derece: d,
-      dereceMetni: d ? (hava.enAz ? 'en az ' + d.ad : d.ad) : '',
-      tip: tip(hava, kemik)
+      dereceMetni: hava.enAz ? 'NR nedeniyle belirsiz' : (d ? d.ad : ''),
+      tip: yorum, uyarilar: uyarilar, etiketler: etiketler
     };
   }
 
@@ -157,10 +184,12 @@
   }
   // Liste kartı için kısa özet: "sensörinöral, orta" / "normal işitme" / "tip belirlenemedi"
   function kisaOzet(sonuc) {
-    if (!sonuc.hava.hesaplandi) return 'hesaplanamadı';
-    if (sonuc.tip.kod === 'normal') return 'normal işitme';
+    var ek = sonuc.etiketler.length ? ' · ' + sonuc.etiketler.join(' · ') : '';
+    if (!sonuc.hava.hesaplandi) return 'hesaplanamadı' + ek;
+    if (sonuc.tip.kod === 'normal') return 'ortalama normal' + ek;
+    if (sonuc.hava.enAz) return 'derece ve tip belirsiz' + ek;
     var t = { iletim: 'iletim tipi', mikst: 'mikst tip', sensorinoral: 'sensörinöral' }[sonuc.tip.kod] || 'tip belirsiz';
-    return t + ', ' + sonuc.dereceMetni;
+    return t + ', ' + (sonuc.derece.sira ? sonuc.dereceMetni : 'ortalama normal') + ek;
   }
 
   var api = {

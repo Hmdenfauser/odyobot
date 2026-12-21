@@ -656,7 +656,7 @@
       var satirlar = v ? sonucSatirlari(v, k) : null;
       if (!satirlar) return h('div', { 'class': 'sonuc-kulak ' + k }, [bas_, h('div', { 'class': 'meta', text: 'Bu kulak için değer girilmedi.' })]);
       var dl = h('dl', { 'class': 'sonuc-dl' });
-      satirlar.forEach(function (x) { dl.appendChild(h('dt', { text: x[0] })); dl.appendChild(h('dd', { text: x[1] })); });
+      satirlar.forEach(function (x) { dl.appendChild(h('dt', { text: x[0] })); dl.appendChild(h('dd', { text: x[1], 'class': x[0] === 'Dikkat' ? 'vk-esik-uyari' : '' })); });
       return h('div', { 'class': 'sonuc-kulak ' + k }, [bas_, dl]);
     }));
   }
@@ -670,7 +670,8 @@
     ];
     if (r.tip.abg != null) satirlar.push(['Hava-kemik farkı (ABG)', Hesap.sayiYaz(r.tip.abg) + ' dB']);
     satirlar.push(['Derece', r.dereceMetni || '–']);
-    satirlar.push(['Tip', r.tip.metin + (r.tip.kesinDegil ? ' (NR değeri içerir, kesin değil)' : '')]);
+    satirlar.push(['Tip', r.tip.metin]);
+    if (r.uyarilar.length) satirlar.push(['Dikkat', r.uyarilar.join(' ')]);
     return satirlar;
   }
   function ptaSec(n) {
@@ -1448,7 +1449,7 @@
       { ad: KULAK_AD[k] + ' kemik PTA', al: function (v) { return p(r(v).kemik); } },
       { ad: KULAK_AD[k] + ' ABG', al: function (v) { var t = r(v).tip; return t.abg != null ? Hesap.sayiYaz(t.abg) : ''; } },
       { ad: KULAK_AD[k] + ' derece', al: function (v) { return r(v).dereceMetni; } },
-      { ad: KULAK_AD[k] + ' tip', al: function (v) { return kulakBos(v, k) ? '' : r(v).tip.metin; } }
+      { ad: KULAK_AD[k] + ' tip', al: function (v) { return kulakBos(v, k) ? '' : [r(v).tip.metin].concat(r(v).uyarilar).join(' '); } }
     );
   });
   // Ek ölçüm sütunları.

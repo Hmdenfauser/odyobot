@@ -809,14 +809,14 @@
       'Mikst: iletim ve sensörinöral bileşen birliktedir. Kemik yolu eşikleri yükselmiştir ve buna ek olarak hava-kemik aralığı vardır.',
       'Kaynak: ASHA, Type, Degree, and Configuration of Hearing Loss (Audiology Information Series).' ] },
     { t: 'Timpanometri', p: [
-      'Tip A: tepe −100 ile +50 daPa arasında, statik kompliyans 0,39–1,30 cc. Sağlıklı orta kulak.',
+      'Tip A: tepe −100 ile +50 daPa arasında, statik kompliyans 0,35–1,30 ml (uygulamanın yetişkin 226 Hz sınıflaması). Ders kaynağındaki referans aralığı 0,39–1,30 ml olduğundan 0,35–0,38 ml değerleri Tip A olarak sınıflansa da referansın altındadır.',
       'Tip As: tepe normal basınç aralığında ama basık; statik kompliyans 0,35 cc’nin altında. Otosklerozun tipik bulgusudur.',
       'Tip Ad: tepe normal basınç aralığında ama yüksek; statik kompliyans 1,30 cc’nin üstünde. Atrofik timpanik membran, psödomembran ya da kemikçik zincirin kopukluğunda görülür.',
       'Tip B: tepe yok, düz çizgi. Efüzyonlu otitis media, timpanik membran perforasyonu, buşon ya da probun kanal duvarına dayanmasında görülür. Ayırımda kanal hacmine bakılır: prob tıkanınca hacim düşük, perforasyonda çok yüksektir.',
       'Tip C: normal yükseklikte tepe, −100 daPa’dan daha negatif basınçta. Östaki tüpü işlev bozukluğunda ve efüzyonlu otitis medianın erken döneminde görülür.',
       'Kaynak: Elektrofizyolojik Testler, Timpanometri (sl. 25, 30–34); Odyolojide Enstrümantasyon, Akustik İmmitansmetre (sl. 29–34).' ] },
     { t: 'Konuşma odyometrisi', p: [
-      'Konuşmayı alma eşiği (SRT) saf ses ortalamasının sağlamasıdır: fark 6 dB ve altındaysa ideal, 7–12 dB kabul edilebilir; 13 dB ve üzerindeyse sorun düşünülür ve test tekrarlanır.',
+      'Konuşmayı alma eşiği (SRT) saf ses ortalamasının sağlamasıdır: SD/SRT hesaplayıcı ve sanal kabin, SRT − SSO farkını −10 ile +5 dB arasında (sınırlar dahil) uyumlu kabul eder. SSO için 500, 1000 ve 2000 Hz hava yolu eşikleri kullanılır. Ders notlarındaki alternatif ölçüt mutlak farka dayanır (≤6 dB ideal, 7–12 dB kabul edilebilir, ≥13 dB yeniden değerlendirilir).',
       'Doğuştan işitme kaybı olanlarda ve işitme cihazı kullananlarda SRT ile saf ses eşikleri arasında aynı uyum görülmeyebilir.',
       'Organik olmayan işitme kayıplarında SRT, saf ses eşiklerinden daha iyi çıkar.',
       'Retrokoklear patolojide en yüksek ayırt etme skoru (PBmax) saf ses ortalamasına göre beklenenden düşük olabilir. Şiddet arttıkça skorun %20’den fazla düşmesine roll-over denir.',

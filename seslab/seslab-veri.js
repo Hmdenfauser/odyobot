@@ -244,7 +244,7 @@ window.SESLAB_VERI = {
     canvasKesit: 'Kulak kanalı, zar ve orta kulak kesiti', canvasGrafik: 'Timpanogram grafiği',
     tipler: [
       { id: 'A', ad: 'Tip A', kisa: 'Normal', tepe: '0', sk: '0.70', hacim: '1.0', genis: '60', sahne: 'normal',
-        ozet: 'Normal orta kulak: tepe normal basınçta (−100 ile +50 daPa arası), statik kompliyans 0,39–1,30 ml.',
+        ozet: 'Tepe −100 ile +50 daPa arasında. Uygulamada Tip A aralığı 0,35–1,30 ml, ders kaynağındaki referans aralığı 0,39–1,30 ml.',
         dis: 'Kanal açık, zar sağlam ve hareketli. DKK hacmi erişkinde 0,63–1,46 ml, çocukta 0,42–0,97 ml.',
         orta: 'Orta kulak hava dolu ve basıncı dış kulakla eşit. Östaki tüpü yutkunma, çiğneme ve esneme sırasında açılarak basıncı dengeler. Kemikçik zinciri sağlam.',
         neden: 'Normal orta kulak fonksiyonu.',
