@@ -32,6 +32,16 @@
       yuzde: n ? Math.round(d / n * 100) : null, bitti: !!toplam && n >= toplam,
       sonYuzde: toplam ? Math.round(d / toplam * 100) : null };
   }
+  // Panel ve rapor için sunuş sırasındaki son tam %50. Kayıtlar [dB, doğru, verilen].
+  function sonYari(duzeyler, hedef) {
+    // Eski vaka kayıtlarında hedef saklanmıyor. Aktarım için en az bir düzey tamamlanmış olmalı.
+    var n = hedef || duzeyler.reduce(function (max, x) { return Math.max(max, x[2]); }, 0);
+    for (var i = duzeyler.length - 1; i >= 0; i--) {
+      var x = duzeyler[i];
+      if (n > 0 && x[2] === n && x[1] * 2 === n) return x[0];
+    }
+    return null;
+  }
   // duzeyler: [{ db, yanitlar: [...] }]; enAz: bir düzeyin sayılması için gereken kelime sayısı (ders notu: en az 4)
   // SRT = en az enAz kelime verilmiş ve en az yarısı doğru olan en düşük düzey (ODY 104).
   function srtHesap(duzeyler, enAz) {
@@ -39,7 +49,8 @@
     var tamam = (duzeyler || []).map(function (u) { var h = sdHesap(u.yanitlar); return { db: u.db, n: h.verilen, d: h.dogru, yuzde: h.yuzde, tamam: h.verilen >= enAz }; })
       .filter(function (u) { return u.tamam; });
     var gecen = tamam.filter(function (u) { return u.d * 2 >= u.n; }).map(function (u) { return u.db; });
-    return { srt: gecen.length ? Math.min.apply(null, gecen) : null, duzeyler: tamam };
+    return { srt: gecen.length ? Math.min.apply(null, gecen) : null, duzeyler: tamam,
+      sonYari: sonYari(tamam.map(function (u) { return [u.db, u.d, u.n]; }), enAz) };
   }
   // Bir düzey bitince önerilen sonraki düzey: en az yarısı doğruysa −10, değilse +5 dB (ODY 104)
   function srtOneri(db, yanitlar) {
@@ -317,7 +328,7 @@
   }
 
   var api = {
-    rastgele: rastgele, sdHesap: sdHesap, srtHesap: srtHesap, srtOneri: srtOneri, srtUyum: srtUyum,
+    rastgele: rastgele, sdHesap: sdHesap, srtHesap: srtHesap, sonYari: sonYari, srtOneri: srtOneri, srtUyum: srtUyum,
     ABR_SENARYO: ABR_SENARYO, ABR_TOLERANS: ABR_TOLERANS, ABR_SURE: ABR_SURE, abrVaka: abrVaka, abrIz: abrIz, abrTepeBul: abrTepeBul, abrKontrol: abrKontrol, abrAraSureler: abrAraSureler,
     HAVA_F: HAVA_F, KEMIK_F: KEMIK_F, odyogramUret: odyogramUret, maskesizGorunum: maskesizGorunum, maskeGerekenler: maskeGerekenler,
     KATEGORILER: KATEGORILER, soruUret: soruUret, soruSec: soruSec, kategoriVar: kategoriVar, yaz: yaz

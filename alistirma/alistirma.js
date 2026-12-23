@@ -447,7 +447,7 @@
       var db = Number(o.sd.sunum);
       if (o.sd.sunum !== '' && Number.isInteger(db) && db >= -10 && db <= 120) v.sunum = db;
     }
-    var srt = A.srtHesap(o.srt.duzeyler,o.ayar.srtN).srt;
+    var srt = A.srtHesap(o.srt.duzeyler,o.ayar.srtN).sonYari;
     if (srt != null) {
       v.srt = srt;
       v.srtDuzey = o.srt.duzeyler.map(function (u) {
@@ -488,7 +488,7 @@
   }
   var kilavuz = {
     sd:['Konuşmayı ayırt etme','Uygun sunum düzeyinde standart kelime listesini kullan. “Duyduğunuz kelimeyi tekrar edin.” Her yanıtı işaretle. SD, doğru sayısının sunulan kelime sayısına oranıdır. İşaretlenen bir kelimeye dokunarak düzeltebilirsin.'],
-    srt:['Konuşmayı alma eşiği','“Sesi çok hafif duysanız da kelimeyi tekrar edin.” Tanıtılmış, uygun konuşma materyaliyle düzey başına yanıtları kaydet. Uygulama, tamamlanan düzeyler içinde en az %50 doğru yanıt alınan en düşük düzeyi gösterir.'],
+    srt:['Konuşmayı alma eşiği','“Sesi çok hafif duysanız da kelimeyi tekrar edin.” Tanıtılmış, uygun konuşma materyaliyle düzey başına yanıtları kaydet. Bu panelde son tamamlanan ve tam %50 doğru yanıt alınan düzey raporlanır.'],
     mcl:['En rahat dinleme düzeyi','Kalibre odyometrede sürekli konuşma materyali için “Bu ses uzun süre dinlemek için nasıl?” diye sor. Kişinin en rahat bulduğu düzeyi doğrulayıp kaydet. Tek bir SD skorundan MCL çıkarılamaz.'],
     ucl:['Rahatsız edici ses düzeyi','Klinik protokole göre konuşma uyaranı için “Ses rahatsız edici olduğunda hemen işaret verin.” İlk rahatsızlıkta sunumu durdur. Ağrı bekleme. Güvenli sınırda yanıt yoksa Ulaşılamadı seç. Bu panel yalnızca sonuç kaydeder, ses üretmez.']
   };
@@ -823,7 +823,13 @@
     var cur = S.duzeyler.filter(function (u) { return u.db === S.db; })[0];
     var yan = cur ? cur.yanitlar : [], h = A.sdHesap(yan, N), tamam = h.verilen >= N;
     var oneri = tamam ? A.srtOneri(S.db, yan) : null, sonuc = A.srtHesap(S.duzeyler, N);
-    function ekle(y, adet) { if (!cur) { cur = { db: S.db, yanitlar: [] }; S.duzeyler.push(cur); } yanitEkle(cur.yanitlar, y, adet); }
+    function ekle(y, adet) {
+      // Yarım kalan bir düzeye dönüldüğünde son yanıt sırasını koru.
+      if (!cur) cur = { db: S.db, yanitlar: [] };
+      else S.duzeyler.splice(S.duzeyler.indexOf(cur), 1);
+      S.duzeyler.push(cur);
+      yanitEkle(cur.yanitlar, y, adet);
+    }
     var l = [el('div', { 'class': 'al-ayarlar' }, [sayiAlan('al-srt-n', M.kelimeSayisiSrt, N, function (v) { var n = Math.round(Number(v)); if (n >= 1 && n <= 50 && S.duzeyler.every(function (u) {return u.yanitlar.length<=n;})) { SDA.srtN = n; sdAyarSakla(); SD.aktar=null; } sdCiz(); })]),
       el('div', { 'class': 'card al-sayac ' + SD.kulak }, [
         el('p', { 'class': 'al-etiket', text: M.duzey }),
@@ -835,6 +841,7 @@
         el('p', { 'class': 'al-yuzde', text: yaz(M.ilerleme, { n: h.verilen, t: N }) + (h.yuzde == null ? '' : ' · ' + yaz(M.yuzde, { y: h.yuzde })) })
       ]),
       yanitTuslari(M, N - h.verilen, ekle), kelimeler(yan,N)];
+    if (N % 2) l.unshift(el('p', {class:'note', role:'status', text:'Tam %50 için düzey başına çift sayıda kelime seç.'}));
     if (oneri) l.push(el('div', { 'class': 'al-oneri ' + (oneri.gecti ? 'iyi' : 'kotu') }, [el('span', { text: yaz(oneri.gecti ? M.oneriAzalt : M.oneriArtir, { db: oneri.db }) }),
       tus(yaz(M.duzeyDb, { db: oneri.db }) + ' →', 'primary', function () { S.db = Math.max(-10, Math.min(120, oneri.db)); sdCiz(); })]));
     l.push(el('div', { 'class': 'al-dugmeler' }, [
@@ -844,20 +851,24 @@
     var siralar = S.duzeyler.slice().sort(function (a, b) { return b.db - a.db; });
     if (siralar.length) l.push(el('div', { 'class': 'card' }, [el('h3', { text: M.srtTablo }), el('ul', { 'class': 'al-duzeyler' }, siralar.map(function (u) {
       var x = A.sdHesap(u.yanitlar), gec = x.verilen >= N && x.dogru * 2 >= x.verilen;
-      return el('li', { 'class': (x.verilen >= N ? (gec ? 'iyi' : 'kotu') : '') + (u.db === sonuc.srt ? ' srt' : '') }, [el('button', { type: 'button', 'class': 'al-duzey-git', text: yaz(M.srtSatir, { db: u.db, d: x.dogru, t: x.verilen, y: x.yuzde == null ? 0 : x.yuzde }), on: { click: function () { S.db = u.db; sdCiz(); } } })]);
+      return el('li', { 'class': (x.verilen >= N ? (gec ? 'iyi' : 'kotu') : '') + (u.db === sonuc.sonYari ? ' srt' : '') }, [el('button', { type: 'button', 'class': 'al-duzey-git', text: yaz(M.srtSatir, { db: u.db, d: x.dogru, t: x.verilen, y: x.yuzde == null ? 0 : x.yuzde }), on: { click: function () { S.db = u.db; sdCiz(); } } })]);
     }))]));
-    var srtKutu = [el('p', { 'class': 'al-buyuk', text: sonuc.srt == null ? M.srtYok : yaz(M.srtSonuc, { db: sonuc.srt }) })];
+    var srtKutu = [el('p', { 'class': 'al-buyuk', text: sonuc.sonYari == null ? M.srtYok : yaz(M.srtSonuc, { db: sonuc.sonYari }) })];
     srtKutu.push(sayiAlan('al-srt-sso', M.ssoGir, S.sso, function (v) { S.sso = v; sdCiz(); }, { min: -10, max: 120, step: 0.1 }));
-    var u = sonuc.srt != null && S.sso !== '' ? A.srtUyum(sonuc.srt, Number(S.sso)) : null;
-    if (u) srtKutu.push(el('p', { 'class': 'al-geri ' + (u.uyumlu ? 'iyi' : 'kotu'), text: yaz(u.uyumlu ? M.uyumVar : M.uyumYok, { sso: S.sso, srt: sonuc.srt }) }));
-    if (sonuc.srt != null) srtKutu.push(el('div', { 'class': 'al-dugmeler' }, [tus(M.yeni, 'primary', function () {
-      SD.gecmis.unshift({ kulak: SD.kulak, metin: yaz(M.gecmisSrt, { k: kulakAd(SD.kulak), db: sonuc.srt }) }); S.duzeyler = []; S.sso = ''; SD.aktar = null; sdCiz();
+    var u = sonuc.sonYari != null && S.sso !== '' ? A.srtUyum(sonuc.sonYari, Number(S.sso)) : null;
+    if (u) srtKutu.push(el('p', { 'class': 'al-geri ' + (u.uyumlu ? 'iyi' : 'kotu'), text: yaz(u.uyumlu ? M.uyumVar : M.uyumYok, { sso: S.sso, srt: sonuc.sonYari }) }));
+    if (sonuc.sonYari != null) srtKutu.push(el('div', { 'class': 'al-dugmeler' }, [tus(M.yeni, 'primary', function () {
+      SD.gecmis.unshift({ kulak: SD.kulak, metin: yaz(M.gecmisSrt, { k: kulakAd(SD.kulak), db: sonuc.sonYari }) }); S.duzeyler = []; S.sso = ''; SD.aktar = null; sdCiz();
     })]));
     l.push(el('div', { 'class': 'card al-srt-sonuc ' + SD.kulak }, srtKutu));
-    if (sonuc.srt != null) l.push(aktarParca(M, 'srt', {
-      ozet: yaz(M.aktarOzetSrt, { k: kulakAd(SD.kulak), db: sonuc.srt }),
-      alanlar: { srt: sonuc.srt, srtDuzey: S.duzeyler.map(function (u) { var x = A.sdHesap(u.yanitlar); return [u.db, x.dogru, x.verilen]; }).filter(function (x) { return x[2] > 0; }) },
-      mevcut: function (kn) { return kn && kn.srt != null ? kn.srt + ' dB' : ''; }
+    if (sonuc.sonYari != null) l.push(aktarParca(M, 'srt', {
+      ozet: yaz(M.aktarOzetSrt, { k: kulakAd(SD.kulak), db: sonuc.sonYari }),
+      alanlar: { srt: sonuc.sonYari, srtDuzey: S.duzeyler.map(function (u) { var x = A.sdHesap(u.yanitlar); return [u.db, x.dogru, x.verilen]; }).filter(function (x) { return x[2] > 0; }) },
+      mevcut: function (kn) {
+        if (!kn || kn.srt == null) return '';
+        var db = kn.srtDuzey && kn.srtDuzey.length ? A.sonYari(kn.srtDuzey) : kn.srt;
+        return db == null ? 'ölçüm geçmişi' : db + ' dB';
+      }
     }));
     l.push(el('p', { 'class': 'note', text: M.srtKural }));
     return l;

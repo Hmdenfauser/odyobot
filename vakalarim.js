@@ -564,7 +564,15 @@
       if ($('v-ek-km-' + k).checked) ekYaz(v, 'maskeli', k, true);
       var ay = formKonusmaEk && formKonusmaEk[k];   // hesaplayıcı ayrıntısı: SDS / SRT değeri formda değişmediyse kalır
       if (ay && ay.sdSay && ay.sds != null && ekDeger(v, 'sds', k) === ay.sds) v.konusma[k].sdSay = ay.sdSay;
-      if (ay && ay.srtDuzey && ay.srt != null && ekDeger(v, 'srt', k) === ay.srt) v.konusma[k].srtDuzey = ay.srtDuzey;
+      if (ay && ay.srtDuzey && ay.srt != null) {
+        // Eski kayıtta raporlanan değer farklı olabilir. İlgisiz düzenlemede ham kaydı koru.
+        var rapor = window.AlistirmaHesap.sonYari(ay.srtDuzey);
+        var girilen = ekDeger(v, 'srt', k);
+        if (girilen === rapor || (girilen == null && rapor == null)) {
+          ekYaz(v, 'srt', k, ay.srt);
+          v.konusma[k].srtDuzey = ay.srtDuzey;
+        }
+      }
       var rn = secimOku('v-ek-rinne-' + k);
       if (rn) { v.rinne = v.rinne || {}; v.rinne[k] = rn; }
     });
@@ -580,7 +588,7 @@
     });
     KULAKLAR.forEach(function (k) {
       EK_ALANLAR.forEach(function (a) {
-        var el = ekGiris(a, k), x = v ? ekDeger(v, a.ad, k) : null;
+        var el = ekGiris(a, k), x = v ? vakaDegeri(v, a.ad, k) : null;
         el.value = x != null ? String(x) : '';
         el.classList.remove('hatali'); el.nextElementSibling.textContent = '';
       });
@@ -1104,9 +1112,15 @@
     });
     return c;
   }
+  // Vaka ekranında son tam %50 düzeyini göster. Elle girilmiş SRT’yi koru.
+  function vakaDegeri(v, ad, k) {
+    var kn = v.konusma && v.konusma[k];
+    if (ad !== 'srt' || !kn || !kn.srtDuzey || !kn.srtDuzey.length) return ekDeger(v, ad, k);
+    return window.AlistirmaHesap.sonYari(kn.srtDuzey);
+  }
   function kulakSatiri(v, k) {
-    var ozet = EK_ALANLAR.filter(function (a) { return a.ad!=='sunum' && ekDeger(v,a.ad,k)!=null; }).map(function (a) {
-      return (a.ad==='sds'?'SD':a.baslik)+' '+ekMetni(a,ekDeger(v,a.ad,k));
+    var ozet = EK_ALANLAR.filter(function (a) { return a.ad!=='sunum' && vakaDegeri(v,a.ad,k)!=null; }).map(function (a) {
+      return (a.ad==='sds'?'SD':a.baslik)+' '+ekMetni(a,vakaDegeri(v,a.ad,k));
     });
     if (ekDeger(v,'uclYok',k)) ozet.push('UCL ulaşılamadı');
     var t = kulakBos(v, k) ? (ozet.join(' · ') || 'eşik yok') : Hesap.kisaOzet(Hesap.degerlendir(v.esik[k], ptaTur));
@@ -1329,7 +1343,7 @@
     }
     EK_ALANLAR.forEach(function (a) {
       if (a.ad === 'sunum') return;
-      ikiKulak(a.baslik, function (k) { return ekMetni(a, ekDeger(v, a.ad, k)); });
+      ikiKulak(a.baslik, function (k) { return ekMetni(a, vakaDegeri(v, a.ad, k)); });
     });
     ikiKulak('Rinne', function (k) { var r = v.rinne && v.rinne[k]; return r && r !== 'yapilmadi' ? RINNE_AD[r].toLowerCase() : ''; });
     if (v.weber && v.weber !== 'yapilmadi') p.push('Weber: ' + WEBER_AD[v.weber].toLowerCase());
@@ -1344,15 +1358,12 @@
       if (d.some(Boolean)) satirlar.push([baslik, d[0] || '–', d[1] || '–']);
     }
     EK_ALANLAR.forEach(function (a) { satir(a.baslik, function (k) {
-      var m = ekMetni(a, ekDeger(v, a.ad, k)), kn = v.konusma && v.konusma[k];
+      var m = ekMetni(a, vakaDegeri(v, a.ad, k)), kn = v.konusma && v.konusma[k];
+      if (a.ad === 'srt' && !m && kn && kn.srt != null) return '–';
       if (a.ad==='ucl' && ekDeger(v,'uclYok',k)) return 'Ulaşılamadı';
       if (m && a.ad === 'sds' && kn && kn.sdSay) m += ' (' + kn.sdSay.d + '/' + kn.sdSay.t + ')';
       return m;
     }); });
-    satir('SRT düzeyleri', function (k) {
-      var kn = v.konusma && v.konusma[k];
-      return kn && kn.srtDuzey ? kn.srtDuzey.map(function (x) { return x[0] + ' dB: ' + x[1] + '/' + x[2]; }).join(', ') : '';
-    });
     satir('Konuşmada maskeli', function (k) { return ekDeger(v, 'maskeli', k) ? 'Evet' : ''; });
     satir('Rinne', function (k) { return v.rinne && v.rinne[k] ? RINNE_AD[v.rinne[k]] : ''; });
     return satirlar;
@@ -1377,7 +1388,7 @@
     });
     var parca = [];
     var aralik = KULAKLAR.map(function (k) {
-      var u=ekDeger(v,'ucl',k), t=ekDeger(v,'srt',k);
+      var u=ekDeger(v,'ucl',k), t=vakaDegeri(v,'srt',k);
       return u==null || t==null ? '–' : u<t ? 'Kontrol et' : (u-t)+' dB';
     });
     if (aralik.some(function (x) {return x!=='–';})) {
@@ -1504,9 +1515,10 @@
       KULAKLAR.forEach(function (k) {
         var a=paket[k]; if (!a) return;
         EK_ALANLAR.forEach(function (alan) {
-          var x=alan.ad, eski=ekDeger(v,x,k);
+          var x=alan.ad, eski=vakaDegeri(v,x,k);
           if (a[x]==null && !(x==='ucl' && a.uclYok)) return;
           var deger=ekMetni(alan,eski) || (x==='ucl' && ekDeger(v,'uclYok',k) ? 'Ulaşılamadı':'');
+          if (x==='srt' && !deger && ekDeger(v,x,k)!=null) deger='ölçüm geçmişi';
           if (deger) liste.push(KULAK_AD[k]+' '+alan.baslik+' '+deger);
         });
       });
@@ -1689,7 +1701,7 @@
   // Ek ölçüm sütunları.
   KULAKLAR.forEach(function (k) {
     EK_ALANLAR.forEach(function (a) {
-      CSV_SUTUNLARI.push({ ad: KULAK_AD[k] + ' ' + a.baslik + ' (' + a.birim + ')', al: function (v) { var x = ekDeger(v, a.ad, k); if (a.ad === 'ucl' && ekDeger(v, 'uclYok', k)) return 'Ulaşılamadı'; return x == null ? '' : x; } });
+      CSV_SUTUNLARI.push({ ad: KULAK_AD[k] + ' ' + a.baslik + ' (' + a.birim + ')', al: function (v) { var x = vakaDegeri(v, a.ad, k); if (a.ad === 'ucl' && ekDeger(v, 'uclYok', k)) return 'Ulaşılamadı'; return x == null ? '' : x; } });
     });
     CSV_SUTUNLARI.push(
       { ad: KULAK_AD[k] + ' konuşmada maskeli', al: function (v) { return ekDeger(v, 'maskeli', k) ? 'evet' : ''; } },

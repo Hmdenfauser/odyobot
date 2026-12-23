@@ -17,6 +17,10 @@ ok(A.sdHesap([], 25).yuzde === null, 'SD boş');
 // ---------- SRT ----------
 var r = A.srtHesap([{ db: 40, yanitlar: ['d', 'd', 'd', 'd'] }, { db: 30, yanitlar: ['d', 'd', 'a', 'c'] }, { db: 20, yanitlar: ['d', 'a', 'c', 'c'] }, { db: 25, yanitlar: ['d', 'd', 'd', 'a'] }], 4);
 ok(r.srt === 25, 'SRT en düşük ≥%50 düzey (25)');
+ok(r.sonYari === 30, 'Rapor tam %50 düzeyini seçer, %75 sayılmaz');
+ok(A.sonYari([[20,2,4],[35,2,4],[15,1,2],[25,3,4]]) === 35, 'Son tamamlanan %50, yarım ve yüksek skordan önce');
+ok(A.sonYari([[20,2,4],[0,2,4]]) === 0, 'Sıfır dB geçerli');
+ok(A.sonYari([[10,1,2]],4) === null && A.sonYari([[10,3,4]]) === null, 'Yarım veya tam %50 olmayan ölçüm raporlanmaz');
 r = A.srtHesap([{ db: 20, yanitlar: ['d', 'd'] }], 4); ok(r.srt === null, 'SRT: 4 kelimeden az düzey sayılmaz');
 ok(A.srtOneri(40, ['d', 'd', 'a', 'c']).db === 30, 'öneri: yarısı doğru → −10');
 ok(A.srtOneri(40, ['d', 'a', 'c', 'c']).db === 45, 'öneri: yarıdan az → +5');
