@@ -107,8 +107,8 @@
       kaynak: 'Kaynaklar: Terimler sözlüğü (ders notları), Clark derece tablosu, timpanometri ders slaytı, Katz Bölüm 6, OAE ders slaytı, ABRSONT ders notu.'
     },
     sdsrt: {
-      baslik: 'SD / SRT hesaplayıcı',
-      lead: 'Konuşma testinde her kelimeden sonra hastanın yanıtını işaretle; uygulama yüzdeyi hesaplar. Kelime sayısını bir kez yazarsın, cihaz hatırlar.',
+      baslik: 'Konuşma odyometrisi',
+      lead: 'Kulak ve test seç. Sonuçları saklamak için Vakalarım’a aktar.',
       sekSd: 'SD (konuşmayı ayırt etme)', sekSrt: 'SRT (konuşmayı alma eşiği)',
       kulak: 'Kulak', sag: 'Sağ', sol: 'Sol',
       kelimeSayisi: 'Kelime sayısı', kelimeSayisiSrt: 'Her düzeyde kelime sayısı', sunum: 'Sunum düzeyi (dB HL)',
@@ -131,7 +131,7 @@
       aktarUzerine: 'Bu kulakta kayıtlı değer var ({x}). Üzerine yazmak için yeniden dokun.',
       aktarTamam: '"{v}" vakasına eklendi.', aktarAc: 'Vakayı aç', aktarHata: 'Kaydedilemedi. Depolama alanı dolu ya da kapalı olabilir.', aktarKapat: 'Vazgeç',
       aktarNot: 'Sonuç vakanın Konuşma odyometrisi bölümüne yazılır; vakayı sonra düzenleyebilirsin.',
-      aktarTaslakBaslik: 'Yeni vaka (SD / SRT)', aktarTaslakNot: 'Konuşma sonucu SD / SRT hesaplayıcıdan aktarıldı.',
+      aktarTaslakBaslik: 'Yeni vaka (Konuşma odyometrisi)', aktarTaslakNot: 'Konuşma odyometrisi panelinden aktarıldı.',
       gecmisNot: 'Ölçümler kendiliğinden kaydedilmez; "Vakalarım\'a aktar" ile bir vakaya yazabilirsin.',
       not: 'Hesaplayıcı yalnızca sayar ve kuralı hatırlatır; tanı koymaz. Kelime listesi ve sunum düzeni kliniğine göre değişir.',
       kaynak: 'Kaynak: Odyolojide Laboratuvar Uygulamaları ders notu, Konuşma Odyometrisi (ODY 104).'

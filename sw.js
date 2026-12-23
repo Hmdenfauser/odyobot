@@ -11,7 +11,9 @@
 
    Firebase (Firestore/giriş) istekleri başka adrese gittiği için buraya karışmaz; onların internetsiz kopyasını
    Firestore'un kendi önbelleği tutar. Vaka kayıtları (Vakalarım) zaten yalnızca cihazın yerel deposundadır. */
-var VERSION = 'odyobot-v87';
+var VERSION = 'odyobot-v88';
+// Bulut önizlemesinde aynı sürüm numarasıyla farklı taslaklar sunulur.
+var onizleme = self.location.hostname.endsWith('.preview.chatgpt.site');
 var ASSETS = [
   './',
   './index.html',      // tanıtım sayfası (2026-12-03)
@@ -64,7 +66,8 @@ var ASSETS = [
   './klinik-cihaz.js', './klinik-cizim.js',
   './alistirma/alistirma-veri.js',
   './alistirma/alistirma-hesap.js',
-  './alistirma/alistirma.js',
+  './alistirma/alistirma.js',   // Konuşma odyometrisi ve ayrı diyapazon testleri
+  './alistirma/hesaplayicilar.js',
   './alistirma/alistirma.css',
   './manevra/manevra-veri.js', './manevra/manevra-hesap.js', './manevra/manevra.js', './manevra/manevra.css',
   './firebase-config.js',
@@ -112,6 +115,10 @@ var ASSETS = [
 ];
 
 self.addEventListener('install', function (e) {
+  if (onizleme) {
+    e.waitUntil(self.skipWaiting());
+    return;
+  }
   // cache: 'reload' → tarayıcının kendi kısa süreli önbelleğini atla, dosyaları sunucudan taze al.
   e.waitUntil(caches.open(VERSION).then(function (c) {
     return c.addAll(ASSETS.map(function (u) { return new Request(u, { cache: 'reload' }); }));
@@ -119,6 +126,21 @@ self.addEventListener('install', function (e) {
 });
 
 self.addEventListener('activate', function (e) {
+  if (onizleme) {
+    // Eski çalışan ilk açılışta kayıtlı HTML döndürmüş olabilir.
+    e.waitUntil(self.clients.claim().then(function () {
+      return self.clients.matchAll({type:'window'});
+    }).then(function (sayfalar) {
+      sayfalar.forEach(function (sayfa) {
+        var u = new URL(sayfa.url);
+        if (u.searchParams.get('onizleme') !== 'diyapazon88' || !sayfa.focused) return;
+        u.searchParams.set('onizleme','diyapazon88-guncel');
+        u.hash = 'vakalarim/yeni';
+        sayfa.navigate(u.href).catch(function () {});
+      });
+    }));
+    return;
+  }
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
@@ -134,6 +156,11 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   // sw.js hiç önbelleğe alınmaz: "En son sürüm" bilgisi her zaman internetten okunur.
   if (/\/sw\.js$/.test(new URL(req.url).pathname)) return;
+
+  if (onizleme) {
+    e.respondWith(fetch(req, {cache:'no-store'}));
+    return;
+  }
 
   // Sayfanın kendisi: önce internet (güncel sürüm), yoksa kayıtlı kopya.
   // 2026-12-03: kök (/) ve index.html tanıtım sayfası, uygulama uygulama.html. Her biri kendi adıyla saklanır;

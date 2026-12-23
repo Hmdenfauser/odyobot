@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const {araclar,hesapla}=require('../alistirma/hesaplayicilar');
+const sonuc=(i,...v)=>hesapla(araclar[i],v).map(x=>x[1]);
+assert.deepEqual(sonuc(0,30,20,15,15),['%25','Sol','%12,5','Sağ']);
+assert.deepEqual(sonuc(0,15,15,30,20),['%25','Sağ','%12,5','Sol']);
+assert.deepEqual(sonuc(0,10,10,10,10),['%0','Eşit','%0','Eşit']);
+assert.deepEqual(sonuc(1,'1,2','0.8'),['%20','Sol']);
+assert.deepEqual(sonuc(2,1.6,3.7,5.6,5.8,0.3,0.45),['2,1 ms','1,9 ms','4 ms','0,2 ms','1,5']);
+assert.equal(sonuc(2,1,3,5).length,3);
+assert.deepEqual(sonuc(3,0.35,1.4),['0,25','%25']);
+assert.deepEqual(sonuc(4,25,20),['%80','%60,87 – %91,14']);
+assert.deepEqual(sonuc(4,10,0),['%0','%0 – %27,75']);
+assert.deepEqual(sonuc(4,10,10),['%100','%72,25 – %100']);
+for(const v of [[0,0,0,0,0],[0,10,'',12,5],[1,0,10],[1,-1,1],[2,3,2,4],[2,1,2,3,'',1],[3,1,0],[4,0,0],[4,2,3],[4,5,2.5]]) assert.throws(()=>sonuc(...v));
+assert.equal(sonuc(0,0.1,0.2,0.15,0.15)[1],'Eşit');
+console.log('21 kontrol geçti');
