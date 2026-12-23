@@ -900,6 +900,10 @@
     $('v-form').hidden = e !== 'form';
     $('v-detay').hidden = e !== 'detay';
     $('v-dokun').hidden = e !== 'form';
+    if (e !== 'detay') {
+      $('v-grafik-sonuclari').hidden = true;
+      $('v-grafik-sonuclari').replaceChildren();
+    }
     if (e !== 'form') { $('v-dokun-ust').hidden = true; $('v-grafik-cizim').classList.remove('dokun-acik'); }
     if (e === 'form') {   // grafik paneli formda kulak seçiminin hemen üstünde durur
       var seg = document.querySelector('#v-form .seg2');
@@ -1355,7 +1359,7 @@
   }
   var detayOturumlari = new WeakMap();
   function ekTablosu(v) {
-    var ac = h('button', { type:'button', 'class':'btn ko-ac', 'aria-haspopup':'dialog', text:'Konuşma odyometrisi' });
+    var ac = h('button', { type:'button', 'class':'btn ko-ac', 'aria-haspopup':'dialog', text:'Konuşma testi ekle' });
     ac.addEventListener('click', function () {
       if (!detayOturumlari.has(v)) detayOturumlari.set(v, {});
       window.OdyoKonusmaAc(detayOturumlari.get(v), v.kimlik, function (paket) {
@@ -1371,7 +1375,7 @@
     var satirlar = ekSatirlari(v).map(function (x) {
       return h('tr', null, [h('th', { text: x[0] }), h('td', { text: x[1] }), h('td', { text: x[2] })]);
     });
-    var parca = [ac];
+    var parca = [];
     var aralik = KULAKLAR.map(function (k) {
       var u=ekDeger(v,'ucl',k), t=ekDeger(v,'srt',k);
       return u==null || t==null ? '–' : u<t ? 'Kontrol et' : (u-t)+' dB';
@@ -1380,10 +1384,14 @@
       satirlar.push(h('tr',null,[h('th',{text:'UCL − SRT'})].concat(aralik.map(function (x) {return h('td',{text:x});}))));
       parca.push(h('small',{text:'UCL − SRT farkı yalnızca uyumlu konuşma ölçümlerinde yorumlanır.'}));
     }
-    if (satirlar.length) parca.push(h('table', { 'class': 'esik-tablo ek-tablo' }, [
-      h('thead', null, [h('tr', null, [h('th', { text: '' }), h('th', { 'class': 'sag', text: 'Sağ' }), h('th', { 'class': 'sol', text: 'Sol' })])]),
+    if (satirlar.length) parca.unshift(h('table', { 'class': 'esik-tablo ek-tablo', 'aria-label': 'Sağ ve sol kulak sonuçları' }, [
+      h('thead', null, [h('tr', null, [h('th', { text: 'Test' }), h('th', { 'class': 'sag', text: 'Sağ' }), h('th', { 'class': 'sol', text: 'Sol' })])]),
       h('tbody', null, satirlar)]));
     if (v.weber) parca.push(h('p', { text: 'Weber: ' + WEBER_AD[v.weber] }));
+    if (KULAKLAR.some(function (k) {
+      return ekDeger(v, 'uclYok', k) || EK_ALANLAR.some(function (a) { return ekDeger(v, a.ad, k) != null; });
+    })) ac.textContent = 'Konuşma testini aç';
+    parca.push(ac);
     return h('div', { 'class': 'tablo-kap' }, parca);
   }
 
@@ -1429,7 +1437,6 @@
     ]);
     var parca = [
       ust,
-      kart('', ekTablosu(v)),
       buyukGrafik(v),
       sonucKarti(v),
       kart('Eşikler', esikTablosu(v))
@@ -1440,7 +1447,13 @@
     $('v-detay').replaceChildren.apply($('v-detay'), parca.filter(Boolean));
   }
   // Ayrıntıdaki odyogram: ortak panel (tek/ayrı düğmesi ve lejant ile) buraya taşınır.
-  function buyukGrafik(v) { grafikCiz(v); return $('v-grafik'); }
+  function buyukGrafik(v) {
+    grafikCiz(v);
+    var sonuclar = $('v-grafik-sonuclari');
+    sonuclar.replaceChildren(ekTablosu(v));
+    sonuclar.hidden = false;
+    return $('v-grafik');
+  }
   function sonucKarti(v) { sonucCiz(v); return $('v-sonuc'); }
 
   // Son açılan vaka ana sayfadaki "Kaldığın yerden" kartı içindir; yalnızca kimliği (değerleri değil) bu cihazda tutulur.

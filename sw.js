@@ -11,7 +11,7 @@
 
    Firebase (Firestore/giriş) istekleri başka adrese gittiği için buraya karışmaz; onların internetsiz kopyasını
    Firestore'un kendi önbelleği tutar. Vaka kayıtları (Vakalarım) zaten yalnızca cihazın yerel deposundadır. */
-var VERSION = 'odyobot-v88';
+var VERSION = 'odyobot-v89';
 // Bulut önizlemesinde aynı sürüm numarasıyla farklı taslaklar sunulur.
 var onizleme = self.location.hostname.endsWith('.preview.chatgpt.site');
 var ASSETS = [
